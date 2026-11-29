@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, desc, eq, ne, notInArray } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, ne, notInArray, or } from "drizzle-orm";
 import { getDatabase } from "@/db";
 import {
   residents,
@@ -163,7 +163,12 @@ export async function listStaffForAdministrator(): Promise<DemoUser[]> {
         allowedScreens: user.allowedScreens,
       })
       .from(user)
-      .where(ne(user.role, "admin"))
+      .where(
+        and(
+          ne(user.role, "admin"),
+          or(eq(user.banned, false), isNull(user.banned)),
+        ),
+      )
       .orderBy(user.name),
     database
       .select({

@@ -770,3 +770,59 @@ export async function createStaffAccountAction(
     },
   };
 }
+
+export async function removeStaffAccountAction(
+  input: unknown,
+): Promise<
+  | { ok: true; userId: string; mode: "deleted" | "disabled" }
+  | { ok: false; error: string }
+> {
+  const session = await requireAdministrator();
+  const parsed = z.object({ userId: z.string().trim().min(1).max(200) }).safeParse(input);
+  if (!parsed.success) return { ok: false, error: "حساب الموظف غير صحيح." };
+
+  const [target] = await getDatabase()
+    .select({ id: user.id, role: user.role })
+    .from(user)
+    .where(eq(user.id, parsed.data.userId))
+    .limit(1);
+  if (!target) return { ok: false, error: "حساب الموظف غير موجود." };
+  if (target.role === "admin" || target.id === session.user.id) {
+    return { ok: false, error: "لا يمكن حذف حساب إداري من شاشة الموظفين." };
+  }
+
+  try {
+    await getAuth().api.removeUser({
+      headers: await headers(),
+      body: { userId: target.id },
+    });
+    await recordAuditEvent({
+      actorUserId: session.user.id,
+      action: "delete",
+      entity: "user",
+      entityId: target.id,
+      metadata: { fields: "user,sessions,accounts" },
+    });
+    return { ok: true, userId: target.id, mode: "deleted" };
+  } catch {
+    try {
+      await getAuth().api.banUser({
+        headers: await headers(),
+        body: {
+          userId: target.id,
+          banReason: "تم إيقاف الحساب بواسطة مدير النظام لتعذر حذف سجلاته المرتبطة.",
+        },
+      });
+      await recordAuditEvent({
+        actorUserId: session.user.id,
+        action: "account-disable",
+        entity: "user",
+        entityId: target.id,
+        metadata: { fields: "banned,sessions" },
+      });
+      return { ok: true, userId: target.id, mode: "disabled" };
+    } catch {
+      return { ok: false, error: "تعذر حذف أو إيقاف حساب الموظف. حاول مرة أخرى." };
+    }
+  }
+}

@@ -8,6 +8,7 @@ type AuditAction =
   | "update"
   | "delete"
   | "permission-change"
+  | "account-disable"
   | "clock-in"
   | "clock-out"
   | "gate-in"

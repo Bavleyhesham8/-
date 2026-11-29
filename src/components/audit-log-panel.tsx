@@ -9,6 +9,7 @@ type Props = {
 };
 
 const actionLabels: Record<string, string> = {
+  "account-disable": "إيقاف حساب",
   create: "إضافة",
   update: "تعديل",
   delete: "حذف",

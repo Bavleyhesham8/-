@@ -5,8 +5,10 @@ import { getAuth } from "@/lib/auth";
 import {
   hasStaffWritePermission,
   hasScreenAccess,
+  PERMISSION_SCREENS,
   type AccessRole,
   type DashboardScreen,
+  type OperationalPermission,
 } from "@/lib/access-control";
 
 function accessRole(role: string | null | undefined): AccessRole {
@@ -102,24 +104,9 @@ export async function requireResidentEditor(screen: DashboardScreen = "residents
   return currentSession;
 }
 
-export type StaffPermission =
-  | "canAccessClinic"
-  | "canManageCanteen"
-  | "canIssueInvoices"
-  | "canManageWarehouse"
-  | "canManageCustody"
-  | "canManageMeatSales"
-  | "canManageGate";
+export type StaffPermission = Exclude<OperationalPermission, "canEditResidents">;
 
-const permissionScreens: Record<StaffPermission, DashboardScreen> = {
-  canAccessClinic: "treatment",
-  canManageCanteen: "canteen",
-  canIssueInvoices: "sales",
-  canManageWarehouse: "inventory",
-  canManageCustody: "custody",
-  canManageMeatSales: "meat-sales",
-  canManageGate: "gate",
-};
+const permissionScreens: Record<StaffPermission, DashboardScreen> = PERMISSION_SCREENS;
 
 export async function requireStaffPermission(
   permission: StaffPermission,

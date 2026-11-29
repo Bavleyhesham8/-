@@ -4,7 +4,10 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { DemoUser } from "@/lib/demo-data";
 import type { InventoryBundle } from "@/lib/inventory-types";
-import { updateUserRoleAndPermissionsAction } from "@/app/actions/residents";
+import {
+  removeStaffAccountAction,
+  updateUserRoleAndPermissionsAction,
+} from "@/app/actions/residents";
 import {
   DASHBOARD_SCREENS,
   withRequiredScreens,
@@ -122,6 +125,38 @@ export default function AccessManagerPanel({
       } finally {
         setSavingId(null);
       }
+    }
+  }
+
+  async function handleRemoveUser(userToRemove: DemoUser) {
+    if (userToRemove.role === "admin") return;
+    if (!window.confirm(`حذف حساب الموظف ${userToRemove.name}؟ إذا كانت له سجلات تاريخية، سيُوقف تسجيل الدخول مع الاحتفاظ بالسجلات.`)) return;
+
+    setFeedback(null);
+    setSavingId(userToRemove.id);
+    try {
+      if (persistent) {
+        const result = await removeStaffAccountAction({ userId: userToRemove.id });
+        if (!result.ok) {
+          setFeedback({ type: "error", msg: result.error });
+          return;
+        }
+        onUsersChange(users.filter((user) => user.id !== userToRemove.id));
+        setFeedback({
+          type: "success",
+          msg: result.mode === "deleted"
+            ? `تم حذف حساب ${userToRemove.name}.`
+            : `تم إيقاف حساب ${userToRemove.name} والإبقاء على سجلاته المرتبطة.`,
+        });
+      } else {
+        onUsersChange(users.filter((user) => user.id !== userToRemove.id));
+        setFeedback({ type: "success", msg: `تم حذف حساب ${userToRemove.name}.` });
+      }
+      router.refresh();
+    } catch {
+      setFeedback({ type: "error", msg: "تعذر حذف حساب الموظف. حاول مرة أخرى." });
+    } finally {
+      setSavingId(null);
     }
   }
 
@@ -254,6 +289,16 @@ export default function AccessManagerPanel({
                   <option value="staff">💼 موظف تشغيلي (Staff)</option>
                   <option value="viewer">👁️ زائر ومستعرض بيانات (Viewer)</option>
                 </select>
+                {user.role !== "admin" && (
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    disabled={savingId === user.id}
+                    onClick={() => void handleRemoveUser(user)}
+                  >
+                    حذف حساب الموظف
+                  </button>
+                )}
                 {savingId === user.id && (
                   <span className="text-xs text-teal-600 animate-pulse font-medium">جاري الحفظ...</span>
                 )}

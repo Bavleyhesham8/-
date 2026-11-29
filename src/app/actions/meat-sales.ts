@@ -43,6 +43,15 @@ const productSchema = z.object({
   receivedDate: dateSchema.optional(),
 });
 
+const updateProductSchema = z.object({
+  catalogId: z.number().int().positive(),
+  itemNumber: z.number().int().positive(),
+  itemCategory: z.string().trim().min(1).max(160),
+  price: z.number().finite().min(0).max(1_000_000_000),
+  quantity: z.number().finite().min(0).max(1_000_000),
+  adjustmentDate: dateSchema,
+});
+
 const receiptSchema = z.object({
   itemNumber: z.number().int().positive(),
   quantity: z.number().finite().positive().max(1_000_000),
@@ -195,6 +204,147 @@ export async function saveRefrigeratorProductAction(
       return { ok: false, error: error.message };
     }
     throw error;
+  }
+}
+
+export async function updateRefrigeratorProductAction(
+  input: unknown,
+): Promise<
+  | { ok: true; catalogItem: RefrigeratorCatalogItem; product: RefrigeratorProduct; movement: RefrigeratorMovement | null }
+  | { ok: false; error: string }
+> {
+  const session = await requireStaffPermission("canManageMeatSales");
+  const parsed = updateProductSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, error: "راجع اسم الصنف والسعر والكمية." };
+  }
+  const itemCategory = parsed.data.itemCategory.normalize("NFC");
+  const database = getDatabase();
+  try {
+    const result = await database.transaction(async (transaction) => {
+      const [currentProduct] = await transaction
+        .select({ id: refrigeratorItems.id, catalogId: refrigeratorItems.catalogId })
+        .from(refrigeratorItems)
+        .where(eq(refrigeratorItems.itemNumber, parsed.data.itemNumber));
+      if (!currentProduct || currentProduct.catalogId !== parsed.data.catalogId) {
+        return { error: "لم يتم العثور على الصنف." } as const;
+      }
+      const [currentCatalog] = await transaction
+        .select({ id: refrigeratorItemCatalog.id })
+        .from(refrigeratorItemCatalog)
+        .where(eq(refrigeratorItemCatalog.id, parsed.data.catalogId));
+      if (!currentCatalog) return { error: "لم يتم العثور على الصنف." } as const;
+
+      const movementRows = await transaction
+        .select({
+          direction: refrigeratorStockLedger.direction,
+          quantity: refrigeratorStockLedger.quantity,
+          outgoing: refrigeratorStockLedger.outgoing,
+          needsReview: refrigeratorStockLedger.needsReview,
+          voided: refrigeratorStockVoids.movementId,
+        })
+        .from(refrigeratorStockLedger)
+        .leftJoin(
+          refrigeratorStockVoids,
+          eq(refrigeratorStockVoids.movementId, refrigeratorStockLedger.id),
+        )
+        .where(eq(refrigeratorStockLedger.itemNumber, parsed.data.itemNumber));
+      const currentQuantity = movementRows.reduce((balance, movement) => {
+        if (movement.voided !== null || movement.needsReview) return balance;
+        return balance + (movement.quantity ?? 0) - (movement.outgoing ?? 0);
+      }, 0);
+      const difference = parsed.data.quantity - currentQuantity;
+
+      const [catalogItem] = await transaction
+        .update(refrigeratorItemCatalog)
+        .set({ itemCategory, price: parsed.data.price })
+        .where(eq(refrigeratorItemCatalog.id, parsed.data.catalogId))
+        .returning({
+          id: refrigeratorItemCatalog.id,
+          itemCategory: refrigeratorItemCatalog.itemCategory,
+          price: refrigeratorItemCatalog.price,
+          quantity: refrigeratorItemCatalog.quantity,
+        });
+      const [product] = await transaction
+        .update(refrigeratorItems)
+        .set({ itemCategory })
+        .where(eq(refrigeratorItems.itemNumber, parsed.data.itemNumber))
+        .returning({
+          id: refrigeratorItems.id,
+          itemNumber: refrigeratorItems.itemNumber,
+          catalogId: refrigeratorItems.catalogId,
+          itemCategory: refrigeratorItems.itemCategory,
+          voucherNumber: refrigeratorItems.voucherNumber,
+          beneficiary: refrigeratorItems.beneficiary,
+        });
+
+      let movement: RefrigeratorMovement | null = null;
+      if (Math.abs(difference) > 0.000001) {
+        const quantity = Math.abs(difference);
+        const incoming = difference > 0;
+        const total = quantity * parsed.data.price;
+        const [savedMovement] = await transaction
+          .insert(refrigeratorStockLedger)
+          .values({
+            itemCategory,
+            itemNumber: parsed.data.itemNumber,
+            direction: incoming ? "in" : "out",
+            quantity: incoming ? quantity : null,
+            outgoing: incoming ? null : quantity,
+            price: parsed.data.price,
+            total,
+            receivedDate: incoming ? parsed.data.adjustmentDate : null,
+            outgoingDate: incoming ? null : parsed.data.adjustmentDate,
+            recipient: incoming ? null : "تسوية رصيد",
+            createdBy: session.user.id,
+          })
+          .returning({ id: refrigeratorStockLedger.id });
+        if (!savedMovement) throw new MeatSalesActionError("تعذر حفظ تعديل الرصيد.");
+        movement = {
+          id: savedMovement.id,
+          itemNumber: parsed.data.itemNumber,
+          itemCategory,
+          direction: incoming ? "in" : "out",
+          quantity: incoming ? quantity : null,
+          outgoing: incoming ? null : quantity,
+          price: parsed.data.price,
+          total,
+          receivedDate: incoming ? parsed.data.adjustmentDate : null,
+          outgoingDate: incoming ? null : parsed.data.adjustmentDate,
+          issuePermitNumber: null,
+          recipient: incoming ? null : "تسوية رصيد",
+          needsReview: false,
+          voided: false,
+          voidReason: "",
+        };
+      }
+      return { catalogItem, product, movement } as const;
+    });
+    if ("error" in result && typeof result.error === "string") {
+      return { ok: false, error: result.error };
+    }
+    if (!result.catalogItem || !result.product || result.movement === undefined) {
+      return { ok: false, error: "تعذر حفظ تعديل الصنف." };
+    }
+    await recordAuditEvent({
+      actorUserId: session.user.id,
+      action: "update",
+      entity: "refrigeratorItemCatalog",
+      entityId: result.catalogItem.id,
+      metadata: { fields: "itemCategory,price,quantity" },
+    });
+    return {
+      ok: true,
+      catalogItem: result.catalogItem,
+      product: {
+        ...result.product,
+        beneficiary: result.product.beneficiary ?? null,
+      },
+      movement: result.movement,
+    };
+  } catch (error) {
+    if (error instanceof MeatSalesActionError) return { ok: false, error: error.message };
+    return { ok: false, error: "تعذر حفظ تعديل الصنف. قد يكون الاسم مستخدمًا لصنف آخر." };
   }
 }
 

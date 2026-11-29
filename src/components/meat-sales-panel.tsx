@@ -5,6 +5,7 @@ import {
   createMeatSaleAction,
   recordRefrigeratorReceiptAction,
   saveRefrigeratorProductAction,
+  updateRefrigeratorProductAction,
   updateMeatSaleAction,
   voidMeatSaleAction,
 } from "@/app/actions/meat-sales";
@@ -140,6 +141,11 @@ export default function MeatSalesPanel({
   const [voidReason, setVoidReason] = useState("");
   const [confirmRefund, setConfirmRefund] = useState(false);
   const [productOpeningDate, setProductOpeningDate] = useState(localDateValue());
+  const [editingProductNumber, setEditingProductNumber] = useState<number | null>(null);
+  const [editProductName, setEditProductName] = useState("");
+  const [editProductPrice, setEditProductPrice] = useState("");
+  const [editProductQuantity, setEditProductQuantity] = useState("");
+  const [editProductError, setEditProductError] = useState("");
   const [editingInvoiceNumber, setEditingInvoiceNumber] = useState<
     number | null
   >(null);
@@ -255,6 +261,77 @@ export default function MeatSalesPanel({
       }),
     [sales.products, sales.catalog, sales.movements],
   );
+
+  async function saveProductEdit(row: (typeof balanceRows)[number]) {
+    setEditProductError("");
+    const name = editProductName.trim();
+    const price = Number(editProductPrice);
+    const quantity = Number(editProductQuantity);
+    if (!name || !Number.isFinite(price) || price < 0 || !Number.isFinite(quantity) || quantity < 0) {
+      setEditProductError("راجع اسم الصنف والسعر والكمية.");
+      return;
+    }
+    const catalogItem = sales.catalog.find((item) => item.id === row.product.catalogId);
+    if (!catalogItem) {
+      setEditProductError("تعذر العثور على بيانات الصنف.");
+      return;
+    }
+    setSaving(true);
+    try {
+      if (persistent) {
+        const result = await updateRefrigeratorProductAction({
+          catalogId: catalogItem.id,
+          itemNumber: row.product.itemNumber,
+          itemCategory: name,
+          price,
+          quantity,
+          adjustmentDate: localDateValue(),
+        });
+        if (!result.ok) {
+          setEditProductError(result.error);
+          return;
+        }
+        onSalesChange((current) => ({
+          ...current,
+          catalog: current.catalog.map((item) => item.id === result.catalogItem.id ? result.catalogItem : item),
+          products: current.products.map((item) => item.itemNumber === result.product.itemNumber ? result.product : item),
+          movements: result.movement ? [...current.movements, result.movement] : current.movements,
+        }));
+      } else {
+        const difference = quantity - row.remaining;
+        const incoming = difference > 0;
+        const amount = Math.abs(difference);
+        const movement: RefrigeratorMovement | null = amount > 0.000001 ? {
+          id: Math.max(0, ...sales.movements.map((item) => item.id)) + 1,
+          itemNumber: row.product.itemNumber,
+          itemCategory: name,
+          direction: incoming ? "in" : "out",
+          quantity: incoming ? amount : null,
+          outgoing: incoming ? null : amount,
+          price,
+          total: amount * price,
+          receivedDate: incoming ? localDateValue() : null,
+          outgoingDate: incoming ? null : localDateValue(),
+          issuePermitNumber: null,
+          recipient: incoming ? null : "تسوية رصيد",
+          needsReview: false,
+          voided: false,
+          voidReason: "",
+        } : null;
+        onSalesChange((current) => ({
+          ...current,
+          catalog: current.catalog.map((item) => item.id === catalogItem.id ? { ...item, itemCategory: name, price } : item),
+          products: current.products.map((item) => item.itemNumber === row.product.itemNumber ? { ...item, itemCategory: name } : item),
+          movements: movement ? [...current.movements, movement] : current.movements,
+        }));
+      }
+      setEditingProductNumber(null);
+    } catch {
+      setEditProductError("تعذر حفظ تعديل الصنف.");
+    } finally {
+      setSaving(false);
+    }
+  }
 
   function applyReportDates(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -1178,6 +1255,7 @@ export default function MeatSalesPanel({
                   <th scope="col">رقم الصنف بالثلاجة</th>
                   <th scope="col">الرصيد الحالي</th>
                   <th scope="col">قيمة الرصيد</th>
+                  {canManage && <th className="no-print" scope="col">تعديل</th>}
                 </tr>
               </thead>
               <tbody>
@@ -1188,20 +1266,38 @@ export default function MeatSalesPanel({
                   const balance = product
                     ? (balances.get(product.itemNumber) ?? 0)
                     : 0;
+                  const balanceRow = product
+                    ? balanceRows.find((row) => row.product.itemNumber === product.itemNumber)
+                    : undefined;
+                  const isEditing = editingProductNumber === product?.itemNumber;
                   return (
                     <tr key={item.id}>
                       <td>{item.id}</td>
-                      <td>{item.itemCategory}</td>
-                      <td>{numberFormatter.format(item.price)}</td>
+                      <td>{isEditing ? <input aria-label="اسم الصنف" value={editProductName} onChange={(event) => setEditProductName(event.target.value)} /> : item.itemCategory}</td>
+                      <td>{isEditing ? <input aria-label="السعر" type="number" min="0" step="any" value={editProductPrice} onChange={(event) => setEditProductPrice(event.target.value)} /> : numberFormatter.format(item.price)}</td>
                       <td>{product?.itemNumber ?? "—"}</td>
-                      <td>{numberFormatter.format(balance)}</td>
-                      <td>{numberFormatter.format(balance * item.price)} ج.م</td>
+                      <td>{isEditing ? <input aria-label="الرصيد الحالي" type="number" min="0" step="any" value={editProductQuantity} onChange={(event) => setEditProductQuantity(event.target.value)} /> : numberFormatter.format(balance)}</td>
+                      <td>{numberFormatter.format(balance * (isEditing ? (Number(editProductPrice) || 0) : item.price))} ج.م</td>
+                      {canManage && <td className="no-print">
+                        {isEditing && balanceRow ? <div className="resident-report-actions">
+                          <button className="primary-button" type="button" disabled={saving} onClick={() => void saveProductEdit(balanceRow)}>حفظ</button>
+                          <button className="secondary-button" type="button" onClick={() => { setEditingProductNumber(null); setEditProductError(""); }}>إلغاء</button>
+                          {editProductError && <span role="alert">{editProductError}</span>}
+                        </div> : <button className="secondary-button" type="button" disabled={!product} onClick={() => {
+                          if (!product) return;
+                          setEditingProductNumber(product.itemNumber);
+                          setEditProductName(item.itemCategory);
+                          setEditProductPrice(String(item.price));
+                          setEditProductQuantity(String(balance));
+                          setEditProductError("");
+                        }}>تعديل</button>}
+                      </td>}
                     </tr>
                   );
                 })}
                 {!sales.catalog.length && (
                   <tr>
-                    <td colSpan={6}>
+                    <td colSpan={canManage ? 7 : 6}>
                       <div className="empty-state">لا توجد أصناف مسجلة.</div>
                     </td>
                   </tr>
@@ -2253,7 +2349,7 @@ export default function MeatSalesPanel({
                 })}
                 {!reportInvoices.length && (
                   <tr>
-                    <td colSpan={9}>
+                    <td colSpan={canManage ? 10 : 9}>
                       <div className="empty-state">
                         لا توجد فواتير بيع خلال الفترة المحددة.
                       </div>
@@ -2357,22 +2453,39 @@ export default function MeatSalesPanel({
                   <th>قيمة الوارد</th>
                   <th>قيمة المنصرف</th>
                   <th>قيمة الرصيد</th>
+                  {canManage && <th className="no-print">تعديل</th>}
                 </tr>
               </thead>
               <tbody>
-                {balanceRows.map((row) => (
-                  <tr key={row.product.itemNumber}>
-                    <td>{row.product.itemNumber}</td>
-                    <td>{row.product.itemCategory}</td>
-                    <td>{numberFormatter.format(row.price)}</td>
-                    <td>{numberFormatter.format(row.incoming)}</td>
-                    <td>{numberFormatter.format(row.outgoing)}</td>
-                    <td>{numberFormatter.format(row.remaining)}</td>
-                    <td>{numberFormatter.format(row.incomingValue)}</td>
-                    <td>{numberFormatter.format(row.outgoingValue)}</td>
-                    <td>{numberFormatter.format(row.remainingValue)}</td>
-                  </tr>
-                ))}
+                {balanceRows.map((row) => {
+                  const isEditing = editingProductNumber === row.product.itemNumber;
+                  return (
+                    <tr key={row.product.itemNumber}>
+                      <td>{row.product.itemNumber}</td>
+                      <td>{isEditing ? <input aria-label="اسم الصنف" value={editProductName} onChange={(event) => setEditProductName(event.target.value)} /> : row.product.itemCategory}</td>
+                      <td>{isEditing ? <input aria-label="السعر" type="number" min="0" step="any" value={editProductPrice} onChange={(event) => setEditProductPrice(event.target.value)} /> : numberFormatter.format(row.price)}</td>
+                      <td>{numberFormatter.format(row.incoming)}</td>
+                      <td>{numberFormatter.format(row.outgoing)}</td>
+                      <td>{isEditing ? <input aria-label="الرصيد الحالي" type="number" min="0" step="any" value={editProductQuantity} onChange={(event) => setEditProductQuantity(event.target.value)} /> : numberFormatter.format(row.remaining)}</td>
+                      <td>{numberFormatter.format(row.incomingValue)}</td>
+                      <td>{numberFormatter.format(row.outgoingValue)}</td>
+                      <td>{numberFormatter.format(row.remaining * (isEditing ? (Number(editProductPrice) || 0) : row.price))}</td>
+                      {canManage && <td className="no-print">
+                        {isEditing ? <div className="resident-report-actions">
+                          <button className="primary-button" type="button" disabled={saving} onClick={() => void saveProductEdit(row)}>حفظ</button>
+                          <button className="secondary-button" type="button" onClick={() => { setEditingProductNumber(null); setEditProductError(""); }}>إلغاء</button>
+                          {editProductError && <span role="alert">{editProductError}</span>}
+                        </div> : <button className="secondary-button" type="button" onClick={() => {
+                          setEditingProductNumber(row.product.itemNumber);
+                          setEditProductName(row.product.itemCategory);
+                          setEditProductPrice(String(row.price));
+                          setEditProductQuantity(String(row.remaining));
+                          setEditProductError("");
+                        }}>تعديل</button>}
+                      </td>}
+                    </tr>
+                  );
+                })}
                 {!balanceRows.length && (
                   <tr>
                     <td colSpan={9}>
