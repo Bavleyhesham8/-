@@ -52,6 +52,10 @@ const updateProductSchema = z.object({
   adjustmentDate: dateSchema,
 });
 
+const deleteProductSchema = z.object({
+  catalogId: z.number().int().positive(),
+});
+
 const receiptSchema = z.object({
   itemNumber: z.number().int().positive(),
   quantity: z.number().finite().positive().max(1_000_000),
@@ -345,6 +349,119 @@ export async function updateRefrigeratorProductAction(
   } catch (error) {
     if (error instanceof MeatSalesActionError) return { ok: false, error: error.message };
     return { ok: false, error: "تعذر حفظ تعديل الصنف. قد يكون الاسم مستخدمًا لصنف آخر." };
+  }
+}
+
+/**
+ * حذف صنف من دليل الثلاجة وأرصدتها.
+ *
+ * لا يُسمح بالحذف إذا كان الصنف مرتبطًا ببنود فواتير بيع، حفاظًا على سجل
+ * الفواتير. أما حركات الوارد/المنصرف المستقلة فيُحذف معها الصنف نهائيًا،
+ * وبذلك يختفي أيضًا من شاشة الأرصدة.
+ */
+export async function deleteRefrigeratorProductAction(
+  input: unknown,
+): Promise<
+  | { ok: true; catalogId: number; itemNumber: number | null }
+  | { ok: false; error: string }
+> {
+  const session = await requireStaffPermission("canManageMeatSales");
+  const parsed = deleteProductSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, error: "معرّف الصنف غير صالح." };
+  }
+
+  const database = getDatabase();
+  try {
+    const result = await database.transaction(async (transaction) => {
+      const [product] = await transaction
+        .select({ itemNumber: refrigeratorItems.itemNumber })
+        .from(refrigeratorItems)
+        .where(eq(refrigeratorItems.catalogId, parsed.data.catalogId))
+        .limit(1)
+        .for("update");
+
+      if (product) {
+        const [invoiceLine] = await transaction
+          .select({ id: meatSalesInvoiceLines.id })
+          .from(meatSalesInvoiceLines)
+          .where(
+            eq(
+              meatSalesInvoiceLines.refrigeratorItemNumber,
+              product.itemNumber,
+            ),
+          )
+          .limit(1);
+        if (invoiceLine) {
+          return {
+            error:
+              "لا يمكن حذف الصنف لارتباطه بفواتير بيع مسجلة. احذف الفواتير المرتبطة أولًا.",
+          } as const;
+        }
+
+        const movements = await transaction
+          .select({ id: refrigeratorStockLedger.id })
+          .from(refrigeratorStockLedger)
+          .where(eq(refrigeratorStockLedger.itemNumber, product.itemNumber));
+        const movementIds = movements.map((movement) => movement.id);
+        if (movementIds.length) {
+          await transaction
+            .delete(meatSaleStockMovementLinks)
+            .where(
+              inArray(meatSaleStockMovementLinks.movementId, movementIds),
+            );
+          await transaction
+            .delete(refrigeratorStockVoids)
+            .where(inArray(refrigeratorStockVoids.movementId, movementIds));
+          await transaction
+            .delete(refrigeratorStockLedger)
+            .where(inArray(refrigeratorStockLedger.id, movementIds));
+        }
+
+        await transaction
+          .delete(refrigeratorItems)
+          .where(eq(refrigeratorItems.itemNumber, product.itemNumber));
+      }
+
+      const [deletedCatalog] = await transaction
+        .delete(refrigeratorItemCatalog)
+        .where(eq(refrigeratorItemCatalog.id, parsed.data.catalogId))
+        .returning({ id: refrigeratorItemCatalog.id });
+      if (!deletedCatalog) {
+        return { error: "لم يتم العثور على الصنف." } as const;
+      }
+
+      return {
+        catalogId: deletedCatalog.id,
+        itemNumber: product?.itemNumber ?? null,
+      } as const;
+    });
+
+    if ("error" in result && typeof result.error === "string") {
+      return { ok: false, error: result.error };
+    }
+
+    await recordAuditEvent({
+      actorUserId: session.user.id,
+      action: "delete",
+      entity: "refrigeratorItemCatalog",
+      entityId: result.catalogId,
+      metadata: { fields: "itemCategory,price,itemNumber,stockMovements" },
+    });
+    return {
+      ok: true,
+      catalogId: result.catalogId,
+      itemNumber: result.itemNumber,
+    };
+  } catch (error) {
+    if (error instanceof MeatSalesActionError) {
+      return { ok: false, error: error.message };
+    }
+    return {
+      ok: false,
+      error:
+        "تعذر حذف الصنف. تحقق من ارتباطه بحركات أو فواتير أخرى.",
+    };
   }
 }
 
@@ -1167,5 +1284,132 @@ export async function voidMeatSaleAction(
       return { ok: false, error: error.message };
     }
     throw error;
+  }
+}
+
+/**
+ * حذف فاتورة بيع لحوم نهائيًا مع مدفوعاتها وسنداتها وحركات الخصم المرتبطة
+ * بها. حذف حركات الخصم يعيد الكميات المخصومة تلقائيًا إلى رصيد الثلاجة،
+ * لأن الأرصدة تُحسب مباشرة من دفتر حركات الثلاجة.
+ */
+export async function deleteMeatSaleAction(
+  invoiceNumberInput: number,
+): Promise<{ ok: true; movementIds: number[] } | { ok: false; error: string }> {
+  const session = await requireStaffPermission("canManageMeatSales");
+  const invoiceNumber = z
+    .number()
+    .int()
+    .positive()
+    .safeParse(invoiceNumberInput);
+  if (!invoiceNumber.success) {
+    return { ok: false, error: "رقم الفاتورة غير صحيح." };
+  }
+
+  const database = getDatabase();
+  try {
+    const result = await database.transaction(async (transaction) => {
+      const [invoice] = await transaction
+        .select({ invoiceNumber: meatSalesInvoices.invoiceNumber })
+        .from(meatSalesInvoices)
+        .where(eq(meatSalesInvoices.invoiceNumber, invoiceNumber.data))
+        .limit(1)
+        .for("update");
+      if (!invoice) return { error: "لم يتم العثور على الفاتورة." } as const;
+
+      const lines = await transaction
+        .select({
+          id: meatSalesInvoiceLines.id,
+          itemNumber: meatSalesInvoiceLines.refrigeratorItemNumber,
+          movementId: meatSaleStockMovementLinks.movementId,
+        })
+        .from(meatSalesInvoiceLines)
+        .leftJoin(
+          meatSaleStockMovementLinks,
+          eq(
+            meatSaleStockMovementLinks.invoiceLineId,
+            meatSalesInvoiceLines.id,
+          ),
+        )
+        .where(
+          eq(meatSalesInvoiceLines.invoiceNumber, invoice.invoiceNumber),
+        );
+      const lineIds = lines.map((line) => line.id);
+      const movementIds = [
+        ...new Set(
+          lines.flatMap((line) =>
+            line.movementId === null ? [] : [line.movementId],
+          ),
+        ),
+      ];
+      const itemNumbers = [
+        ...new Set(lines.map((line) => line.itemNumber)),
+      ].sort((left, right) => left - right);
+
+      if (itemNumbers.length) {
+        const lockedProducts = await transaction
+          .select({ itemNumber: refrigeratorItems.itemNumber })
+          .from(refrigeratorItems)
+          .where(inArray(refrigeratorItems.itemNumber, itemNumbers))
+          .orderBy(refrigeratorItems.itemNumber)
+          .for("update");
+        if (lockedProducts.length !== itemNumbers.length) {
+          return {
+            error: "تعذر قفل أصناف الثلاجة المرتبطة بالفاتورة.",
+          } as const;
+        }
+      }
+
+      if (lineIds.length) {
+        await transaction
+          .delete(meatSaleStockMovementLinks)
+          .where(inArray(meatSaleStockMovementLinks.invoiceLineId, lineIds));
+      }
+      if (movementIds.length) {
+        await transaction
+          .delete(refrigeratorStockVoids)
+          .where(inArray(refrigeratorStockVoids.movementId, movementIds));
+      }
+      await transaction
+        .delete(meatSalePayments)
+        .where(eq(meatSalePayments.invoiceNumber, invoice.invoiceNumber));
+      await transaction
+        .delete(meatSaleVoids)
+        .where(eq(meatSaleVoids.invoiceNumber, invoice.invoiceNumber));
+      await transaction
+        .delete(meatSalesInvoiceLines)
+        .where(eq(meatSalesInvoiceLines.invoiceNumber, invoice.invoiceNumber));
+      await transaction
+        .delete(meatSalesInvoices)
+        .where(eq(meatSalesInvoices.invoiceNumber, invoice.invoiceNumber));
+      if (movementIds.length) {
+        await transaction
+          .delete(refrigeratorStockLedger)
+          .where(inArray(refrigeratorStockLedger.id, movementIds));
+      }
+
+      return { movementIds } as const;
+    });
+
+    if ("error" in result && typeof result.error === "string") {
+      return { ok: false, error: result.error };
+    }
+
+    await recordAuditEvent({
+      actorUserId: session.user.id,
+      action: "delete",
+      entity: "meatSalesInvoices",
+      entityId: invoiceNumber.data,
+      metadata: { fields: "invoice,lines,payments,stockMovements" },
+    });
+
+    return { ok: true, movementIds: result.movementIds };
+  } catch (error) {
+    if (error instanceof MeatSalesActionError) {
+      return { ok: false, error: error.message };
+    }
+    return {
+      ok: false,
+      error: "تعذر حذف الفاتورة. تحقق من الصلاحيات وحاول مرة أخرى.",
+    };
   }
 }

@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   createMeatSaleAction,
+  deleteMeatSaleAction,
+  deleteRefrigeratorProductAction,
   recordRefrigeratorReceiptAction,
   saveRefrigeratorProductAction,
   updateRefrigeratorProductAction,
@@ -140,6 +142,8 @@ export default function MeatSalesPanel({
   const [voidTargetId, setVoidTargetId] = useState<number | null>(null);
   const [voidReason, setVoidReason] = useState("");
   const [confirmRefund, setConfirmRefund] = useState(false);
+  const [deleteTargetId, setDeleteTargetId] = useState<number | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [productOpeningDate, setProductOpeningDate] = useState(localDateValue());
   const [editingProductNumber, setEditingProductNumber] = useState<number | null>(null);
   const [editProductName, setEditProductName] = useState("");
@@ -328,6 +332,79 @@ export default function MeatSalesPanel({
       setEditingProductNumber(null);
     } catch {
       setEditProductError("تعذر حفظ تعديل الصنف.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function removeProduct(input: {
+    catalogId: number;
+    itemNumber: number | null;
+    name: string;
+  }) {
+    const confirmed = window.confirm(
+      `حذف الصنف «${input.name}» نهائيًا من دليل الأصناف والأرصدة؟\n` +
+        "ستُحذف أيضًا حركات الوارد والمنصرف المسجلة لهذا الصنف. لا يمكن التراجع.",
+    );
+    if (!confirmed) return;
+
+    setError("");
+    setSaving(true);
+    try {
+      if (persistent) {
+        const result = await deleteRefrigeratorProductAction({
+          catalogId: input.catalogId,
+        });
+        if (!result.ok) {
+          setError(result.error);
+          return;
+        }
+      } else if (
+        input.itemNumber !== null &&
+        sales.invoices.some((invoice) =>
+          invoice.lines.some(
+            (line) => line.refrigeratorItemNumber === input.itemNumber,
+          ),
+        )
+      ) {
+        setError(
+          "لا يمكن حذف الصنف لارتباطه بفواتير بيع مسجلة. احذف الفواتير المرتبطة أولًا.",
+        );
+        return;
+      }
+
+      onSalesChange((current) => ({
+        ...current,
+        catalog: current.catalog.filter(
+          (item) => item.id !== input.catalogId,
+        ),
+        products: current.products.filter(
+          (product) => product.catalogId !== input.catalogId,
+        ),
+        movements:
+          input.itemNumber === null
+            ? current.movements
+            : current.movements.filter(
+                (movement) => movement.itemNumber !== input.itemNumber,
+              ),
+      }));
+
+      if (
+        input.itemNumber !== null &&
+        editingProductNumber === input.itemNumber
+      ) {
+        setEditingProductNumber(null);
+        setEditProductError("");
+      }
+      if (
+        input.itemNumber !== null &&
+        reportItemNumber === String(input.itemNumber)
+      ) {
+        setReportItemNumber("all");
+        setAppliedReportItemNumber("all");
+      }
+    } catch {
+      setError("تعذر حذف الصنف.");
     } finally {
       setSaving(false);
     }
@@ -880,6 +957,56 @@ export default function MeatSalesPanel({
     }
   }
 
+  async function submitDelete(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (deleteTargetId === null) return;
+    if (!confirmDelete) {
+      setError("أكد الحذف النهائي للفاتورة أولًا.");
+      return;
+    }
+    const invoice = sales.invoices.find(
+      (entry) => entry.invoiceNumber === deleteTargetId,
+    );
+    if (!invoice) return;
+
+    setError("");
+    setSaving(true);
+    try {
+      let movementIds = invoice.lines.flatMap((line) =>
+        line.movementId === null ? [] : [line.movementId],
+      );
+      if (persistent) {
+        const result = await deleteMeatSaleAction(deleteTargetId);
+        if (!result.ok) {
+          setError(result.error);
+          return;
+        }
+        movementIds = result.movementIds;
+      }
+
+      onSalesChange((current) => ({
+        ...current,
+        invoices: current.invoices.filter(
+          (entry) => entry.invoiceNumber !== deleteTargetId,
+        ),
+        movements: current.movements.filter(
+          (movement) => !movementIds.includes(movement.id),
+        ),
+      }));
+
+      if (editingInvoiceNumber === deleteTargetId) cancelInvoiceEdit();
+      setDeleteTargetId(null);
+      setConfirmDelete(false);
+      setVoidTargetId(null);
+      setVoidReason("");
+      setConfirmRefund(false);
+    } catch {
+      setError("تعذر حذف فاتورة بيع اللحوم.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   function startInvoiceEdit(invoice: MeatSaleInvoice) {
     if (invoice.voided) return;
     setEditingInvoiceNumber(invoice.invoiceNumber);
@@ -904,6 +1031,8 @@ export default function MeatSalesPanel({
     setEditError("");
     setError("");
     setVoidTargetId(null);
+    setDeleteTargetId(null);
+    setConfirmDelete(false);
   }
 
   function cancelInvoiceEdit() {
@@ -1255,7 +1384,7 @@ export default function MeatSalesPanel({
                   <th scope="col">رقم الصنف بالثلاجة</th>
                   <th scope="col">الرصيد الحالي</th>
                   <th scope="col">قيمة الرصيد</th>
-                  {canManage && <th className="no-print" scope="col">تعديل</th>}
+                  {canManage && <th className="no-print" scope="col">إجراءات</th>}
                 </tr>
               </thead>
               <tbody>
@@ -1283,14 +1412,21 @@ export default function MeatSalesPanel({
                           <button className="primary-button" type="button" disabled={saving} onClick={() => void saveProductEdit(balanceRow)}>حفظ</button>
                           <button className="secondary-button" type="button" onClick={() => { setEditingProductNumber(null); setEditProductError(""); }}>إلغاء</button>
                           {editProductError && <span role="alert">{editProductError}</span>}
-                        </div> : <button className="secondary-button" type="button" disabled={!product} onClick={() => {
-                          if (!product) return;
-                          setEditingProductNumber(product.itemNumber);
-                          setEditProductName(item.itemCategory);
-                          setEditProductPrice(String(item.price));
-                          setEditProductQuantity(String(balance));
-                          setEditProductError("");
-                        }}>تعديل</button>}
+                        </div> : <div className="action-group">
+                          <button className="secondary-button" type="button" disabled={!product} onClick={() => {
+                            if (!product) return;
+                            setEditingProductNumber(product.itemNumber);
+                            setEditProductName(item.itemCategory);
+                            setEditProductPrice(String(item.price));
+                            setEditProductQuantity(String(balance));
+                            setEditProductError("");
+                          }}>تعديل</button>
+                          <button className="table-action danger-action" type="button" disabled={saving} onClick={() => void removeProduct({
+                            catalogId: item.id,
+                            itemNumber: product?.itemNumber ?? null,
+                            name: item.itemCategory,
+                          })}>حذف</button>
+                        </div>}
                       </td>}
                     </tr>
                   );
@@ -1948,7 +2084,24 @@ export default function MeatSalesPanel({
                     .join(" — ")}
                 </p>
               )}
-              {canManage && !invoice.voided && voidTargetId !== invoice.invoiceNumber && (
+              {canManage && deleteTargetId !== invoice.invoiceNumber && (
+                <button
+                  className="table-action table-action-danger"
+                  type="button"
+                  onClick={() => {
+                    setDeleteTargetId(invoice.invoiceNumber);
+                    setConfirmDelete(false);
+                    setVoidTargetId(null);
+                    setVoidReason("");
+                    setConfirmRefund(false);
+                    cancelInvoiceEdit();
+                    setError("");
+                  }}
+                >
+                  حذف نهائي
+                </button>
+              )}
+              {canManage && !invoice.voided && voidTargetId !== invoice.invoiceNumber && deleteTargetId !== invoice.invoiceNumber && (
                 <button
                   className="table-action"
                   type="button"
@@ -1956,6 +2109,8 @@ export default function MeatSalesPanel({
                     setVoidTargetId(invoice.invoiceNumber);
                     setVoidReason("");
                     setConfirmRefund(false);
+                    setDeleteTargetId(null);
+                    setConfirmDelete(false);
                     setError("");
                   }}
                 >
@@ -1993,6 +2148,46 @@ export default function MeatSalesPanel({
                     type="button"
                     disabled={saving}
                     onClick={() => setVoidTargetId(null)}
+                  >
+                    تراجع
+                  </button>
+                </form>
+              )}
+              {canManage && deleteTargetId === invoice.invoiceNumber && (
+                <form
+                  className="sales-inline-form sales-delete-form no-print"
+                  onSubmit={submitDelete}
+                >
+                  <p className="sales-delete-warning">
+                    سيتم حذف الفاتورة رقم {invoice.invoiceNumber} نهائيًا مع
+                    بنودها ومدفوعاتها وحركات الخصم المرتبطة بها، وستعود
+                    الكميات المخصومة إلى أرصدة الثلاجة. لا يمكن التراجع عن
+                    الحذف.
+                  </p>
+                  <label className="toggle-label">
+                    <input
+                      type="checkbox"
+                      checked={confirmDelete}
+                      onChange={(event) =>
+                        setConfirmDelete(event.target.checked)
+                      }
+                    />
+                    أؤكد الحذف النهائي للفاتورة وإرجاع الكميات إلى الثلاجة
+                  </label>
+                  <button
+                    className="danger-button"
+                    disabled={saving || !confirmDelete}
+                  >
+                    {saving ? "جارٍ الحذف..." : "تأكيد الحذف النهائي"}
+                  </button>
+                  <button
+                    className="secondary-button"
+                    type="button"
+                    disabled={saving}
+                    onClick={() => {
+                      setDeleteTargetId(null);
+                      setConfirmDelete(false);
+                    }}
                   >
                     تراجع
                   </button>
@@ -2343,6 +2538,24 @@ export default function MeatSalesPanel({
                           تعديل
                         </button>
                       )}
+                      {canManage && (
+                        <button
+                          className="table-action table-action-danger no-print"
+                          type="button"
+                          onClick={() => {
+                            setSection("history");
+                            setDeleteTargetId(invoice.invoiceNumber);
+                            setConfirmDelete(false);
+                            setVoidTargetId(null);
+                            setVoidReason("");
+                            setConfirmRefund(false);
+                            cancelInvoiceEdit();
+                            setError("");
+                          }}
+                        >
+                          حذف نهائي
+                        </button>
+                      )}
                     </td>
                   </tr>
                   );
@@ -2453,7 +2666,7 @@ export default function MeatSalesPanel({
                   <th>قيمة الوارد</th>
                   <th>قيمة المنصرف</th>
                   <th>قيمة الرصيد</th>
-                  {canManage && <th className="no-print">تعديل</th>}
+                  {canManage && <th className="no-print">إجراءات</th>}
                 </tr>
               </thead>
               <tbody>
@@ -2475,13 +2688,20 @@ export default function MeatSalesPanel({
                           <button className="primary-button" type="button" disabled={saving} onClick={() => void saveProductEdit(row)}>حفظ</button>
                           <button className="secondary-button" type="button" onClick={() => { setEditingProductNumber(null); setEditProductError(""); }}>إلغاء</button>
                           {editProductError && <span role="alert">{editProductError}</span>}
-                        </div> : <button className="secondary-button" type="button" onClick={() => {
-                          setEditingProductNumber(row.product.itemNumber);
-                          setEditProductName(row.product.itemCategory);
-                          setEditProductPrice(String(row.price));
-                          setEditProductQuantity(String(row.remaining));
-                          setEditProductError("");
-                        }}>تعديل</button>}
+                        </div> : <div className="action-group">
+                          <button className="secondary-button" type="button" onClick={() => {
+                            setEditingProductNumber(row.product.itemNumber);
+                            setEditProductName(row.product.itemCategory);
+                            setEditProductPrice(String(row.price));
+                            setEditProductQuantity(String(row.remaining));
+                            setEditProductError("");
+                          }}>تعديل</button>
+                          <button className="table-action danger-action" type="button" disabled={saving} onClick={() => void removeProduct({
+                            catalogId: row.product.catalogId,
+                            itemNumber: row.product.itemNumber,
+                            name: row.product.itemCategory,
+                          })}>حذف</button>
+                        </div>}
                       </td>}
                     </tr>
                   );
