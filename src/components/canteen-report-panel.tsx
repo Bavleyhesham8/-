@@ -2,7 +2,10 @@
 
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { getCanteenReportAction } from "@/app/actions/canteen-report";
-import { updateCanteenMovementAction } from "@/app/actions/canteen";
+import {
+  deleteCanteenMovementAction,
+  updateCanteenMovementAction,
+} from "@/app/actions/canteen";
 import { getDemoCanteenReport } from "@/lib/canteen-report-demo-data";
 import PrintBrand from "@/components/print-brand";
 import { printCurrentView } from "@/lib/print";
@@ -85,6 +88,9 @@ export default function CanteenReportPanel({
   const [editCategory, setEditCategory] = useState("");
   const [editError, setEditError] = useState("");
   const [editSaving, setEditSaving] = useState(false);
+  const [deletingMovementId, setDeletingMovementId] = useState<number | null>(
+    null,
+  );
 
   useEffect(() => {
     let active = true;
@@ -154,6 +160,35 @@ export default function CanteenReportPanel({
       setEditError("تعذر تعديل الحركة. حاول مرة أخرى.");
     } finally {
       setEditSaving(false);
+    }
+  }
+
+  async function deleteMovement(movement: CanteenReportMovement) {
+    if (
+      !window.confirm(
+        `حذف حركة ${movement.direction === "in" ? "الوارد" : "المنصرف"} للصنف «${movement.itemName}» بتاريخ ${displayDate(movement.date)} نهائيًا؟\n` +
+          "سيُعاد حساب رصيد الصنف بعد الحركة. لا يمكن التراجع.",
+      )
+    ) {
+      return;
+    }
+    setDeletingMovementId(movement.id);
+    setError("");
+    try {
+      if (persistent) {
+        const result = await deleteCanteenMovementAction(movement.id);
+        if (!result.ok) {
+          setError(result.error);
+          return;
+        }
+      }
+      if (editingMovement?.id === movement.id) setEditingMovement(null);
+      setLoading(true);
+      setReloadKey((key) => key + 1);
+    } catch {
+      setError("تعذر حذف الحركة. حاول مرة أخرى.");
+    } finally {
+      setDeletingMovementId(null);
     }
   }
 
@@ -231,7 +266,7 @@ export default function CanteenReportPanel({
           <h3>سجل حركات الكانتين</h3>
           <p>
             وارد ومنصرف مع المستلم وبند الصرف والسعر والقيمة والرصيد بعد كل
-            حركة، وإمكانية تعديل الحركات.
+            حركة، وإمكانية تعديل الحركات أو حذفها نهائيًا.
           </p>
         </div>
         <div className="canteen-report-actions">
@@ -555,6 +590,19 @@ export default function CanteenReportPanel({
                             onClick={() => startEditMovement(movement)}
                           >
                             تعديل
+                          </button>
+                          <button
+                            className="table-action table-action-danger"
+                            type="button"
+                            disabled={
+                              deletingMovementId === movement.id ||
+                              editSaving
+                            }
+                            onClick={() => deleteMovement(movement)}
+                          >
+                            {deletingMovementId === movement.id
+                              ? "جارٍ الحذف..."
+                              : "حذف نهائي"}
                           </button>
                         </td>
                       )}

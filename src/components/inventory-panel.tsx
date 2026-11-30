@@ -2,6 +2,8 @@
 
 import { useMemo, useState, type FormEvent } from "react";
 import {
+  deleteInventoryItemAction,
+  deleteInventoryMovementAction,
   recordInventoryMovementAction,
   saveInventoryItemAction,
   setInventoryItemActiveAction,
@@ -361,6 +363,86 @@ export default function InventoryPanel({
       }
     } catch {
       setError("تعذر تحديث حالة الصنف.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function deleteItem(item: InventoryItem) {
+    if (
+      !window.confirm(
+        `حذف الصنف «${item.name}» نهائيًا من مخزن الأغذية؟\n` +
+          "ستُحذف أيضًا كل حركات الوارد والمنصرف المسجلة لهذا الصنف. لا يمكن التراجع.",
+      )
+    ) {
+      return;
+    }
+    setError("");
+    setMessage("");
+    setSaving(true);
+    try {
+      if (persistent) {
+        const result = await deleteInventoryItemAction(item.id);
+        if (!result.ok) {
+          setError(result.error);
+          return;
+        }
+      }
+      onInventoryChange((current) => ({
+        ...current,
+        items: current.items.filter(
+          (currentItem) => currentItem.id !== item.id,
+        ),
+        movements: current.movements.filter(
+          (movement) => movement.itemId !== item.id,
+        ),
+      }));
+      if (editingItemId === item.id) resetItemForm();
+      if (showMovementForm && movementItemId === item.id) cancelMovementForm();
+      if (balanceAdjustItemId === item.id) setShowBalanceAdjust(false);
+      if (reportItemId === item.id) setReportItemId("all");
+      setMessage("تم حذف الصنف وحركاته المرتبطة.");
+    } catch {
+      setError("تعذر حذف الصنف. حاول مرة أخرى.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function deleteMovementPermanently(movement: InventoryMovement) {
+    if (
+      !window.confirm(
+        `حذف حركة ${movement.direction === "in" ? "الوارد" : "المنصرف"} للصنف «${movement.itemName}» نهائيًا؟\n` +
+          "سيُعاد حساب رصيد الصنف تلقائيًا بعد الحذف. لا يمكن التراجع.",
+      )
+    ) {
+      return;
+    }
+    setError("");
+    setMessage("");
+    setSaving(true);
+    try {
+      if (persistent) {
+        const result = await deleteInventoryMovementAction(movement.id);
+        if (!result.ok) {
+          setError(result.error);
+          return;
+        }
+      }
+      onInventoryChange((current) => ({
+        ...current,
+        movements: current.movements.filter(
+          (currentMovement) => currentMovement.id !== movement.id,
+        ),
+      }));
+      if (editingMovementId === movement.id) cancelMovementForm();
+      setMessage(
+        movement.direction === "out"
+          ? "تم حذف الحركة وإرجاع الكمية إلى رصيد الصنف."
+          : "تم حذف الحركة وإعادة حساب الرصيد.",
+      );
+    } catch {
+      setError("تعذر حذف حركة المخزون.");
     } finally {
       setSaving(false);
     }
@@ -1041,6 +1123,14 @@ export default function InventoryPanel({
                         >
                           {item.active ? "إيقاف" : "تفعيل"}
                         </button>
+                        <button
+                          className="table-action table-action-danger"
+                          type="button"
+                          disabled={saving}
+                          onClick={() => deleteItem(item)}
+                        >
+                          حذف
+                        </button>
                       </td>
                     )}
                   </tr>
@@ -1146,6 +1236,14 @@ export default function InventoryPanel({
                             </button>
                           </>
                         )}
+                        <button
+                          className="table-action table-action-danger"
+                          type="button"
+                          disabled={saving}
+                          onClick={() => deleteMovementPermanently(movement)}
+                        >
+                          حذف نهائي
+                        </button>
                       </td>
                     )}
                   </tr>

@@ -678,6 +678,127 @@ export async function updateInventoryMovementAction(
   return { ok: true, movement: result.movement };
 }
 
+/**
+ * حذف صنف من مخزن الأغذية نهائيًا مع كل حركاته وسجل تغيّر سعره.
+ * الرصيد يُحسب من الحركات مباشرة، لذلك يختفي رصيد الصنف مع حركاته.
+ */
+export async function deleteInventoryItemAction(
+  idInput: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const session = await requireStaffPermission("canManageWarehouse");
+  const id = idSchema.safeParse(idInput);
+  if (!id.success) {
+    return { ok: false, error: "معرّف الصنف غير صالح." };
+  }
+
+  const database = getDatabase();
+  const result = await database.transaction(async (transaction) => {
+    const [item] = await transaction
+      .select({ id: inventoryItems.id, name: inventoryItems.name })
+      .from(inventoryItems)
+      .where(eq(inventoryItems.id, id.data))
+      .limit(1)
+      .for("update");
+    if (!item) return { error: "لم يتم العثور على الصنف." } as const;
+
+    await transaction
+      .delete(inventoryMovements)
+      .where(eq(inventoryMovements.itemId, item.id));
+    await transaction
+      .delete(inventoryPriceHistory)
+      .where(eq(inventoryPriceHistory.itemId, item.id));
+    await transaction
+      .delete(inventoryItems)
+      .where(eq(inventoryItems.id, item.id));
+
+    return { ok: true, name: item.name } as const;
+  });
+
+  if ("error" in result && typeof result.error === "string") {
+    return { ok: false, error: result.error };
+  }
+
+  await recordAuditEvent({
+    actorUserId: session.user.id,
+    action: "delete",
+    entity: "inventoryItems",
+    entityId: id.data,
+    metadata: { fields: "item,movements,priceHistory" },
+  });
+  return { ok: true };
+}
+
+/**
+ * حذف حركة مخزون نهائيًا. بما أن الأرصدة تُحسب من الحركات، فإن حذف حركة
+ * منصرف يعيد الكمية المخصومة تلقائيًا إلى رصيد الصنف.
+ */
+export async function deleteInventoryMovementAction(
+  idInput: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const session = await requireStaffPermission("canManageWarehouse");
+  const id = idSchema.safeParse(idInput);
+  if (!id.success) {
+    return { ok: false, error: "معرّف حركة المخزون غير صالح." };
+  }
+
+  const database = getDatabase();
+  const result = await database.transaction(async (transaction) => {
+    const [movement] = await transaction
+      .select({
+        id: inventoryMovements.id,
+        itemId: inventoryMovements.itemId,
+        direction: inventoryMovements.direction,
+        quantity: inventoryMovements.quantity,
+      })
+      .from(inventoryMovements)
+      .where(eq(inventoryMovements.id, id.data))
+      .limit(1)
+      .for("update");
+    if (!movement) {
+      return { error: "لم يتم العثور على حركة المخزون." } as const;
+    }
+
+    const itemMovements = await transaction
+      .select({
+        id: inventoryMovements.id,
+        direction: inventoryMovements.direction,
+        quantity: inventoryMovements.quantity,
+        voided: inventoryMovements.voided,
+      })
+      .from(inventoryMovements)
+      .where(eq(inventoryMovements.itemId, movement.itemId));
+    const projectedBalance = itemMovements.reduce((total, row) => {
+      if (row.voided || row.id === movement.id) return total;
+      return (
+        total + (row.direction === "in" ? row.quantity : -row.quantity)
+      );
+    }, 0);
+    if (projectedBalance < -1e-9) {
+      return {
+        error:
+          "لا يمكن حذف الحركة لأن رصيد الصنف سيصبح سالبًا. احذف الحركات اللاحقة أولًا أو عدّل الرصيد.",
+      } as const;
+    }
+
+    await transaction
+      .delete(inventoryMovements)
+      .where(eq(inventoryMovements.id, movement.id));
+    return { ok: true } as const;
+  });
+
+  if ("error" in result && typeof result.error === "string") {
+    return { ok: false, error: result.error };
+  }
+  await recordAuditEvent({
+    actorUserId: session.user.id,
+    action: "delete",
+    entity: "inventoryMovements",
+    entityId: id.data,
+    metadata: { fields: "movement" },
+  });
+  return { ok: true };
+}
+
 export async function voidInventoryMovementAction(
   idInput: string,
 ): Promise<{ ok: true } | { ok: false; error: string }> {

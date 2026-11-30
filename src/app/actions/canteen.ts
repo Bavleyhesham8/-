@@ -1,6 +1,6 @@
 "use server";
 
-import { and, asc, eq, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { getDatabase } from "@/db";
 import {
@@ -12,6 +12,7 @@ import {
   canteenStockVoids,
   invoiceCategories,
   invoiceStockMovementLinks,
+  residentInvoiceLines,
   residentPurchases,
   user,
   userCanteenAccess,
@@ -513,6 +514,147 @@ export async function saveCanteenProductAction(
   };
 }
 
+/**
+ * حذف صنف من مخزون الكانتين نهائيًا مع حركاته وسندات الصرف التابعة له،
+ * وأصناف البيع المرتبطة به التي لم تُستخدم في حركة بيع مسجلة.
+ *
+ * لا يُسمح بالحذف إذا كان الصنف مرتبطًا بحركة بيع أو فاتورة، حفاظًا على
+ * سجل المبيعات. وبذلك تعود أرصدة المخزون المتبقية صحيحة لأنها تُحسب من
+ * دفتر الحركات.
+ */
+export async function deleteCanteenProductAction(
+  itemNumberInput: number,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const session = await requireCanteenManagement();
+  const itemNumber = z.number().int().positive().safeParse(itemNumberInput);
+  if (!itemNumber.success) {
+    return { ok: false, error: "معرّف الصنف غير صالح." };
+  }
+
+  const database = getDatabase();
+  try {
+    const result = await database.transaction(async (transaction) => {
+      const [product] = await transaction
+        .select({
+          itemNumber: canteenProducts.itemNumber,
+          name: canteenProducts.name,
+        })
+        .from(canteenProducts)
+        .where(eq(canteenProducts.itemNumber, itemNumber.data))
+        .limit(1)
+        .for("update");
+      if (!product) return { error: "لم يتم العثور على الصنف." } as const;
+
+      const purchases = await transaction
+        .select({ id: residentPurchases.id })
+        .from(residentPurchases)
+        .where(eq(residentPurchases.canteenItemNumber, product.itemNumber))
+        .orderBy(asc(residentPurchases.id))
+        .for("update");
+      const purchaseIds = purchases.map((purchase) => purchase.id);
+
+      const movements = await transaction
+        .select({ id: canteenStockLedger.id })
+        .from(canteenStockLedger)
+        .where(eq(canteenStockLedger.itemNumber, product.itemNumber))
+        .orderBy(asc(canteenStockLedger.id));
+      const movementIds = movements.map((movement) => movement.id);
+
+      if (purchaseIds.length) {
+        const [invoiceLine] = await transaction
+          .select({ id: residentInvoiceLines.id })
+          .from(residentInvoiceLines)
+          .where(inArray(residentInvoiceLines.purchaseId, purchaseIds))
+          .limit(1);
+        if (invoiceLine) {
+          return {
+            error:
+              "لا يمكن حذف الصنف لارتباطه بحركات بيع مسجلة. احذف الحركات المرتبطة أولًا.",
+          } as const;
+        }
+      }
+      if (movementIds.length) {
+        const [invoiceMovement] = await transaction
+          .select({ invoiceLineId: invoiceStockMovementLinks.invoiceLineId })
+          .from(invoiceStockMovementLinks)
+          .where(inArray(invoiceStockMovementLinks.movementId, movementIds))
+          .limit(1);
+        if (invoiceMovement) {
+          return {
+            error:
+              "لا يمكن حذف الصنف لارتباطه بحركات بيع مسجلة. احذف الحركات المرتبطة أولًا.",
+          } as const;
+        }
+      }
+
+      const vouchers = await transaction
+        .select({ id: canteenIssueVouchers.id })
+        .from(canteenIssueVouchers)
+        .where(eq(canteenIssueVouchers.itemNumber, product.itemNumber))
+        .orderBy(asc(canteenIssueVouchers.id));
+      const voucherIds = vouchers.map((voucher) => voucher.id);
+
+      if (movementIds.length) {
+        await transaction
+          .delete(canteenStockVoids)
+          .where(inArray(canteenStockVoids.movementId, movementIds));
+        await transaction
+          .delete(canteenStockMovementLinks)
+          .where(inArray(canteenStockMovementLinks.movementId, movementIds));
+      }
+      if (voucherIds.length) {
+        await transaction
+          .delete(canteenStockMovementLinks)
+          .where(inArray(canteenStockMovementLinks.voucherId, voucherIds));
+        await transaction
+          .delete(canteenIssueLines)
+          .where(inArray(canteenIssueLines.voucherId, voucherIds));
+      }
+      if (movementIds.length) {
+        await transaction
+          .delete(canteenStockLedger)
+          .where(inArray(canteenStockLedger.id, movementIds));
+      }
+      if (voucherIds.length) {
+        await transaction
+          .delete(canteenIssueVouchers)
+          .where(inArray(canteenIssueVouchers.id, voucherIds));
+      }
+      if (purchaseIds.length) {
+        await transaction
+          .delete(residentPurchases)
+          .where(inArray(residentPurchases.id, purchaseIds));
+      }
+      await transaction
+        .delete(canteenProducts)
+        .where(eq(canteenProducts.itemNumber, product.itemNumber));
+
+      return { ok: true } as const;
+    });
+
+    if ("error" in result && typeof result.error === "string") {
+      return { ok: false, error: result.error };
+    }
+
+    await recordAuditEvent({
+      actorUserId: session.user.id,
+      action: "delete",
+      entity: "canteenProducts",
+      entityId: itemNumber.data,
+      metadata: { fields: "product,stock,salesItem" },
+    });
+    return { ok: true };
+  } catch (error) {
+    return {
+      ok: false,
+      error:
+        error instanceof Error
+          ? error.message
+          : "تعذر حذف صنف الكانتين. تحقق من الصلاحيات.",
+    };
+  }
+}
+
 export async function recordCanteenMovementAction(
   input: unknown,
 ): Promise<
@@ -663,6 +805,183 @@ export async function recordCanteenMovementAction(
     metadata: { fields: "itemNumber,direction,quantity,movementDate" },
   });
   return { ok: true, movement: result.movement };
+}
+
+/**
+ * حذف حركة مخزون كانتين نهائيًا مع سند الصرف المرتبط بها، مع إعادة حساب
+ * رصيد الصنف في كل الحركات المتبقية.
+ *
+ * تُمنع الحركة المرتبطة بفاتورة بيع لأن حذفها منفردًا سيترك الفاتورة بدون
+ * حركة خصم مخزون؛ يجب حذف الفاتورة نفسها من شاشة المبيعات أولًا.
+ */
+export async function deleteCanteenMovementAction(
+  movementIdInput: number,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const session = await requireCanteenManagement();
+  const movementId = z.number().int().positive().safeParse(movementIdInput);
+  if (!movementId.success) {
+    return { ok: false, error: "معرّف الحركة غير صالح." };
+  }
+
+  const database = getDatabase();
+  try {
+    const result = await database.transaction(async (transaction) => {
+      const [movement] = await transaction
+        .select({
+          id: canteenStockLedger.id,
+          itemNumber: canteenStockLedger.itemNumber,
+          incoming: canteenStockLedger.incoming,
+          outgoing: canteenStockLedger.outgoing,
+        })
+        .from(canteenStockLedger)
+        .where(eq(canteenStockLedger.id, movementId.data))
+        .limit(1)
+        .for("update");
+      if (!movement) return { error: "حركة الكانتين غير موجودة." } as const;
+
+      const [product] = await transaction
+        .select({ itemNumber: canteenProducts.itemNumber })
+        .from(canteenProducts)
+        .where(eq(canteenProducts.itemNumber, movement.itemNumber))
+        .limit(1)
+        .for("update");
+      if (!product) return { error: "صنف الحركة غير موجود." } as const;
+
+      const [invoiceLink] = await transaction
+        .select({ invoiceLineId: invoiceStockMovementLinks.invoiceLineId })
+        .from(invoiceStockMovementLinks)
+        .where(eq(invoiceStockMovementLinks.movementId, movement.id))
+        .limit(1);
+      if (invoiceLink) {
+        return {
+          error:
+            "لا يمكن حذف حركة مرتبطة بفاتورة بيع. احذف الفاتورة المرتبطة أولًا.",
+        } as const;
+      }
+
+      const links = await transaction
+        .select({ voucherId: canteenStockMovementLinks.voucherId })
+        .from(canteenStockMovementLinks)
+        .where(eq(canteenStockMovementLinks.movementId, movement.id));
+      const voucherIds = [...new Set(links.map((link) => link.voucherId))];
+
+      const ledger = await transaction
+        .select({
+          id: canteenStockLedger.id,
+          incoming: canteenStockLedger.incoming,
+          outgoing: canteenStockLedger.outgoing,
+        })
+        .from(canteenStockLedger)
+        .leftJoin(
+          canteenStockVoids,
+          eq(canteenStockVoids.movementId, canteenStockLedger.id),
+        )
+        .where(
+          and(
+            eq(canteenStockLedger.itemNumber, movement.itemNumber),
+            isNull(canteenStockVoids.movementId),
+          ),
+        )
+        .orderBy(
+          asc(
+            sql`coalesce(${canteenStockLedger.incomingDate}, ${canteenStockLedger.outgoingDate})`,
+          ),
+          asc(canteenStockLedger.id),
+        );
+      let projectedBalance = 0;
+      for (const row of ledger) {
+        if (row.id === movement.id) continue;
+        projectedBalance += (row.incoming ?? 0) - (row.outgoing ?? 0);
+        if (projectedBalance < -1e-9) {
+          return {
+            error:
+              "لا يمكن حذف الحركة لأن رصيد الصنف سيصبح سالبًا في حركات لاحقة. احذف الحركات اللاحقة أولًا.",
+          } as const;
+        }
+      }
+
+      if (voucherIds.length) {
+        await transaction
+          .delete(canteenStockMovementLinks)
+          .where(inArray(canteenStockMovementLinks.voucherId, voucherIds));
+      }
+      await transaction
+        .delete(canteenStockVoids)
+        .where(eq(canteenStockVoids.movementId, movement.id));
+      await transaction
+        .delete(canteenStockMovementLinks)
+        .where(eq(canteenStockMovementLinks.movementId, movement.id));
+      if (voucherIds.length) {
+        await transaction
+          .delete(canteenIssueLines)
+          .where(inArray(canteenIssueLines.voucherId, voucherIds));
+        await transaction
+          .delete(canteenIssueVouchers)
+          .where(inArray(canteenIssueVouchers.id, voucherIds));
+      }
+      await transaction
+        .delete(canteenStockLedger)
+        .where(eq(canteenStockLedger.id, movement.id));
+
+      const remaining = await transaction
+        .select({
+          id: canteenStockLedger.id,
+          incoming: canteenStockLedger.incoming,
+          outgoing: canteenStockLedger.outgoing,
+          balance: canteenStockLedger.balance,
+        })
+        .from(canteenStockLedger)
+        .leftJoin(
+          canteenStockVoids,
+          eq(canteenStockVoids.movementId, canteenStockLedger.id),
+        )
+        .where(
+          and(
+            eq(canteenStockLedger.itemNumber, movement.itemNumber),
+            isNull(canteenStockVoids.movementId),
+          ),
+        )
+        .orderBy(
+          asc(
+            sql`coalesce(${canteenStockLedger.incomingDate}, ${canteenStockLedger.outgoingDate})`,
+          ),
+          asc(canteenStockLedger.id),
+        );
+      let runningBalance = 0;
+      for (const row of remaining) {
+        runningBalance += (row.incoming ?? 0) - (row.outgoing ?? 0);
+        if (Math.abs(runningBalance - row.balance) > 1e-9) {
+          await transaction
+            .update(canteenStockLedger)
+            .set({ balance: runningBalance })
+            .where(eq(canteenStockLedger.id, row.id));
+        }
+      }
+
+      return { ok: true } as const;
+    });
+
+    if ("error" in result && typeof result.error === "string") {
+      return { ok: false, error: result.error };
+    }
+
+    await recordAuditEvent({
+      actorUserId: session.user.id,
+      action: "delete",
+      entity: "canteenStockLedger",
+      entityId: movementId.data,
+      metadata: { fields: "movement,voucher,balances" },
+    });
+    return { ok: true };
+  } catch (error) {
+    return {
+      ok: false,
+      error:
+        error instanceof Error
+          ? error.message
+          : "تعذر حذف حركة الكانتين. تحقق من الصلاحيات.",
+    };
+  }
 }
 
 export async function voidCanteenMovementAction(

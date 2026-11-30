@@ -1,7 +1,11 @@
 "use client";
 
 import { useMemo, useState, type FormEvent } from "react";
-import { recordCanteenMovementAction, saveCanteenProductAction } from "@/app/actions/canteen";
+import {
+  deleteCanteenProductAction,
+  recordCanteenMovementAction,
+  saveCanteenProductAction,
+} from "@/app/actions/canteen";
 import { localDateValue } from "@/lib/date-format";
 import { syncSalesItemsAfterProduct } from "@/lib/canteen-item-sync";
 import PrintBrand from "@/components/print-brand";
@@ -67,6 +71,7 @@ export default function CanteenPanel({
   const [productQuantity, setProductQuantity] = useState("");
   const [productBalance, setProductBalance] = useState("");
   const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
   const [showIncomingForm, setShowIncomingForm] = useState(false);
   const [incomingItemNumber, setIncomingItemNumber] = useState("");
@@ -174,6 +179,7 @@ export default function CanteenPanel({
     setProductQuantity("");
     setProductBalance("");
     setError("");
+    setMessage("");
   }
 
   function startCreate() {
@@ -185,6 +191,7 @@ export default function CanteenPanel({
     setProductBalance("");
     setShowProductForm(true);
     setError("");
+    setMessage("");
   }
 
   function startEdit(product: CanteenProduct) {
@@ -199,6 +206,7 @@ export default function CanteenPanel({
     );
     setShowProductForm(true);
     setError("");
+    setMessage("");
   }
 
   function selectIncomingByBarcode(codeInput: string) {
@@ -222,6 +230,7 @@ export default function CanteenPanel({
   async function submitProduct(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
+    setMessage("");
     const name = productName.trim().normalize("NFC");
     const price = Number(productPrice);
     const quantity = Number(productQuantity || "0");
@@ -380,6 +389,7 @@ export default function CanteenPanel({
   async function submitIncoming(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
+    setMessage("");
     const quantity = Number(incomingQuantity);
     const price = Number(incomingPrice);
     if (!Number.isFinite(quantity) || quantity <= 0 || !Number.isFinite(price) || price < 0) {
@@ -494,6 +504,51 @@ export default function CanteenPanel({
     } finally { setSaving(false); }
   }
 
+  async function deleteProduct(product: CanteenProduct) {
+    if (!canManage || saving) return;
+    if (
+      !window.confirm(
+        `حذف الصنف «${product.name}» نهائيًا من مخزون الكانتين؟\n` +
+          "ستُحذف أيضًا حركات الوارد والمنصرف وسندات الصرف التابعة له، وأي صنف بيع مرتبط غير مستخدم في فواتير. لا يمكن التراجع.",
+      )
+    ) {
+      return;
+    }
+    setError("");
+    setMessage("");
+    setSaving(true);
+    try {
+      if (persistent) {
+        const result = await deleteCanteenProductAction(product.itemNumber);
+        if (!result.ok) {
+          setError(result.error);
+          return;
+        }
+      }
+      onCanteenChange((current) => ({
+        ...current,
+        products: current.products.filter(
+          (item) => item.itemNumber !== product.itemNumber,
+        ),
+        movements: current.movements.filter(
+          (movement) => movement.itemNumber !== product.itemNumber,
+        ),
+      }));
+      onSalesChange?.((current) => ({
+        ...current,
+        items: current.items.filter(
+          (item) => item.canteenItemNumber !== product.itemNumber,
+        ),
+      }));
+      if (editingProductNumber === product.itemNumber) resetForm();
+      setMessage("تم حذف الصنف وحركاته المرتبطة.");
+    } catch {
+      setError("تعذر حذف صنف الكانتين. حاول مرة أخرى.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   return (
     <section className="content-panel inventory-panel canteen-panel">
       <PrintBrand
@@ -541,6 +596,17 @@ export default function CanteenPanel({
           )}
         </div>
       </div>
+
+      {message && (
+        <p className="form-message form-message-success no-print" role="status">
+          {message}
+        </p>
+      )}
+      {error && !showProductForm && (
+        <p className="form-error inventory-error" role="alert">
+          {error}
+        </p>
+      )}
 
       {canManage && showIncomingForm && (
         <form className="inventory-form" onSubmit={submitIncoming}>
@@ -780,6 +846,14 @@ export default function CanteenPanel({
                       type="button"
                     >
                       تعديل
+                    </button>
+                    <button
+                      className="table-action table-action-danger"
+                      disabled={!canManage || saving}
+                      onClick={() => deleteProduct(product)}
+                      type="button"
+                    >
+                      حذف
                     </button>
                   </td>
                 </tr>
