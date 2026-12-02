@@ -27,6 +27,16 @@ import type {
   CanteenProduct,
 } from "@/lib/canteen-types";
 import type { CanteenSalesItem } from "@/lib/canteen-sales-types";
+import type { SerialNumberChange } from "@/lib/serial-number-remap";
+import {
+  canteenMovementDate,
+  canteenMovementDirection,
+} from "@/lib/canteen-movement-direction";
+import {
+  canteenItemReferences,
+  lockSerialSequence,
+  resequenceAfterDelete,
+} from "@/lib/resequence";
 
 const itemSchema = z.object({
   itemNumber: z.number().int().positive().nullable().optional(),
@@ -524,7 +534,9 @@ export async function saveCanteenProductAction(
  */
 export async function deleteCanteenProductAction(
   itemNumberInput: number,
-): Promise<{ ok: true } | { ok: false; error: string }> {
+): Promise<
+  { ok: true; renumbered: SerialNumberChange[] } | { ok: false; error: string }
+> {
   const session = await requireCanteenManagement();
   const itemNumber = z.number().int().positive().safeParse(itemNumberInput);
   if (!itemNumber.success) {
@@ -534,6 +546,11 @@ export async function deleteCanteenProductAction(
   const database = getDatabase();
   try {
     const result = await database.transaction(async (transaction) => {
+      await lockSerialSequence(transaction, {
+        table: "كانتين",
+        column: "رقم الصنف",
+      });
+
       const [product] = await transaction
         .select({
           itemNumber: canteenProducts.itemNumber,
@@ -629,7 +646,13 @@ export async function deleteCanteenProductAction(
         .delete(canteenProducts)
         .where(eq(canteenProducts.itemNumber, product.itemNumber));
 
-      return { ok: true } as const;
+      const renumbered = await resequenceAfterDelete(transaction, {
+        table: "كانتين",
+        column: "رقم الصنف",
+        references: canteenItemReferences,
+      });
+
+      return { ok: true, renumbered } as const;
     });
 
     if ("error" in result && typeof result.error === "string") {
@@ -643,7 +666,7 @@ export async function deleteCanteenProductAction(
       entityId: itemNumber.data,
       metadata: { fields: "product,stock,salesItem" },
     });
-    return { ok: true };
+    return { ok: true, renumbered: result.renumbered };
   } catch (error) {
     return {
       ok: false,
@@ -884,7 +907,7 @@ export async function deleteCanteenMovementAction(
         )
         .orderBy(
           asc(
-            sql`coalesce(${canteenStockLedger.incomingDate}, ${canteenStockLedger.outgoingDate})`,
+            sql`case when ${canteenStockLedger.outgoing} > 0 then ${canteenStockLedger.outgoingDate} else coalesce(${canteenStockLedger.incomingDate}, ${canteenStockLedger.outgoingDate}) end`,
           ),
           asc(canteenStockLedger.id),
         );
@@ -943,7 +966,7 @@ export async function deleteCanteenMovementAction(
         )
         .orderBy(
           asc(
-            sql`coalesce(${canteenStockLedger.incomingDate}, ${canteenStockLedger.outgoingDate})`,
+            sql`case when ${canteenStockLedger.outgoing} > 0 then ${canteenStockLedger.outgoingDate} else coalesce(${canteenStockLedger.incomingDate}, ${canteenStockLedger.outgoingDate}) end`,
           ),
           asc(canteenStockLedger.id),
         );
@@ -1144,7 +1167,7 @@ export async function updateCanteenMovementAction(
       return { error: "لم يتم العثور على صنف الكانتين." } as const;
     }
 
-    const direction = movement.incoming !== null ? "in" : "out";
+    const direction = canteenMovementDirection(movement);
     if (direction === "out" && !parsed.data.recipient) {
       return { error: "أدخل اسم المستلم للصرف." } as const;
     }
@@ -1171,7 +1194,7 @@ export async function updateCanteenMovementAction(
       )
       .orderBy(
         asc(
-          sql`coalesce(${canteenStockLedger.incomingDate}, ${canteenStockLedger.outgoingDate})`,
+          sql`case when ${canteenStockLedger.outgoing} > 0 then ${canteenStockLedger.outgoingDate} else coalesce(${canteenStockLedger.incomingDate}, ${canteenStockLedger.outgoingDate}) end`,
         ),
         asc(canteenStockLedger.id),
       );
@@ -1191,10 +1214,8 @@ export async function updateCanteenMovementAction(
           : row,
       )
       .sort((left, right) => {
-        const leftDate =
-          left.incomingDate ?? left.outgoingDate ?? "";
-        const rightDate =
-          right.incomingDate ?? right.outgoingDate ?? "";
+        const leftDate = canteenMovementDate(left);
+        const rightDate = canteenMovementDate(right);
         return leftDate === rightDate
           ? left.id - right.id
           : leftDate.localeCompare(rightDate);

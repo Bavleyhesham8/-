@@ -20,6 +20,11 @@ import {
   canteenStockVoids,
 } from "@/db/schema";
 import { requireScreenAccess } from "@/lib/auth-session";
+import {
+  canteenMovementDate,
+  canteenMovementDirection,
+  canteenMovementQuantity,
+} from "@/lib/canteen-movement-direction";
 import type {
   CanteenReportData,
   CanteenReportFilters,
@@ -55,24 +60,27 @@ export function parseCanteenReportFilters(
   return parsed.data;
 }
 
+/**
+ * تاريخ الحركة الفعلي: نعتمد على عمود المنصرف عند وجود كمية منصرفة، لأن بعض
+ * السجلات القديمة تحتوي على تاريخ وارد غير صالح بجانب حركة منصرف.
+ */
+export function canteenMovementDateExpression() {
+  return sql<string>`case when ${canteenStockLedger.outgoing} > 0 then ${canteenStockLedger.outgoingDate} else coalesce(${canteenStockLedger.incomingDate}, ${canteenStockLedger.outgoingDate}) end`;
+}
+
 function movementConditions(filters: CanteenReportFilters) {
+  const movementDate = canteenMovementDateExpression();
   const conditions = [
-    gte(
-      sql<string>`coalesce(${canteenStockLedger.incomingDate}, ${canteenStockLedger.outgoingDate})`,
-      filters.startDate,
-    ),
-    lte(
-      sql<string>`coalesce(${canteenStockLedger.incomingDate}, ${canteenStockLedger.outgoingDate})`,
-      filters.endDate,
-    ),
+    gte(movementDate, filters.startDate),
+    lte(movementDate, filters.endDate),
   ];
   if (filters.itemNumber !== null) {
     conditions.push(eq(canteenProducts.itemNumber, filters.itemNumber));
   }
   if (filters.direction === "in") {
-    conditions.push(sql`${canteenStockLedger.incoming} IS NOT NULL`);
+    conditions.push(sql`${canteenStockLedger.incoming} > 0`);
   } else if (filters.direction === "out") {
-    conditions.push(sql`${canteenStockLedger.outgoing} IS NOT NULL`);
+    conditions.push(sql`${canteenStockLedger.outgoing} > 0`);
   }
   if (filters.recipient) {
     const pattern = `%${filters.recipient.replaceAll("%", "\\%").replaceAll("_", "\\_")}%`;
@@ -196,9 +204,7 @@ export async function getCanteenReport(
       )
       .where(and(...visibleMovementConditions))
       .orderBy(
-        asc(
-          sql`coalesce(${canteenStockLedger.incomingDate}, ${canteenStockLedger.outgoingDate})`,
-        ),
+        asc(canteenMovementDateExpression()),
         asc(canteenStockLedger.id),
       ),
   ]);
@@ -232,20 +238,16 @@ export async function getCanteenReport(
       ),
     },
     movements: movementRows.map((row) => {
-      const direction = row.incoming !== null ? "in" : "out";
+      const direction = canteenMovementDirection(row);
       return {
         id: row.id,
         itemNumber: row.itemNumber,
         itemName: row.itemName,
-        date:
-          (direction === "in" ? row.incomingDate : row.outgoingDate) ?? "",
+        date: canteenMovementDate(row),
         direction,
-        quantity:
-          direction === "in" ? (row.incoming ?? 0) : (row.outgoing ?? 0),
+        quantity: canteenMovementQuantity(row),
         price: row.price,
-        value:
-          (direction === "in" ? (row.incoming ?? 0) : (row.outgoing ?? 0)) *
-          row.price,
+        value: canteenMovementQuantity(row) * row.price,
         balanceAfter: row.balance,
         recipient: row.recipient,
         issueCategory: row.issueCategory,

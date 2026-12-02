@@ -896,7 +896,6 @@ type CenterDashboardProps = {
   initialTreatment?: TreatmentBundle;
   initialResidentCustodyCharges?: ResidentCustodyCharge[];
   currentUser?: DemoUser;
-  sessionExpiresAt?: string;
 };
 
 function getActiveUser(user: DemoUser | undefined) {
@@ -922,7 +921,6 @@ export default function CenterDashboard({
   initialTreatment,
   initialResidentCustodyCharges,
   currentUser,
-  sessionExpiresAt,
 }: CenterDashboardProps = {}) {
   const router = useRouter();
   const [residents, setResidents] = useState(
@@ -1013,32 +1011,6 @@ export default function CenterDashboard({
     const timeout = window.setTimeout(() => setMessage(""), 4000);
     return () => window.clearTimeout(timeout);
   }, [message]);
-
-  // الجلسة تنتهي بعد 30 دقيقة من تسجيل الدخول حتى لو بقيت الصفحة مفتوحة.
-  useEffect(() => {
-    if (!sessionExpiresAt) return;
-    const expiresAt = Date.parse(sessionExpiresAt);
-    if (!Number.isFinite(expiresAt)) return;
-    let signingOut = false;
-    const checkExpiry = () => {
-      if (signingOut || Date.now() < expiresAt) return;
-      signingOut = true;
-      document.cookie = "qithara-demo-session=; path=/; max-age=0; SameSite=Lax";
-      void authClient
-        .signOut()
-        .catch(() => undefined)
-        .finally(() => router.replace("/sign-in"));
-    };
-    checkExpiry();
-    const interval = window.setInterval(checkExpiry, 30_000);
-    document.addEventListener("visibilitychange", checkExpiry);
-    window.addEventListener("focus", checkExpiry);
-    return () => {
-      window.clearInterval(interval);
-      document.removeEventListener("visibilitychange", checkExpiry);
-      window.removeEventListener("focus", checkExpiry);
-    };
-  }, [router, sessionExpiresAt]);
 
   const activeUser = getActiveUser(currentUser ?? users[0]);
   const activeRole = activeUser.role;

@@ -8,6 +8,12 @@ import {
 } from "@/app/actions/canteen";
 import { localDateValue } from "@/lib/date-format";
 import { syncSalesItemsAfterProduct } from "@/lib/canteen-item-sync";
+import {
+  buildRemainingSerialNumberMap,
+  buildSerialNumberMap,
+  remapSerialNumber,
+  type SerialNumberChange,
+} from "@/lib/serial-number-remap";
 import PrintBrand from "@/components/print-brand";
 import BarcodeScannerModal from "@/components/barcode-scanner-modal";
 import type {
@@ -518,29 +524,75 @@ export default function CanteenPanel({
     setMessage("");
     setSaving(true);
     try {
+      let renumbered: SerialNumberChange[] = [];
       if (persistent) {
         const result = await deleteCanteenProductAction(product.itemNumber);
         if (!result.ok) {
           setError(result.error);
           return;
         }
+        renumbered = result.renumbered;
       }
+      const serialMap = persistent
+        ? buildSerialNumberMap(renumbered)
+        : buildRemainingSerialNumberMap(
+            canteen.products
+              .filter((item) => item.itemNumber !== product.itemNumber)
+              .map((item) => item.itemNumber),
+          );
       onCanteenChange((current) => ({
         ...current,
-        products: current.products.filter(
-          (item) => item.itemNumber !== product.itemNumber,
-        ),
-        movements: current.movements.filter(
-          (movement) => movement.itemNumber !== product.itemNumber,
-        ),
+        products: current.products
+          .filter((item) => item.itemNumber !== product.itemNumber)
+          .map((item) => ({
+            ...item,
+            itemNumber: remapSerialNumber(item.itemNumber, serialMap),
+          })),
+        movements: current.movements
+          .filter((movement) => movement.itemNumber !== product.itemNumber)
+          .map((movement) => ({
+            ...movement,
+            itemNumber: remapSerialNumber(movement.itemNumber, serialMap),
+          })),
       }));
       onSalesChange?.((current) => ({
         ...current,
-        items: current.items.filter(
-          (item) => item.canteenItemNumber !== product.itemNumber,
-        ),
+        items: current.items
+          .filter(
+            (item) => item.canteenItemNumber !== product.itemNumber,
+          )
+          .map((item) =>
+            item.canteenItemNumber === null
+              ? item
+              : {
+                  ...item,
+                  canteenItemNumber: remapSerialNumber(
+                    item.canteenItemNumber,
+                    serialMap,
+                  ),
+                },
+          ),
       }));
-      if (editingProductNumber === product.itemNumber) resetForm();
+      if (editingProductNumber === product.itemNumber) {
+        resetForm();
+      } else if (editingProductNumber !== null) {
+        const nextEditingNumber = remapSerialNumber(
+          editingProductNumber,
+          serialMap,
+        );
+        if (nextEditingNumber !== editingProductNumber) {
+          setEditingProductNumber(nextEditingNumber);
+        }
+      }
+      setIncomingItemNumber((current) => {
+        if (!current.startsWith("stock:")) return current;
+        const currentNumber = Number(current.slice("stock:".length));
+        if (currentNumber === product.itemNumber) return "";
+        const nextNumber = remapSerialNumber(currentNumber, serialMap);
+        return nextNumber === currentNumber
+          ? current
+          : `stock:${nextNumber}`;
+      });
       setMessage("تم حذف الصنف وحركاته المرتبطة.");
     } catch {
       setError("تعذر حذف صنف الكانتين. حاول مرة أخرى.");

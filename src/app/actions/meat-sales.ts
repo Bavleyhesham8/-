@@ -16,6 +16,13 @@ import {
 } from "@/db/schema";
 import { requireStaffPermission } from "@/lib/auth-session";
 import { recordAuditEvent } from "@/lib/audit-log";
+import {
+  lockSerialSequence,
+  meatInvoiceReferences,
+  refrigeratorItemReferences,
+  resequenceAfterDelete,
+} from "@/lib/resequence";
+import type { SerialNumberChange } from "@/lib/serial-number-remap";
 import type {
   MeatSaleInvoice,
   MeatSaleLine,
@@ -362,7 +369,12 @@ export async function updateRefrigeratorProductAction(
 export async function deleteRefrigeratorProductAction(
   input: unknown,
 ): Promise<
-  | { ok: true; catalogId: number; itemNumber: number | null }
+  | {
+      ok: true;
+      catalogId: number;
+      itemNumber: number | null;
+      renumbered: SerialNumberChange[];
+    }
   | { ok: false; error: string }
 > {
   const session = await requireStaffPermission("canManageMeatSales");
@@ -374,12 +386,19 @@ export async function deleteRefrigeratorProductAction(
   const database = getDatabase();
   try {
     const result = await database.transaction(async (transaction) => {
+      await lockSerialSequence(transaction, {
+        table: "راس الثلاجة",
+        column: "رقم الصنف",
+      });
+
       const [product] = await transaction
         .select({ itemNumber: refrigeratorItems.itemNumber })
         .from(refrigeratorItems)
         .where(eq(refrigeratorItems.catalogId, parsed.data.catalogId))
         .limit(1)
         .for("update");
+
+      let renumbered: SerialNumberChange[] = [];
 
       if (product) {
         const [invoiceLine] = await transaction
@@ -421,6 +440,12 @@ export async function deleteRefrigeratorProductAction(
         await transaction
           .delete(refrigeratorItems)
           .where(eq(refrigeratorItems.itemNumber, product.itemNumber));
+
+        renumbered = await resequenceAfterDelete(transaction, {
+          table: "راس الثلاجة",
+          column: "رقم الصنف",
+          references: refrigeratorItemReferences,
+        });
       }
 
       const [deletedCatalog] = await transaction
@@ -434,6 +459,7 @@ export async function deleteRefrigeratorProductAction(
       return {
         catalogId: deletedCatalog.id,
         itemNumber: product?.itemNumber ?? null,
+        renumbered,
       } as const;
     });
 
@@ -452,6 +478,7 @@ export async function deleteRefrigeratorProductAction(
       ok: true,
       catalogId: result.catalogId,
       itemNumber: result.itemNumber,
+      renumbered: result.renumbered,
     };
   } catch (error) {
     if (error instanceof MeatSalesActionError) {
@@ -1294,7 +1321,10 @@ export async function voidMeatSaleAction(
  */
 export async function deleteMeatSaleAction(
   invoiceNumberInput: number,
-): Promise<{ ok: true; movementIds: number[] } | { ok: false; error: string }> {
+): Promise<
+  | { ok: true; movementIds: number[]; renumbered: SerialNumberChange[] }
+  | { ok: false; error: string }
+> {
   const session = await requireStaffPermission("canManageMeatSales");
   const invoiceNumber = z
     .number()
@@ -1308,6 +1338,11 @@ export async function deleteMeatSaleAction(
   const database = getDatabase();
   try {
     const result = await database.transaction(async (transaction) => {
+      await lockSerialSequence(transaction, {
+        table: "فواتير بيع اللحوم",
+        column: "رقم الفاتورة",
+      });
+
       const [invoice] = await transaction
         .select({ invoiceNumber: meatSalesInvoices.invoiceNumber })
         .from(meatSalesInvoices)
@@ -1381,13 +1416,20 @@ export async function deleteMeatSaleAction(
       await transaction
         .delete(meatSalesInvoices)
         .where(eq(meatSalesInvoices.invoiceNumber, invoice.invoiceNumber));
+
+      const renumbered = await resequenceAfterDelete(transaction, {
+        table: "فواتير بيع اللحوم",
+        column: "رقم الفاتورة",
+        references: meatInvoiceReferences,
+      });
+
       if (movementIds.length) {
         await transaction
           .delete(refrigeratorStockLedger)
           .where(inArray(refrigeratorStockLedger.id, movementIds));
       }
 
-      return { movementIds } as const;
+      return { movementIds, renumbered } as const;
     });
 
     if ("error" in result && typeof result.error === "string") {
@@ -1402,7 +1444,11 @@ export async function deleteMeatSaleAction(
       metadata: { fields: "invoice,lines,payments,stockMovements" },
     });
 
-    return { ok: true, movementIds: result.movementIds };
+    return {
+      ok: true,
+      movementIds: result.movementIds,
+      renumbered: result.renumbered,
+    };
   } catch (error) {
     if (error instanceof MeatSalesActionError) {
       return { ok: false, error: error.message };

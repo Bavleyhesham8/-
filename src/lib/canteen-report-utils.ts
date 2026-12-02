@@ -4,6 +4,11 @@ import type {
   CanteenReportMovement,
 } from "@/lib/canteen-report-types";
 import type { CanteenBundle } from "@/lib/canteen-types";
+import {
+  canteenMovementDate,
+  canteenMovementDirection,
+  canteenMovementQuantity,
+} from "@/lib/canteen-movement-direction";
 
 export function filterCanteenReport(
   bundle: CanteenBundle,
@@ -24,11 +29,8 @@ export function filterCanteenReport(
 
   const allMovements: CanteenReportMovement[] = bundle.movements.map(
     (movement): CanteenReportMovement => {
-      const direction = movement.incoming !== null ? "in" : "out";
-      const quantity =
-        direction === "in"
-          ? (movement.incoming ?? 0)
-          : (movement.outgoing ?? 0);
+      const direction = canteenMovementDirection(movement);
+      const quantity = canteenMovementQuantity(movement);
       const price =
         products.find((product) => product.itemNumber === movement.itemNumber)
           ?.price ?? 0;
@@ -36,10 +38,7 @@ export function filterCanteenReport(
         id: movement.id,
         itemNumber: movement.itemNumber,
         itemName: movement.itemName,
-        date:
-          (direction === "in"
-            ? movement.incomingDate
-            : movement.outgoingDate) ?? "",
+        date: canteenMovementDate(movement),
         direction,
         quantity,
         price,

@@ -13,6 +13,12 @@ import {
 } from "@/app/actions/meat-sales";
 import PrintBrand from "@/components/print-brand";
 import { formatDate, localDateValue } from "@/lib/date-format";
+import {
+  buildRemainingSerialNumberMap,
+  buildSerialNumberMap,
+  remapSerialNumber,
+  type SerialNumberChange,
+} from "@/lib/serial-number-remap";
 import { printCurrentView, printSingleRecord } from "@/lib/print";
 import {
   filterRefrigeratorInvoices,
@@ -351,6 +357,7 @@ export default function MeatSalesPanel({
     setError("");
     setSaving(true);
     try {
+      let renumbered: SerialNumberChange[] = [];
       if (persistent) {
         const result = await deleteRefrigeratorProductAction({
           catalogId: input.catalogId,
@@ -359,6 +366,7 @@ export default function MeatSalesPanel({
           setError(result.error);
           return;
         }
+        renumbered = result.renumbered;
       } else if (
         input.itemNumber !== null &&
         sales.invoices.some((invoice) =>
@@ -372,36 +380,101 @@ export default function MeatSalesPanel({
         );
         return;
       }
+      const serialMap =
+        input.itemNumber === null
+          ? new Map<number, number>()
+          : persistent
+            ? buildSerialNumberMap(renumbered)
+            : buildRemainingSerialNumberMap(
+                sales.products
+                  .filter(
+                    (product) => product.itemNumber !== input.itemNumber,
+                  )
+                  .map((product) => product.itemNumber),
+              );
 
       onSalesChange((current) => ({
         ...current,
         catalog: current.catalog.filter(
           (item) => item.id !== input.catalogId,
         ),
-        products: current.products.filter(
-          (product) => product.catalogId !== input.catalogId,
-        ),
+        products: current.products
+          .filter(
+            (product) =>
+              product.catalogId !== input.catalogId &&
+              (input.itemNumber === null ||
+                product.itemNumber !== input.itemNumber),
+          )
+          .map((product) => ({
+            ...product,
+            itemNumber: remapSerialNumber(product.itemNumber, serialMap),
+          })),
         movements:
           input.itemNumber === null
             ? current.movements
-            : current.movements.filter(
-                (movement) => movement.itemNumber !== input.itemNumber,
-              ),
+            : current.movements
+                .filter(
+                  (movement) =>
+                    movement.itemNumber !== input.itemNumber,
+                )
+                .map((movement) => ({
+                  ...movement,
+                  itemNumber: remapSerialNumber(
+                    movement.itemNumber,
+                    serialMap,
+                  ),
+                })),
+        invoices: current.invoices.map((invoice) => ({
+          ...invoice,
+          lines: invoice.lines.map((line) => ({
+            ...line,
+            refrigeratorItemNumber: remapSerialNumber(
+              line.refrigeratorItemNumber,
+              serialMap,
+            ),
+          })),
+        })),
       }));
 
-      if (
-        input.itemNumber !== null &&
-        editingProductNumber === input.itemNumber
-      ) {
-        setEditingProductNumber(null);
-        setEditProductError("");
-      }
-      if (
-        input.itemNumber !== null &&
-        reportItemNumber === String(input.itemNumber)
-      ) {
-        setReportItemNumber("all");
-        setAppliedReportItemNumber("all");
+      if (input.itemNumber !== null) {
+        const remapSelection = (current: string) => {
+          if (!current || current === "all") return current;
+          const value = Number(current);
+          if (value === input.itemNumber) return "all";
+          const next = remapSerialNumber(value, serialMap);
+          return next === value ? current : String(next);
+        };
+        const remapDraftLine = (line: DraftLine): DraftLine => {
+          if (!line.itemNumber) return line;
+          const value = Number(line.itemNumber);
+          if (value === input.itemNumber) {
+            return { ...line, itemNumber: "" };
+          }
+          const next = remapSerialNumber(value, serialMap);
+          return next === value
+            ? line
+            : { ...line, itemNumber: String(next) };
+        };
+
+        if (editingProductNumber === input.itemNumber) {
+          setEditingProductNumber(null);
+          setEditProductError("");
+        } else if (editingProductNumber !== null) {
+          setEditingProductNumber(
+            remapSerialNumber(editingProductNumber, serialMap),
+          );
+        }
+        setReportItemNumber(remapSelection);
+        setAppliedReportItemNumber(remapSelection);
+        setReceiptItemNumber((current) => {
+          if (!current) return current;
+          const value = Number(current);
+          if (value === input.itemNumber) return "";
+          const next = remapSerialNumber(value, serialMap);
+          return next === value ? current : String(next);
+        });
+        setDraftLines((current) => current.map(remapDraftLine));
+        setEditLines((current) => current.map(remapDraftLine));
       }
     } catch {
       setError("تعذر حذف الصنف.");
@@ -975,6 +1048,7 @@ export default function MeatSalesPanel({
       let movementIds = invoice.lines.flatMap((line) =>
         line.movementId === null ? [] : [line.movementId],
       );
+      let renumbered: SerialNumberChange[] = [];
       if (persistent) {
         const result = await deleteMeatSaleAction(deleteTargetId);
         if (!result.ok) {
@@ -982,19 +1056,39 @@ export default function MeatSalesPanel({
           return;
         }
         movementIds = result.movementIds;
+        renumbered = result.renumbered;
       }
+      const serialMap = persistent
+        ? buildSerialNumberMap(renumbered)
+        : buildRemainingSerialNumberMap(
+            sales.invoices
+              .filter((entry) => entry.invoiceNumber !== deleteTargetId)
+              .map((entry) => entry.invoiceNumber),
+          );
 
       onSalesChange((current) => ({
         ...current,
-        invoices: current.invoices.filter(
-          (entry) => entry.invoiceNumber !== deleteTargetId,
-        ),
+        invoices: current.invoices
+          .filter((entry) => entry.invoiceNumber !== deleteTargetId)
+          .map((entry) => ({
+            ...entry,
+            invoiceNumber: remapSerialNumber(
+              entry.invoiceNumber,
+              serialMap,
+            ),
+          })),
         movements: current.movements.filter(
           (movement) => !movementIds.includes(movement.id),
         ),
       }));
 
-      if (editingInvoiceNumber === deleteTargetId) cancelInvoiceEdit();
+      if (editingInvoiceNumber === deleteTargetId) {
+        cancelInvoiceEdit();
+      } else if (editingInvoiceNumber !== null) {
+        setEditingInvoiceNumber(
+          remapSerialNumber(editingInvoiceNumber, serialMap),
+        );
+      }
       setDeleteTargetId(null);
       setConfirmDelete(false);
       setVoidTargetId(null);

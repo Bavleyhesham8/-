@@ -22,6 +22,12 @@ import {
 } from "@/db/schema";
 import { requireStaffPermission } from "@/lib/auth-session";
 import { recordAuditEvent } from "@/lib/audit-log";
+import {
+  lockSerialSequence,
+  resequenceAfterDelete,
+  residentInvoiceReferences,
+} from "@/lib/resequence";
+import type { SerialNumberChange } from "@/lib/serial-number-remap";
 import type { CanteenMovement } from "@/lib/canteen-types";
 import type {
   CanteenSalesItem,
@@ -1179,7 +1185,10 @@ export async function voidResidentInvoiceAction(
  */
 export async function deleteResidentInvoiceAction(
   invoiceNumberInput: number,
-): Promise<{ ok: true; movementIds: number[] } | { ok: false; error: string }> {
+): Promise<
+  | { ok: true; movementIds: number[]; renumbered: SerialNumberChange[] }
+  | { ok: false; error: string }
+> {
   const session = await requireStaffPermission("canIssueInvoices");
   const invoiceNumber = z.number().int().positive().safeParse(invoiceNumberInput);
   if (!invoiceNumber.success) {
@@ -1189,6 +1198,11 @@ export async function deleteResidentInvoiceAction(
   const database = getDatabase();
   try {
     const result = await database.transaction(async (transaction) => {
+      await lockSerialSequence(transaction, {
+        table: "راس الفاتورة",
+        column: "رقم الفاتورة",
+      });
+
       const [invoice] = await transaction
         .select({ invoiceNumber: residentInvoices.invoiceNumber })
         .from(residentInvoices)
@@ -1292,6 +1306,12 @@ export async function deleteResidentInvoiceAction(
         .delete(residentInvoices)
         .where(eq(residentInvoices.invoiceNumber, invoice.invoiceNumber));
 
+      const renumbered = await resequenceAfterDelete(transaction, {
+        table: "راس الفاتورة",
+        column: "رقم الفاتورة",
+        references: residentInvoiceReferences,
+      });
+
       // إعادة حساب الرصيد بعد الحركة لكل الحركات المتبقية لنفس الصنف.
       for (const itemNumber of itemNumbers) {
         const rows = await transaction
@@ -1314,7 +1334,7 @@ export async function deleteResidentInvoiceAction(
           )
           .orderBy(
             asc(
-              sql`coalesce(${canteenStockLedger.incomingDate}, ${canteenStockLedger.outgoingDate})`,
+              sql`case when ${canteenStockLedger.outgoing} > 0 then ${canteenStockLedger.outgoingDate} else coalesce(${canteenStockLedger.incomingDate}, ${canteenStockLedger.outgoingDate}) end`,
             ),
             asc(canteenStockLedger.id),
           );
@@ -1330,7 +1350,7 @@ export async function deleteResidentInvoiceAction(
         }
       }
 
-      return { movementIds } as const;
+      return { movementIds, renumbered } as const;
     });
 
     if ("error" in result && typeof result.error === "string") {
@@ -1345,7 +1365,11 @@ export async function deleteResidentInvoiceAction(
       metadata: { fields: "invoice,lines,payments,stock" },
     });
 
-    return { ok: true, movementIds: result.movementIds };
+    return {
+      ok: true,
+      movementIds: result.movementIds,
+      renumbered: result.renumbered,
+    };
   } catch (error) {
     if (error instanceof CanteenSalesActionError) {
       return { ok: false, error: error.message };

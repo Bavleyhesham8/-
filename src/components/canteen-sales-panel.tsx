@@ -17,6 +17,12 @@ import {
 } from "@/app/actions/canteen-sales";
 import { formatDate, localDateValue } from "@/lib/date-format";
 import {
+  buildRemainingSerialNumberMap,
+  buildSerialNumberMap,
+  remapSerialNumber,
+  type SerialNumberChange,
+} from "@/lib/serial-number-remap";
+import {
   syncProductsAfterSalesItem,
   syncSalesItemsAfterSalesItem,
 } from "@/lib/canteen-item-sync";
@@ -883,6 +889,7 @@ export default function CanteenSalesPanel({
       let movementIds = invoice.lines.flatMap((line) =>
         line.stockMovementId === null ? [] : [line.stockMovementId],
       );
+      let renumbered: SerialNumberChange[] = [];
       if (persistent) {
         const result = await deleteResidentInvoiceAction(deleteTargetId);
         if (!result.ok) {
@@ -890,13 +897,27 @@ export default function CanteenSalesPanel({
           return;
         }
         movementIds = result.movementIds;
+        renumbered = result.renumbered;
       }
+      const serialMap = persistent
+        ? buildSerialNumberMap(renumbered)
+        : buildRemainingSerialNumberMap(
+            sales.invoices
+              .filter((entry) => entry.invoiceNumber !== deleteTargetId)
+              .map((entry) => entry.invoiceNumber),
+          );
 
       onSalesChange((current) => ({
         ...current,
-        invoices: current.invoices.filter(
-          (entry) => entry.invoiceNumber !== deleteTargetId,
-        ),
+        invoices: current.invoices
+          .filter((entry) => entry.invoiceNumber !== deleteTargetId)
+          .map((entry) => ({
+            ...entry,
+            invoiceNumber: remapSerialNumber(
+              entry.invoiceNumber,
+              serialMap,
+            ),
+          })),
       }));
       onCanteenChange((current) => ({
         ...current,

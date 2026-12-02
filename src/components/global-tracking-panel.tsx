@@ -10,6 +10,11 @@ import type { InventoryBundle } from "@/lib/inventory-types";
 import type { MeatSalesBundle } from "@/lib/meat-sales-types";
 import type { ResidentFinanceBundle } from "@/lib/resident-finance-types";
 import type { TreatmentBundle } from "@/lib/treatment-types";
+import {
+  canteenMovementDate,
+  canteenMovementDirection,
+  canteenMovementQuantity,
+} from "@/lib/canteen-movement-direction";
 
 type TrackingModule =
   | "inventory"
@@ -226,7 +231,7 @@ export default function GlobalTrackingPanel({
       canteen.movements,
       (movement) => String(movement.itemNumber),
       (movement) => String(movement.id),
-      (movement) => movement.incomingDate ?? movement.outgoingDate ?? "",
+      (movement) => canteenMovementDate(movement),
       (movement) => movement.incoming ?? 0,
       (movement) => movement.outgoing ?? 0,
       (movement) => movement.voided,
@@ -235,11 +240,11 @@ export default function GlobalTrackingPanel({
       canteen.products.map((product) => [product.itemNumber, product.price]),
     );
     for (const movement of canteen.movements) {
-      const isIncoming = movement.incoming !== null;
-      const quantity = movement.incoming ?? movement.outgoing ?? 0;
+      const isIncoming = canteenMovementDirection(movement) === "in";
+      const quantity = canteenMovementQuantity(movement);
       result.push({
         id: `canteen-${movement.id}`,
-        date: movement.incomingDate ?? movement.outgoingDate ?? "",
+        date: canteenMovementDate(movement),
         module: "canteen",
         moduleLabel: moduleLabels.canteen,
         direction: isIncoming ? "in" : "out",

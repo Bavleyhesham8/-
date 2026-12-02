@@ -98,7 +98,7 @@ export async function listCanteenForCurrentUser(): Promise<{
       )
       .orderBy(
         asc(
-          sql`coalesce(${canteenStockLedger.incomingDate}, ${canteenStockLedger.outgoingDate})`,
+          sql`case when ${canteenStockLedger.outgoing} > 0 then ${canteenStockLedger.outgoingDate} else coalesce(${canteenStockLedger.incomingDate}, ${canteenStockLedger.outgoingDate}) end`,
         ),
         asc(canteenStockLedger.id),
       )
