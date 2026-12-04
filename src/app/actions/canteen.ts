@@ -1245,6 +1245,19 @@ export async function updateCanteenMovementAction(
         .where(eq(canteenStockLedger.id, update.id));
     }
 
+    // حفظ كمية الحركة وتاريخها واتجاهها مع تصفير الجهة غير المستخدمة.
+    // يجب أن تكون الجهة الأخرى NULL وليس 0 حتى يتحقق قيد اتجاه الحركة.
+    await transaction
+      .update(canteenStockLedger)
+      .set({
+        balance: editedBalance,
+        incoming: direction === "in" ? parsed.data.quantity : null,
+        incomingDate: direction === "in" ? parsed.data.movementDate : null,
+        outgoing: direction === "out" ? parsed.data.quantity : null,
+        outgoingDate: direction === "out" ? parsed.data.movementDate : null,
+      })
+      .where(eq(canteenStockLedger.id, movement.id));
+
     const [link] = await transaction
       .select({ voucherId: canteenStockMovementLinks.voucherId })
       .from(canteenStockMovementLinks)

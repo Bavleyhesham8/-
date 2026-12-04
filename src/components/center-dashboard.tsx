@@ -40,6 +40,7 @@ import {
 } from "@/app/actions/residents";
 import { authClient } from "@/lib/auth-client";
 import { formatDate, localDateValue } from "@/lib/date-format";
+import { sortByDateKey, useSortPreferences } from "@/lib/sort-preferences";
 import InventoryPanel from "@/components/inventory-panel";
 import type { InventoryBundle } from "@/lib/inventory-types";
 import CanteenPanel from "@/components/canteen-panel";
@@ -923,6 +924,7 @@ export default function CenterDashboard({
   currentUser,
 }: CenterDashboardProps = {}) {
   const router = useRouter();
+  const [sortPrefs] = useSortPreferences();
   const [residents, setResidents] = useState(
     initialResidents ?? (persistent ? [] : demoResidents),
   );
@@ -1134,25 +1136,33 @@ export default function CenterDashboard({
       .map((resident) => `${resident.villa}-${resident.room}`),
   ).size;
 
-  const visibleResidents = residents.filter((resident) => {
-    const query = search.trim().toLocaleLowerCase("ar");
-    const matchesFilter =
-      filter === "archived"
-        ? resident.archived
-        : !resident.archived &&
-          (filter === "all" || resident.status === filter);
-    const searchableFields =
-      activeRole === "admin"
-        ? [resident.name, resident.fileNumber, resident.phone]
-        : [resident.name, resident.fileNumber];
-    const matchesSearch =
-      !query ||
-      searchableFields
-        .join(" ")
-        .toLocaleLowerCase("ar")
-        .includes(query);
-    return matchesFilter && matchesSearch;
-  });
+  const visibleResidents = useMemo(() => {
+    const filtered = residents.filter((resident) => {
+      const query = search.trim().toLocaleLowerCase("ar");
+      const matchesFilter =
+        filter === "archived"
+          ? resident.archived
+          : !resident.archived &&
+            (filter === "all" || resident.status === filter);
+      const searchableFields =
+        activeRole === "admin"
+          ? [resident.name, resident.fileNumber, resident.phone]
+          : [resident.name, resident.fileNumber];
+      const matchesSearch =
+        !query ||
+        searchableFields
+          .join(" ")
+          .toLocaleLowerCase("ar")
+          .includes(query);
+      return matchesFilter && matchesSearch;
+    });
+    return sortByDateKey(
+      filtered,
+      sortPrefs.displayOrder,
+      (resident) => resident.admissionDate,
+      (resident) => resident.name,
+    );
+  }, [residents, search, filter, activeRole, sortPrefs.displayOrder]);
 
   const roomGroups = useMemo(() => {
     const groups = new Map<string, Resident[]>();
@@ -1698,6 +1708,7 @@ export default function CenterDashboard({
                 <table className="resident-table">
                   <thead>
                     <tr>
+                      <th scope="col" className="print-only-cell">م</th>
                       <th scope="col">النزيل</th>
                       <th scope="col">رقم الملف</th>
                       <th scope="col">الفيلا / الغرفة</th>
@@ -1706,9 +1717,12 @@ export default function CenterDashboard({
                       <th scope="col">التفاصيل</th>
                     </tr>
                   </thead>
-                  <tbody>
-                    {visibleResidents.map((resident) => (
+                  <tbody data-print-chronological="true">
+                    {visibleResidents.map((resident, index) => (
                       <tr key={resident.id}>
+                        <td className="print-only-cell" data-print-serial>
+                          {index + 1}
+                        </td>
                         <td>
                           <div className="person-cell">
                             <ResidentAvatar resident={resident} />
@@ -1773,7 +1787,7 @@ export default function CenterDashboard({
                     ))}
                     {visibleResidents.length === 0 && (
                       <tr>
-                        <td colSpan={6}>
+                        <td colSpan={7}>
                           <div className="empty-state">
                             لا توجد سجلات مطابقة. جرّب تغيير البحث أو التصفية.
                           </div>

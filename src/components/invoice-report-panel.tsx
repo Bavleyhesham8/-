@@ -6,6 +6,7 @@ import { getDemoInvoiceReport } from "@/lib/invoice-report-demo-data";
 import { summarizeInvoiceReport } from "@/lib/invoice-report-utils";
 import PrintBrand from "@/components/print-brand";
 import { printCurrentView } from "@/lib/print";
+import { sortByDateKey, useSortPreferences } from "@/lib/sort-preferences";
 import type { Resident } from "@/lib/demo-data";
 import type { CanteenBundle } from "@/lib/canteen-types";
 import type { CanteenSalesBundle } from "@/lib/canteen-sales-types";
@@ -143,7 +144,17 @@ export default function InvoiceReportPanel({
     };
   }, [appliedFilters, persistent]);
 
-  const rows = useMemo(() => report?.rows ?? [], [report]);
+  const [sortPrefs] = useSortPreferences();
+  const rows = useMemo(
+    () =>
+      sortByDateKey(
+        report?.rows ?? [],
+        sortPrefs.displayOrder,
+        (row) => row.invoiceDate,
+        (row) => row.invoiceNumber,
+      ),
+    [report, sortPrefs.displayOrder],
+  );
   const summary = summarizeInvoiceReport(rows);
   const residentAccountTotal = rows.filter((row) => row.saleType === "resident").reduce((sum, row) => sum + row.total, 0);
   const cashTotal = rows.filter((row) => row.saleType === "cash").reduce((sum, row) => sum + row.total, 0);
@@ -574,7 +585,7 @@ export default function InvoiceReportPanel({
                   <th>الشهر</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody data-print-chronological="true">
                 {rows.map((row, index) => (
                   <tr key={`${row.invoiceNumber}-${index}`}>
                     <td>{formatNumber(row.invoiceNumber)}</td>

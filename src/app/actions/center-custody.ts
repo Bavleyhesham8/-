@@ -341,3 +341,90 @@ export async function updateCenterCustodyTransactionAction(input: unknown) {
     bundle: await getCenterCustodyBundleAction(),
   };
 }
+
+/**
+ * حذف حركة من عهدة المركز مع إعادة حساب الأرصدة اللاحقة.
+ */
+export async function deleteCenterCustodyTransactionAction(idInput: unknown) {
+  const session = await requireAnyStaffPermission(
+    "canManageCustody",
+    "canManageWarehouse",
+  );
+  const parsed = z.string().uuid().safeParse(idInput);
+  if (!parsed.success) {
+    return { ok: false as const, error: "معرف حركة العهدة غير صحيح." };
+  }
+
+  const result = await withFundLock(async (transaction) => {
+    const rawRows = await transaction
+      .select({
+        id: centerCustodyTransactions.id,
+        kind: centerCustodyTransactions.kind,
+        transactionDate: centerCustodyTransactions.transactionDate,
+        description: centerCustodyTransactions.description,
+        unit: centerCustodyTransactions.unit,
+        quantity: centerCustodyTransactions.quantity,
+        unitPrice: centerCustodyTransactions.unitPrice,
+        amount: centerCustodyTransactions.amount,
+        residentId: centerCustodyTransactions.residentId,
+        targetBalance: centerCustodyTransactions.targetBalance,
+        balanceAfter: centerCustodyTransactions.balanceAfter,
+        createdAt: centerCustodyTransactions.createdAt,
+      })
+      .from(centerCustodyTransactions)
+      .orderBy(
+        asc(centerCustodyTransactions.createdAt),
+        asc(centerCustodyTransactions.transactionDate),
+      )
+      .for("update");
+
+    const target = rawRows.find((row) => row.id === parsed.data);
+    if (!target) {
+      return { error: "حركة عهدة المركز غير موجودة." } as const;
+    }
+
+    const remainingRows = rawRows
+      .filter((row) => row.id !== target.id)
+      .map((row) => ({
+        ...row,
+        kind:
+          row.kind === "replenishment"
+            ? ("replenishment" as const)
+            : ("expense" as const),
+      }));
+
+    const targetBalance = remainingRows.at(-1)?.targetBalance ?? target.targetBalance;
+    const recalculated = recalculateCustodyRows(remainingRows, targetBalance);
+    if (!recalculated.ok) {
+      return { error: recalculated.error } as const;
+    }
+
+    await transaction
+      .delete(centerCustodyTransactions)
+      .where(eq(centerCustodyTransactions.id, target.id));
+
+    for (const row of recalculated.rows) {
+      await transaction
+        .update(centerCustodyTransactions)
+        .set({ balanceAfter: row.balanceAfter })
+        .where(eq(centerCustodyTransactions.id, row.id));
+    }
+
+    return { ok: true } as const;
+  });
+
+  if ("error" in result) {
+    return { ok: false as const, error: result.error };
+  }
+  await recordAuditEvent({
+    actorUserId: session.user.id,
+    action: "delete",
+    entity: "centerCustodyTransactions",
+    entityId: parsed.data,
+    metadata: { fields: "delete,balanceAfter" },
+  });
+  return {
+    ok: true as const,
+    bundle: await getCenterCustodyBundleAction(),
+  };
+}

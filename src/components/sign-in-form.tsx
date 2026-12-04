@@ -128,7 +128,7 @@ export default function SignInForm({ mode = "persistent" }: { mode?: Mode }) {
           <h1
             style={{
               margin: "0 0 4px",
-              fontSize: "22px",
+              fontSize: "24px",
               fontWeight: 900,
               color: "#071510",
               letterSpacing: "-0.3px",
@@ -136,7 +136,7 @@ export default function SignInForm({ mode = "persistent" }: { mode?: Mode }) {
           >
             مركز قيثارة داود
           </h1>
-          <p style={{ margin: 0, fontSize: "12px", color: "#2d4438", fontWeight: 500 }}>
+          <p style={{ margin: 0, fontSize: "14px", color: "#2d4438", fontWeight: 500 }}>
             نظام الإدارة الشاملة والرعاية
           </p>
 
@@ -151,7 +151,7 @@ export default function SignInForm({ mode = "persistent" }: { mode?: Mode }) {
                 borderRadius: "20px",
                 background: "rgba(201,122,26,0.12)",
                 border: "1px solid rgba(201,122,26,0.30)",
-                fontSize: "10px",
+                fontSize: "12px",
                 fontWeight: 700,
                 color: "#7a4a08",
               }}
@@ -172,7 +172,7 @@ export default function SignInForm({ mode = "persistent" }: { mode?: Mode }) {
                 borderRadius: "20px",
                 background: "rgba(18,87,61,0.10)",
                 border: "1px solid rgba(18,87,61,0.22)",
-                fontSize: "10px",
+                fontSize: "12px",
                 fontWeight: 700,
                 color: "#093a28",
               }}
@@ -186,7 +186,7 @@ export default function SignInForm({ mode = "persistent" }: { mode?: Mode }) {
         {/* نموذج تسجيل الدخول */}
         <form onSubmit={submit} style={{ display: "grid", gap: "14px" }}>
           <label style={{ display: "grid", gap: "6px" }}>
-            <span style={{ fontSize: "12px", fontWeight: 700, color: "#071510" }}>
+            <span style={{ fontSize: "14px", fontWeight: 700, color: "#071510" }}>
               {mode === "demo" ? "اسم المستخدم" : "البريد الإلكتروني"}
             </span>
             <input
@@ -204,7 +204,7 @@ export default function SignInForm({ mode = "persistent" }: { mode?: Mode }) {
                 border: "1.5px solid rgba(14,68,45,0.22)",
                 background: "#fff",
                 padding: "10px 14px",
-                fontSize: "13px",
+                fontSize: "15px",
                 color: "#071510",
                 outline: "none",
                 transition: "border-color 150ms, box-shadow 150ms",
@@ -222,7 +222,7 @@ export default function SignInForm({ mode = "persistent" }: { mode?: Mode }) {
           </label>
 
           <label style={{ display: "grid", gap: "6px" }}>
-            <span style={{ fontSize: "12px", fontWeight: 700, color: "#071510" }}>
+            <span style={{ fontSize: "14px", fontWeight: 700, color: "#071510" }}>
               كلمة المرور
             </span>
             <div style={{ position: "relative" }}>
@@ -240,7 +240,7 @@ export default function SignInForm({ mode = "persistent" }: { mode?: Mode }) {
                   background: "#fff",
                   padding: "10px 14px",
                   paddingLeft: "56px",
-                  fontSize: "13px",
+                  fontSize: "15px",
                   color: "#071510",
                   outline: "none",
                   transition: "border-color 150ms, box-shadow 150ms",
@@ -265,7 +265,7 @@ export default function SignInForm({ mode = "persistent" }: { mode?: Mode }) {
                   transform: "translateY(-50%)",
                   border: 0,
                   background: "transparent",
-                  fontSize: "11px",
+                  fontSize: "13px",
                   fontWeight: 700,
                   color: "#2d4438",
                   cursor: "pointer",
@@ -284,7 +284,7 @@ export default function SignInForm({ mode = "persistent" }: { mode?: Mode }) {
                 border: "1px solid rgba(158,31,31,0.25)",
                 background: "#fee2e2",
                 padding: "10px 14px",
-                fontSize: "12px",
+                fontSize: "14px",
                 fontWeight: 600,
                 color: "#7a1414",
               }}
@@ -303,7 +303,7 @@ export default function SignInForm({ mode = "persistent" }: { mode?: Mode }) {
               background: "linear-gradient(135deg, #093a28 0%, #12573d 100%)",
               color: "#fff",
               padding: "12px",
-              fontSize: "14px",
+              fontSize: "16px",
               fontWeight: 800,
               cursor: submitting ? "not-allowed" : "pointer",
               opacity: submitting ? 0.6 : 1,
@@ -330,7 +330,7 @@ export default function SignInForm({ mode = "persistent" }: { mode?: Mode }) {
             <p
               style={{
                 margin: "0 0 10px",
-                fontSize: "11px",
+                fontSize: "13px",
                 fontWeight: 700,
                 color: "#071510",
               }}
@@ -366,10 +366,10 @@ export default function SignInForm({ mode = "persistent" }: { mode?: Mode }) {
                     (e.currentTarget as HTMLButtonElement).style.background = "#fff";
                   }}
                 >
-                  <span style={{ fontSize: "11px", fontWeight: 700, color: "#071510" }}>
+                  <span style={{ fontSize: "13px", fontWeight: 700, color: "#071510" }}>
                     {u.label}
                   </span>
-                  <span style={{ fontSize: "10px", color: "#2d4438" }}>{u.role}</span>
+                  <span style={{ fontSize: "12px", color: "#2d4438" }}>{u.role}</span>
                 </button>
               ))}
             </div>
@@ -387,21 +387,21 @@ export default function SignInForm({ mode = "persistent" }: { mode?: Mode }) {
               padding: "12px 14px",
             }}
           >
-            <p style={{ margin: "0 0 8px", fontSize: "11px", fontWeight: 700, color: "#071510" }}>
+            <p style={{ margin: "0 0 8px", fontSize: "13px", fontWeight: 700, color: "#071510" }}>
               صلاحيات الحسابات المعرفة بالنظام:
             </p>
             <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "grid", gap: "5px" }}>
-              <li style={{ fontSize: "11px", color: "#2d4438" }}>
+              <li style={{ fontSize: "13px", color: "#2d4438" }}>
                 •{" "}
                 <strong style={{ color: "#071510" }}>المدير العام:</strong>{" "}
                 تحكم كامل واعتماد وتعيين الصلاحيات.
               </li>
-              <li style={{ fontSize: "11px", color: "#2d4438" }}>
+              <li style={{ fontSize: "13px", color: "#2d4438" }}>
                 •{" "}
                 <strong style={{ color: "#071510" }}>الموظفون:</strong>{" "}
                 صلاحيات تشغيلية مخصصة يحددها الأدمن.
               </li>
-              <li style={{ fontSize: "11px", color: "#2d4438" }}>
+              <li style={{ fontSize: "13px", color: "#2d4438" }}>
                 •{" "}
                 <strong style={{ color: "#071510" }}>زوار البيانات:</strong>{" "}
                 استعراض وتصدير التقارير فقط.
@@ -414,7 +414,7 @@ export default function SignInForm({ mode = "persistent" }: { mode?: Mode }) {
           style={{
             marginTop: "14px",
             textAlign: "center",
-            fontSize: "10px",
+            fontSize: "12px",
             color: "#3d5447",
           }}
         >

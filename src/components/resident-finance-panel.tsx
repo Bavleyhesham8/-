@@ -8,6 +8,7 @@ import {
   voidResidentReceiptAction,
 } from "@/app/actions/resident-finance";
 import { formatDate, localDateValue } from "@/lib/date-format";
+import { sortByDateKey, useSortPreferences } from "@/lib/sort-preferences";
 import type { CanteenSalesBundle } from "@/lib/canteen-sales-types";
 import type { ResidentCustodyCharge } from "@/lib/center-custody-types";
 import type { Resident } from "@/lib/demo-data";
@@ -130,20 +131,27 @@ export default function ResidentFinancePanel({
     (stay) => stay.residentId === selectedDepositResidentId,
   );
 
+  const [sortPrefs] = useSortPreferences();
   const allEntries = useMemo(
-    () => [
-      ...bundle.records.flatMap((record) =>
-        record.entries.map((entry) => ({
-          ...entry,
-          residentLabel: `${record.residentName || "—"} (${record.residentNumber})`,
-        })),
+    () =>
+      sortByDateKey(
+        [
+          ...bundle.records.flatMap((record) =>
+            record.entries.map((entry) => ({
+              ...entry,
+              residentLabel: `${record.residentName || "—"} (${record.residentNumber})`,
+            })),
+          ),
+          ...bundle.unassignedEntries.map((entry) => ({
+            ...entry,
+            residentLabel: "غير مرتبط بحساب نزيل",
+          })),
+        ],
+        sortPrefs.displayOrder,
+        (entry) => entry.transactionDate ?? "",
+        (entry) => entry.id,
       ),
-      ...bundle.unassignedEntries.map((entry) => ({
-        ...entry,
-        residentLabel: "غير مرتبط بحساب نزيل",
-      })),
-    ],
-    [bundle],
+    [bundle, sortPrefs.displayOrder],
   );
   const receivedTotal = allEntries.reduce(
     (total, entry) =>
@@ -769,7 +777,7 @@ export default function ResidentFinancePanel({
               {canManage && <th>الإجراءات</th>}
             </tr>
           </thead>
-          <tbody>
+          <tbody data-print-chronological="true">
             {allEntries.map((entry) => (
               <tr key={entry.id}>
                 <td>{entry.residentLabel}</td>

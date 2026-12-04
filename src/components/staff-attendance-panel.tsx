@@ -10,6 +10,7 @@ import {
 } from "@/app/actions/staff-attendance";
 import type { UserRole } from "@/lib/demo-data";
 import type { StaffAttendanceBundle } from "@/lib/staff-attendance-types";
+import { sortByDateKey, useSortPreferences } from "@/lib/sort-preferences";
 
 type Props = {
   bundle: StaffAttendanceBundle;
@@ -74,16 +75,22 @@ export default function StaffAttendancePanel({
       (entry) =>
         entry.employeeNumber === employeeNumber && entry.clockOutAt === null,
     ) ?? null;
-  const visibleEntries = bundle.entries.filter((entry) => {
-    const entryDate = dateInCairo(entry.clockInAt);
-    return (
-      ((role !== "admin" && role !== "viewer") ||
-        !selectedEmployee ||
-        entry.employeeNumber === Number(selectedEmployee)) &&
-      (!fromDate || entryDate >= fromDate) &&
-      (!toDate || entryDate <= toDate)
-    );
-  });
+  const [sortPrefs] = useSortPreferences();
+  const visibleEntries = sortByDateKey(
+    bundle.entries.filter((entry) => {
+      const entryDate = dateInCairo(entry.clockInAt);
+      return (
+        ((role !== "admin" && role !== "viewer") ||
+          !selectedEmployee ||
+          entry.employeeNumber === Number(selectedEmployee)) &&
+        (!fromDate || entryDate >= fromDate) &&
+        (!toDate || entryDate <= toDate)
+      );
+    }),
+    sortPrefs.displayOrder,
+    (entry) => entry.clockInAt,
+    (entry) => entry.id,
+  );
   const invalidDateRange = Boolean(fromDate && toDate && fromDate > toDate);
 
   function durationLabel(clockInAt: string, clockOutAt: string | null) {
@@ -283,7 +290,7 @@ export default function StaffAttendancePanel({
                 {role === "admin" && <th className="px-4 py-3">الإجراءات</th>}
               </tr>
             </thead>
-            <tbody>
+            <tbody data-print-chronological="true">
               {!invalidDateRange && visibleEntries.map((entry) => (
                   <tr key={entry.id}>
                     <td className="px-4 py-3">{entry.employeeName}</td>

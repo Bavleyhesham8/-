@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { getResidentStayReportAction } from "@/app/actions/resident-stay-report";
 import { demoResidents } from "@/lib/demo-data";
 import PrintBrand from "@/components/print-brand";
 import { printCurrentView } from "@/lib/print";
+import { sortByDateKey, useSortPreferences } from "@/lib/sort-preferences";
 import {
   calculateStayDuration,
   filterResidentStayRows,
@@ -132,7 +133,17 @@ export default function ResidentStayReportPanel({
     };
   }, [appliedFilters, persistent]);
 
-  const rows = report?.rows ?? [];
+  const [sortPrefs] = useSortPreferences();
+  const rows = useMemo(
+    () =>
+      sortByDateKey(
+        report?.rows ?? [],
+        sortPrefs.displayOrder,
+        (row) => row.admissionDate,
+        (row) => row.residentName,
+      ),
+    [report?.rows, sortPrefs.displayOrder],
+  );
   const summary = summarizeResidentStayRows(rows);
 
   function applyFilters(event: FormEvent<HTMLFormElement>) {
@@ -361,7 +372,7 @@ export default function ResidentStayReportPanel({
                   {appliedFilters.includeArchived && <th>الأرشيف</th>}
                 </tr>
               </thead>
-              <tbody>
+              <tbody data-print-chronological="true">
                 {rows.map((row) => (
                   <tr key={row.stayId}>
                     <td>{row.fileNumber}</td>

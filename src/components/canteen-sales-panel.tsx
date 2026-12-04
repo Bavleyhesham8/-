@@ -16,6 +16,7 @@ import {
   voidResidentInvoiceAction,
 } from "@/app/actions/canteen-sales";
 import { formatDate, localDateValue } from "@/lib/date-format";
+import { sortByDateKey, useSortPreferences } from "@/lib/sort-preferences";
 import {
   buildRemainingSerialNumberMap,
   buildSerialNumberMap,
@@ -157,16 +158,22 @@ export default function CanteenSalesPanel({
     return [...names].sort((left, right) => left.localeCompare(right, "ar"));
   }, [canteen.products, sales.invoices, sales.items]);
 
+  const [sortPrefs] = useSortPreferences();
   const filteredInvoices = useMemo(
     () =>
-      filterCanteenInvoices(sales.invoices, {
-        residentId: historyResidentId,
-        itemName: historyItemName,
-        categoryId: historyCategoryId,
-        fromDate: historyFromDate,
-        toDate: historyToDate,
-        saleType: historySaleType,
-      }),
+      sortByDateKey(
+        filterCanteenInvoices(sales.invoices, {
+          residentId: historyResidentId,
+          itemName: historyItemName,
+          categoryId: historyCategoryId,
+          fromDate: historyFromDate,
+          toDate: historyToDate,
+          saleType: historySaleType,
+        }),
+        sortPrefs.displayOrder,
+        (invoice) => invoice.invoiceDate,
+        (invoice) => invoice.invoiceNumber,
+      ),
     [
       sales.invoices,
       historyResidentId,
@@ -175,6 +182,7 @@ export default function CanteenSalesPanel({
       historyFromDate,
       historyToDate,
       historySaleType,
+      sortPrefs.displayOrder,
     ],
   );
 
@@ -1453,7 +1461,7 @@ export default function CanteenSalesPanel({
                     <td>
                       <span>{item.name}</span>
                       {item.barcode ? (
-                        <div className="text-[11px] text-slate-500">
+                        <div className="text-[13px] text-slate-500">
                           باركود: {item.barcode}
                         </div>
                       ) : null}
@@ -1703,7 +1711,7 @@ export default function CanteenSalesPanel({
             </article>
           </div>
 
-          <div className="report-detail">
+          <div className="report-detail" data-print-chronological="true">
           {filteredInvoices.map((invoice) => (
             <article className="sales-invoice-card" key={invoice.invoiceNumber}>
               <PrintBrand

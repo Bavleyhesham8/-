@@ -56,6 +56,49 @@ function stripInteractiveContent(clone: HTMLElement) {
     .forEach((element) => element.remove());
 }
 
+/**
+ * يطبق ترتيب الطباعة (من الأقدم إلى الأحدث أو العكس حسب إعدادات الطباعة والعرض)
+ * ويعيد ترقيم خلايا المسلسل [data-print-serial] في الجداول المطبوعة.
+ */
+function applyPrintOrder(clone: HTMLElement) {
+  const displayOrder =
+    document.body.dataset.displayOrder === "oldest-first"
+      ? "oldest-first"
+      : "newest-first";
+  const printOrder =
+    document.body.dataset.printOrder === "newest-first"
+      ? "newest-first"
+      : "oldest-first";
+  const shouldReverseChronological = displayOrder !== printOrder;
+
+  clone
+    .querySelectorAll<HTMLElement>(
+      '[data-print-chronological="true"], [data-print-order="oldest-first"]',
+    )
+    .forEach((container) => {
+      const isLegacyOldestOnly =
+        container.getAttribute("data-print-order") === "oldest-first" &&
+        container.getAttribute("data-print-chronological") !== "true";
+      if (isLegacyOldestOnly && printOrder !== "oldest-first") return;
+      if (!isLegacyOldestOnly && !shouldReverseChronological) return;
+
+      const children = Array.from(container.children);
+      if (children.length < 2) return;
+      for (let index = children.length - 1; index >= 0; index -= 1) {
+        container.appendChild(children[index]);
+      }
+    });
+
+  clone.querySelectorAll<HTMLElement>("table").forEach((table) => {
+    const serialCells = table.querySelectorAll<HTMLElement>(
+      "tbody [data-print-serial]",
+    );
+    serialCells.forEach((cell, index) => {
+      cell.textContent = String(index + 1);
+    });
+  });
+}
+
 function applyPrintPreferences(clone: HTMLElement, options: PrintOptions) {
   const bodyClasses = document.body.classList;
 
@@ -287,6 +330,7 @@ async function printClone(
   }
 
   stripInteractiveContent(clone);
+  applyPrintOrder(clone);
   applyPrintPreferences(clone, options);
   if (mode === "view" || mode === "document") keepOneBrand(clone);
 

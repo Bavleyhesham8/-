@@ -1332,15 +1332,16 @@ export async function deleteResidentInvoiceAction(
               isNull(canteenStockVoids.movementId),
             ),
           )
-          .orderBy(
-            asc(
-              sql`case when ${canteenStockLedger.outgoing} > 0 then ${canteenStockLedger.outgoingDate} else coalesce(${canteenStockLedger.incomingDate}, ${canteenStockLedger.outgoingDate}) end`,
-            ),
-            asc(canteenStockLedger.id),
-          );
+          .orderBy(asc(canteenStockLedger.id));
         let runningBalance = 0;
         for (const row of rows) {
           runningBalance += (row.incoming ?? 0) - (row.outgoing ?? 0);
+          if (runningBalance < -1e-9) {
+            return {
+              error:
+                "تعذر إعادة حساب رصيد المخزون بعد الحذف لأن الرصيد سيصبح سالبًا. راجع حركات الصنف.",
+            } as const;
+          }
           if (Math.abs(runningBalance - row.balance) > 1e-9) {
             await transaction
               .update(canteenStockLedger)

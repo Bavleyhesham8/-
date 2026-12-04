@@ -91,10 +91,10 @@ export default function ResidentProfilePrintModal({ resident, onClose }: Props) 
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
 
             <div>
-              <h3 style={{ margin: 0, fontSize: "16px", fontWeight: 800 }}>
+              <h3 style={{ margin: 0, fontSize: "18px", fontWeight: 800 }}>
                 استمارة قيد وبيانات نزيل رسمية (جاهزة للطباعة / PDF)
               </h3>
-              <p style={{ margin: "2px 0 0", fontSize: "11px", color: "#d1fae5" }}>
+              <p style={{ margin: "2px 0 0", fontSize: "13px", color: "#d1fae5" }}>
                 مجهزة بقياس A4 مع مكان الختم الرسمي للمركز وتوقيعات الإدارة
               </p>
             </div>
@@ -113,7 +113,7 @@ export default function ResidentProfilePrintModal({ resident, onClose }: Props) 
                 border: 0,
                 background: "#f59e0b",
                 color: "#78350f",
-                fontSize: "13px",
+                fontSize: "15px",
                 fontWeight: 800,
                 cursor: "pointer",
                 boxShadow: "0 4px 12px rgba(245,158,11,0.3)",
@@ -131,7 +131,7 @@ export default function ResidentProfilePrintModal({ resident, onClose }: Props) 
                 border: "1px solid rgba(255,255,255,0.3)",
                 background: "rgba(255,255,255,0.1)",
                 color: "#ffffff",
-                fontSize: "12px",
+                fontSize: "14px",
                 fontWeight: 600,
                 cursor: "pointer",
               }}
@@ -218,30 +218,30 @@ export default function ResidentProfilePrintModal({ resident, onClose }: Props) 
             {/* ملخص الهوية */}
             <div style={{ flex: 1, display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "10px" }}>
               <div style={{ gridColumn: "1 / -1", borderBottom: "1px solid #e2e8f0", paddingBottom: "6px" }}>
-                <span style={{ fontSize: "11px", color: "#64748b" }}>الاسم الكامل للنزيل:</span>
-                <div style={{ fontSize: "18px", fontWeight: 900, color: "#0f172a" }}>
+                <span style={{ fontSize: "13px", color: "#64748b" }}>الاسم الكامل للنزيل:</span>
+                <div style={{ fontSize: "20px", fontWeight: 900, color: "#0f172a" }}>
                   {resident.name}
                 </div>
               </div>
 
               <div>
-                <span style={{ fontSize: "11px", color: "#64748b" }}>تاريخ الميلاد / السن:</span>
-                <div style={{ fontSize: "13px", fontWeight: 700 }}>
+                <span style={{ fontSize: "13px", color: "#64748b" }}>تاريخ الميلاد / السن:</span>
+                <div style={{ fontSize: "15px", fontWeight: 700 }}>
                   {formatDate(resident.birthDate)} ({calculateAge(resident.birthDate)})
                 </div>
               </div>
 
               <div>
-                <span style={{ fontSize: "11px", color: "#64748b" }}>محل الإقامة بالمركز:</span>
-                <div style={{ fontSize: "13px", fontWeight: 700 }}>
+                <span style={{ fontSize: "13px", color: "#64748b" }}>محل الإقامة بالمركز:</span>
+                <div style={{ fontSize: "15px", fontWeight: 700 }}>
                   {resident.villa ? `فيلا ${resident.villa}` : "بدون فيلا"}
                   {resident.room ? ` · غرفة ${resident.room}` : ""}
                 </div>
               </div>
 
               <div>
-                <span style={{ fontSize: "11px", color: "#64748b" }}>رقم الهاتف الشخصي:</span>
-                <div style={{ fontSize: "13px", fontWeight: 700 }}>
+                <span style={{ fontSize: "13px", color: "#64748b" }}>رقم الهاتف الشخصي:</span>
+                <div style={{ fontSize: "15px", fontWeight: 700 }}>
                   {displayValue(resident.phone)}
                 </div>
               </div>
@@ -254,7 +254,7 @@ export default function ResidentProfilePrintModal({ resident, onClose }: Props) 
             <div>
               <div
                 style={{
-                  fontSize: "12px",
+                  fontSize: "14px",
                   fontWeight: 800,
                   color: "#0f766e",
                   background: "#f0fdfa",
@@ -269,7 +269,7 @@ export default function ResidentProfilePrintModal({ resident, onClose }: Props) 
                 style={{
                   width: "100%",
                   borderCollapse: "collapse",
-                  fontSize: "11.5px",
+                  fontSize: "13.5px",
                   textAlign: "right",
                   border: "1px solid #cbd5e1",
                 }}
@@ -311,7 +311,7 @@ export default function ResidentProfilePrintModal({ resident, onClose }: Props) 
             <div>
               <div
                 style={{
-                  fontSize: "12px",
+                  fontSize: "14px",
                   fontWeight: 800,
                   color: "#0f766e",
                   background: "#f0fdfa",
@@ -326,7 +326,7 @@ export default function ResidentProfilePrintModal({ resident, onClose }: Props) 
                 style={{
                   width: "100%",
                   borderCollapse: "collapse",
-                  fontSize: "11.5px",
+                  fontSize: "13.5px",
                   textAlign: "right",
                   border: "1px solid #cbd5e1",
                 }}
@@ -386,7 +386,7 @@ export default function ResidentProfilePrintModal({ resident, onClose }: Props) 
             <div>
               <div
                 style={{
-                  fontSize: "12px",
+                  fontSize: "14px",
                   fontWeight: 800,
                   color: "#0f766e",
                   background: "#f0fdfa",
@@ -401,7 +401,7 @@ export default function ResidentProfilePrintModal({ resident, onClose }: Props) 
                 style={{
                   width: "100%",
                   borderCollapse: "collapse",
-                  fontSize: "11.5px",
+                  fontSize: "13.5px",
                   textAlign: "right",
                   border: "1px solid #cbd5e1",
                 }}
@@ -457,33 +457,33 @@ export default function ResidentProfilePrintModal({ resident, onClose }: Props) 
           >
             {/* توقيع المشرف */}
             <div style={{ border: "1px solid #cbd5e1", borderRadius: "8px", padding: "10px 6px" }}>
-              <div style={{ fontSize: "11px", fontWeight: 700, color: "#334155" }}>
+              <div style={{ fontSize: "13px", fontWeight: 700, color: "#334155" }}>
                 الأخصائي / المشرف المسئول
               </div>
               <div style={{ height: "45px" }} />
-              <div style={{ borderTop: "1px dashed #cbd5e1", fontSize: "10px", color: "#64748b", paddingTop: "4px" }}>
+              <div style={{ borderTop: "1px dashed #cbd5e1", fontSize: "12px", color: "#64748b", paddingTop: "4px" }}>
                 التوقيع: .....................
               </div>
             </div>
 
             {/* توقيع الطبيب */}
             <div style={{ border: "1px solid #cbd5e1", borderRadius: "8px", padding: "10px 6px" }}>
-              <div style={{ fontSize: "11px", fontWeight: 700, color: "#334155" }}>
+              <div style={{ fontSize: "13px", fontWeight: 700, color: "#334155" }}>
                 الطبيب المعالج
               </div>
               <div style={{ height: "45px" }} />
-              <div style={{ borderTop: "1px dashed #cbd5e1", fontSize: "10px", color: "#64748b", paddingTop: "4px" }}>
+              <div style={{ borderTop: "1px dashed #cbd5e1", fontSize: "12px", color: "#64748b", paddingTop: "4px" }}>
                 التوقيع: .....................
               </div>
             </div>
 
             {/* توقيع مدير المركز */}
             <div style={{ border: "1px solid #cbd5e1", borderRadius: "8px", padding: "10px 6px" }}>
-              <div style={{ fontSize: "11px", fontWeight: 700, color: "#334155" }}>
+              <div style={{ fontSize: "13px", fontWeight: 700, color: "#334155" }}>
                 مدير المركز
               </div>
               <div style={{ height: "45px" }} />
-              <div style={{ borderTop: "1px dashed #cbd5e1", fontSize: "10px", color: "#64748b", paddingTop: "4px" }}>
+              <div style={{ borderTop: "1px dashed #cbd5e1", fontSize: "12px", color: "#64748b", paddingTop: "4px" }}>
                 التوقيع: .....................
               </div>
             </div>
@@ -501,7 +501,7 @@ export default function ResidentProfilePrintModal({ resident, onClose }: Props) 
                 justifyContent: "center",
               }}
             >
-              <div style={{ fontSize: "11px", fontWeight: 900, color: "#0f766e" }}>
+              <div style={{ fontSize: "13px", fontWeight: 900, color: "#0f766e" }}>
                 مكان الختم الرسمي
               </div>
               <div
@@ -514,7 +514,7 @@ export default function ResidentProfilePrintModal({ resident, onClose }: Props) 
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  fontSize: "9px",
+                  fontSize: "11px",
                   fontWeight: 800,
                   color: "#0f766e",
                   textAlign: "center",
@@ -525,7 +525,7 @@ export default function ResidentProfilePrintModal({ resident, onClose }: Props) 
                 <br />
                 المعتمد
               </div>
-              <div style={{ fontSize: "9px", color: "#64748b" }}>
+              <div style={{ fontSize: "11px", color: "#64748b" }}>
                 يعتمد بخاتم المركز
               </div>
             </div>

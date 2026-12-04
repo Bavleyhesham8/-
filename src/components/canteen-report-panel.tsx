@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useMemo, useState, type FormEvent } from "react";
 import { getCanteenReportAction } from "@/app/actions/canteen-report";
 import {
   deleteCanteenMovementAction,
@@ -9,6 +9,7 @@ import {
 import { getDemoCanteenReport } from "@/lib/canteen-report-demo-data";
 import PrintBrand from "@/components/print-brand";
 import { printCurrentView } from "@/lib/print";
+import { sortByDateKey, useSortPreferences } from "@/lib/sort-preferences";
 import type {
   CanteenReportData,
   CanteenReportFilters,
@@ -226,7 +227,17 @@ export default function CanteenReportPanel({
     link.remove();
   }
 
-  const movements = report?.movements ?? [];
+  const [sortPrefs] = useSortPreferences();
+  const movements = useMemo(
+    () =>
+      sortByDateKey(
+        report?.movements ?? [],
+        sortPrefs.displayOrder,
+        (movement) => movement.date,
+        (movement) => movement.id,
+      ),
+    [report?.movements, sortPrefs.displayOrder],
+  );
   const remainingBalance = report?.totals.remaining ?? 0;
   const selectedProductName =
     appliedFilters.itemNumber === null
@@ -551,7 +562,7 @@ export default function CanteenReportPanel({
                     {canManage && <th>الإجراءات</th>}
                   </tr>
                 </thead>
-                <tbody>
+                <tbody data-print-chronological="true">
                   {movements.map((movement) => (
                     <tr
                       key={movement.id}

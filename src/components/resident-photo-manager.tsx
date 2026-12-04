@@ -195,7 +195,7 @@ export default function ResidentPhotoManager({
         ) : (
           <div style={{ textAlign: "center", color: "#0f766e", padding: "8px" }}>
 
-            <span style={{ fontSize: "10px", fontWeight: 700 }}>لا توجد صورة</span>
+            <span style={{ fontSize: "12px", fontWeight: 700 }}>لا توجد صورة</span>
           </div>
         )}
       </div>
@@ -203,7 +203,7 @@ export default function ResidentPhotoManager({
       {/* أزرار الإجراءات */}
       {!disabled && (
         <div style={{ display: "flex", flexDirection: "column", gap: "8px", flex: 1 }}>
-          <div style={{ fontSize: "12px", fontWeight: 700, color: "#0f172a" }}>
+          <div style={{ fontSize: "14px", fontWeight: 700, color: "#0f172a" }}>
             الصورة الشخصية للنزيل:
           </div>
 
@@ -221,7 +221,7 @@ export default function ResidentPhotoManager({
                 border: "1px solid #0f766e",
                 background: "#f0fdfa",
                 color: "#0f766e",
-                fontSize: "12px",
+                fontSize: "14px",
                 fontWeight: 700,
                 cursor: "pointer",
               }}
@@ -250,7 +250,7 @@ export default function ResidentPhotoManager({
                 border: "1px solid #2563eb",
                 background: "#eff6ff",
                 color: "#1d4ed8",
-                fontSize: "12px",
+                fontSize: "14px",
                 fontWeight: 700,
                 cursor: "pointer",
               }}
@@ -273,7 +273,7 @@ export default function ResidentPhotoManager({
                   border: "1px solid #fecdd3",
                   background: "#fff1f2",
                   color: "#e11d48",
-                  fontSize: "11px",
+                  fontSize: "13px",
                   fontWeight: 600,
                   cursor: "pointer",
                 }}
@@ -283,7 +283,7 @@ export default function ResidentPhotoManager({
               </button>
             )}
           </div>
-          <span style={{ fontSize: "10px", color: "#64748b" }}>
+          <span style={{ fontSize: "12px", color: "#64748b" }}>
             تظهر الصورة في الملف الشخصي واستمارة القيد الرسمية عند الطباعة (A4).
           </span>
         </div>
@@ -329,7 +329,7 @@ export default function ResidentPhotoManager({
             >
               <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
 
-                <span style={{ fontWeight: 800, fontSize: "14px" }}>
+                <span style={{ fontWeight: 800, fontSize: "16px" }}>
                   التقاط صورة شخصية مباشرة
                 </span>
               </div>
@@ -344,7 +344,7 @@ export default function ResidentPhotoManager({
                   width: "28px",
                   height: "28px",
                   cursor: "pointer",
-                  fontSize: "14px",
+                  fontSize: "16px",
                   display: "grid",
                   placeItems: "center",
                 }}
@@ -362,7 +362,7 @@ export default function ResidentPhotoManager({
                     background: "#fef2f2",
                     borderRadius: "12px",
                     color: "#991b1b",
-                    fontSize: "12px",
+                    fontSize: "14px",
                     fontWeight: 600,
                   }}
                 >
@@ -389,7 +389,7 @@ export default function ResidentPhotoManager({
                       style={{ width: "100%", height: "100%", objectFit: "cover" }}
                     />
                   </div>
-                  <p style={{ marginTop: "10px", fontSize: "12px", color: "#0f766e", fontWeight: 700 }}>
+                  <p style={{ marginTop: "10px", fontSize: "14px", color: "#0f766e", fontWeight: 700 }}>
                     ✓ تم التقاط الصورة بنجاح!
                   </p>
                 </div>
@@ -430,7 +430,7 @@ export default function ResidentPhotoManager({
                       }}
                     />
                   </div>
-                  <p style={{ marginTop: "10px", fontSize: "11px", color: "#64748b" }}>
+                  <p style={{ marginTop: "10px", fontSize: "13px", color: "#64748b" }}>
                     ضع وجه النزيل داخل الإطار ثم اضغط على زر الالتقاط.
                   </p>
                 </div>
@@ -457,7 +457,7 @@ export default function ResidentPhotoManager({
                   border: "1px solid #cbd5e1",
                   background: "#fff",
                   color: "#475569",
-                  fontSize: "12px",
+                  fontSize: "14px",
                   fontWeight: 600,
                   cursor: "pointer",
                 }}
@@ -476,7 +476,7 @@ export default function ResidentPhotoManager({
                       border: "1px solid #cbd5e1",
                       background: "#fff",
                       color: "#334155",
-                      fontSize: "12px",
+                      fontSize: "14px",
                       fontWeight: 700,
                       cursor: "pointer",
                     }}
@@ -492,7 +492,7 @@ export default function ResidentPhotoManager({
                       border: 0,
                       background: "#0f766e",
                       color: "#fff",
-                      fontSize: "12px",
+                      fontSize: "14px",
                       fontWeight: 800,
                       cursor: "pointer",
                       boxShadow: "0 4px 12px rgba(15,118,110,0.3)",
@@ -512,7 +512,7 @@ export default function ResidentPhotoManager({
                     border: 0,
                     background: "linear-gradient(135deg, #0f766e 0%, #0d9488 100%)",
                     color: "#fff",
-                    fontSize: "13px",
+                    fontSize: "15px",
                     fontWeight: 800,
                     cursor: cameraError ? "not-allowed" : "pointer",
                     opacity: cameraError ? 0.5 : 1,

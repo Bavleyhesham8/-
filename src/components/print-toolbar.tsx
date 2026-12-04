@@ -2,6 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { printCurrentView } from "@/lib/print";
+import {
+  useSortPreferences,
+  type SortDirection,
+} from "@/lib/sort-preferences";
 
 type Orientation = "portrait" | "landscape";
 type PrintSection = "both" | "summary" | "detail";
@@ -13,6 +17,7 @@ export default function PrintToolbar() {
   const [showDemoNote, setShowDemoNote] = useState(false);
   const [orientation, setOrientation] = useState<Orientation>("portrait");
   const [printSection, setPrintSection] = useState<PrintSection>("both");
+  const [sortPrefs, setSortPrefs] = useSortPreferences();
 
   useEffect(() => {
     document.body.classList.toggle("print-hide-brand", !showBrand);
@@ -70,12 +75,12 @@ export default function PrintToolbar() {
         aria-expanded={open}
         onClick={() => setOpen((current) => !current)}
       >
-        إعدادات الطباعة
+        إعدادات الطباعة والعرض
       </button>
 
       {open && (
-        <div className="print-toolbar-menu" role="dialog" aria-label="إعدادات الطباعة">
-          <p className="print-toolbar-title">تحكم في محتوى الطباعة</p>
+        <div className="print-toolbar-menu" role="dialog" aria-label="إعدادات الطباعة والعرض">
+          <p className="print-toolbar-title">تحكم في العرض والطباعة</p>
           <label className="print-toolbar-option">
             <input
               type="checkbox"
@@ -123,6 +128,36 @@ export default function PrintToolbar() {
               <option value="both">الملخص + التفاصيل</option>
               <option value="summary">الملخص فقط</option>
               <option value="detail">التفاصيل فقط</option>
+            </select>
+          </label>
+          <label className="print-toolbar-option print-toolbar-select">
+            ترتيب العرض في الشاشات
+            <select
+              value={sortPrefs.displayOrder}
+              onChange={(event) =>
+                setSortPrefs({
+                  ...sortPrefs,
+                  displayOrder: event.target.value as SortDirection,
+                })
+              }
+            >
+              <option value="newest-first">من الأحدث إلى الأقدم</option>
+              <option value="oldest-first">من الأقدم إلى الأحدث</option>
+            </select>
+          </label>
+          <label className="print-toolbar-option print-toolbar-select">
+            ترتيب الطباعة
+            <select
+              value={sortPrefs.printOrder}
+              onChange={(event) =>
+                setSortPrefs({
+                  ...sortPrefs,
+                  printOrder: event.target.value as SortDirection,
+                })
+              }
+            >
+              <option value="oldest-first">من الأقدم إلى الأحدث</option>
+              <option value="newest-first">من الأحدث إلى الأقدم</option>
             </select>
           </label>
           <p className="print-toolbar-hint">

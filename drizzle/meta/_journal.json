@@ -246,6 +246,13 @@
       "when": 1795888000000,
       "tag": "0034_canteen_barcode",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1796000000000,
+      "tag": "0035_normalize_refrigerator_item_numbers",
+      "breakpoints": true
     }
   ]
 }

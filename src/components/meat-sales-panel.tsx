@@ -13,6 +13,7 @@ import {
 } from "@/app/actions/meat-sales";
 import PrintBrand from "@/components/print-brand";
 import { formatDate, localDateValue } from "@/lib/date-format";
+import { sortByDateKey, useSortPreferences } from "@/lib/sort-preferences";
 import {
   buildRemainingSerialNumberMap,
   buildSerialNumberMap,
@@ -188,24 +189,81 @@ export default function MeatSalesPanel({
     return movement.itemCategory.trim() || product?.itemCategory || catalogItem?.itemCategory || "صنف غير معروف";
   }
 
+  const [sortPrefs] = useSortPreferences();
   const reportMovements = useMemo(
     () =>
-      filterRefrigeratorMovements(sales.movements, {
-        startDate: appliedReportStartDate,
-        endDate: appliedReportEndDate,
-        itemNumber: appliedReportItemNumber,
-      }),
-    [sales.movements, appliedReportStartDate, appliedReportEndDate, appliedReportItemNumber],
+      sortByDateKey(
+        filterRefrigeratorMovements(sales.movements, {
+          startDate: appliedReportStartDate,
+          endDate: appliedReportEndDate,
+          itemNumber: appliedReportItemNumber,
+        }),
+        sortPrefs.displayOrder,
+        (movement) =>
+          (movement.direction === "out"
+            ? movement.outgoingDate
+            : movement.receivedDate) ??
+          movement.outgoingDate ??
+          movement.receivedDate ??
+          "",
+        (movement) => movement.id,
+      ),
+    [
+      sales.movements,
+      appliedReportStartDate,
+      appliedReportEndDate,
+      appliedReportItemNumber,
+      sortPrefs.displayOrder,
+    ],
   );
 
   const reportInvoices = useMemo(
     () =>
-      filterRefrigeratorInvoices(sales.invoices, {
-        startDate: appliedReportStartDate,
-        endDate: appliedReportEndDate,
-        itemNumber: appliedReportItemNumber,
-      }),
-    [sales.invoices, appliedReportStartDate, appliedReportEndDate, appliedReportItemNumber],
+      sortByDateKey(
+        filterRefrigeratorInvoices(sales.invoices, {
+          startDate: appliedReportStartDate,
+          endDate: appliedReportEndDate,
+          itemNumber: appliedReportItemNumber,
+        }),
+        sortPrefs.displayOrder,
+        (invoice) => invoice.saleDate,
+        (invoice) => invoice.invoiceNumber,
+      ),
+    [
+      sales.invoices,
+      appliedReportStartDate,
+      appliedReportEndDate,
+      appliedReportItemNumber,
+      sortPrefs.displayOrder,
+    ],
+  );
+
+  const historyInvoices = useMemo(
+    () =>
+      sortByDateKey(
+        sales.invoices,
+        sortPrefs.displayOrder,
+        (invoice) => invoice.saleDate,
+        (invoice) => invoice.invoiceNumber,
+      ),
+    [sales.invoices, sortPrefs.displayOrder],
+  );
+
+  const visibleFridgeMovements = useMemo(
+    () =>
+      sortByDateKey(
+        sales.movements,
+        sortPrefs.displayOrder,
+        (movement) =>
+          (movement.direction === "out"
+            ? movement.outgoingDate
+            : movement.receivedDate) ??
+          movement.outgoingDate ??
+          movement.receivedDate ??
+          "",
+        (movement) => movement.id,
+      ),
+    [sales.movements, sortPrefs.displayOrder],
   );
 
   const reportSummary = useMemo(
@@ -1636,8 +1694,8 @@ export default function MeatSalesPanel({
                   <th scope="col">المستفيد / الحالة</th>
                 </tr>
               </thead>
-              <tbody>
-                {sales.movements.map((movement) => (
+              <tbody data-print-chronological="true">
+                {visibleFridgeMovements.map((movement) => (
                   <tr key={movement.id}>
                     <td>
                       {formatDate(
@@ -1844,8 +1902,8 @@ export default function MeatSalesPanel({
       )}
 
       {section === "history" && (
-        <div className="sales-invoice-list">
-          {sales.invoices.map((invoice) => {
+        <div className="sales-invoice-list" data-print-chronological="true">
+          {historyInvoices.map((invoice) => {
             const remaining = meatSaleRemaining(invoice);
             return (
             <article className="sales-invoice-card" key={invoice.invoiceNumber}>
@@ -2504,7 +2562,7 @@ export default function MeatSalesPanel({
                   <th>المستفيد / الحالة</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody data-print-chronological="true">
                 {reportMovements.map((movement) => (
                   <tr key={movement.id}>
                     <td>
@@ -2581,7 +2639,7 @@ export default function MeatSalesPanel({
                   <th>الإجراءات</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody data-print-chronological="true">
                 {reportInvoices.map((invoice) => {
                   const remaining = meatSaleRemaining(invoice);
                   return (

@@ -881,7 +881,7 @@ export default function CanteenPanel({
                   <td>
                     <span>{product.name}</span>
                     {product.barcode ? (
-                      <div className="text-[11px] text-slate-500">
+                      <div className="text-[13px] text-slate-500">
                         باركود: {product.barcode}
                       </div>
                     ) : null}

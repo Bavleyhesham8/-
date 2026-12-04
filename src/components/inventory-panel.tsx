@@ -14,6 +14,7 @@ import { formatDate, localDateValue } from "@/lib/date-format";
 import { createDemoId } from "@/lib/inventory-demo-data";
 import PrintBrand from "@/components/print-brand";
 import { printCurrentView } from "@/lib/print";
+import { sortByDateKey, useSortPreferences } from "@/lib/sort-preferences";
 import type {
   InventoryBundle,
   InventoryDirection,
@@ -109,19 +110,19 @@ export default function InventoryPanel({
     }
     return result;
   }, [inventory.movements]);
-  const visibleMovements = inventory.movements
-    .filter((movement) => {
+  const [sortPrefs] = useSortPreferences();
+  const visibleMovements = sortByDateKey(
+    inventory.movements.filter((movement) => {
       return (
         (reportItemId === "all" || movement.itemId === reportItemId) &&
         (!reportStart || movement.movementDate >= reportStart) &&
         (!reportEnd || movement.movementDate <= reportEnd)
       );
-    })
-    .sort(
-      (left, right) =>
-        left.movementDate.localeCompare(right.movementDate) ||
-        left.id.localeCompare(right.id, "en", { numeric: true }),
-    );
+    }),
+    sortPrefs.displayOrder,
+    (movement) => movement.movementDate,
+    (movement) => movement.id,
+  );
   const movementItem = inventory.items.find(
     (item) => item.id === movementItemId,
   );
@@ -1192,7 +1193,7 @@ export default function InventoryPanel({
                   {canManage && <th scope="col" className="inventory-actions-col">إدارة</th>}
                 </tr>
               </thead>
-              <tbody>
+              <tbody data-print-chronological="true">
                 {visibleMovements.map((movement) => (
                   <tr key={movement.id}>
                     <td>{formatDate(movement.movementDate)}</td>

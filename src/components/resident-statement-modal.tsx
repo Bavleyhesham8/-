@@ -240,7 +240,7 @@ export default function ResidentStatementModal({
                         <td className="p-3 text-slate-600">{item.date ? formatDate(item.date) : "—"}</td>
                         <td className="p-3">
                           <span
-                            className={`inline-block rounded-md px-2 py-0.5 text-[11px] font-bold ${
+                            className={`inline-block rounded-md px-2 py-0.5 text-[13px] font-bold ${
                               item.kind === "deposit" ||
                               item.kind === "canteen-payment"
                                 ? "bg-emerald-100 text-emerald-800"

@@ -15,6 +15,7 @@ import type {
 } from "@/lib/gate-types";
 import { normalizeArabicName } from "@/lib/resident-matching";
 import { printCurrentView } from "@/lib/print";
+import { sortByDateKey, useSortPreferences } from "@/lib/sort-preferences";
 
 type Props = {
   bundle: GateBundle;
@@ -232,9 +233,10 @@ export default function GatePanel({ bundle, persistent, canManage }: Props) {
     (visit) => visit.exitAt && isToday(visit.exitAt),
   ).length;
 
+  const [sortPrefs] = useSortPreferences();
   const historyRows = useMemo(() => {
     const query = normalizeArabicName(historySearch);
-    return visits.filter((visit) => {
+    const filtered = visits.filter((visit) => {
       const entryDate = visit.entryAt.slice(0, 10);
       if (historyKind !== "all" && visit.personKind !== historyKind) return false;
       if (historyJob !== "all" && visit.jobTitle !== historyJob) return false;
@@ -257,7 +259,13 @@ export default function GatePanel({ bundle, persistent, canManage }: Props) {
       }
       return true;
     });
-  }, [historyFrom, historyJob, historyKind, historySearch, historyTo, visits]);
+    return sortByDateKey(
+      filtered,
+      sortPrefs.displayOrder,
+      (visit) => visit.entryAt,
+      (visit) => visit.id,
+    );
+  }, [historyFrom, historyJob, historyKind, historySearch, historyTo, visits, sortPrefs.displayOrder]);
 
   const historyJobOptions = useMemo(
     () =>
@@ -677,7 +685,7 @@ export default function GatePanel({ bundle, persistent, canManage }: Props) {
                         </span>
                       </span>
                       <span
-                        className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-bold ${kindClasses[person.kind]}`}
+                        className={`shrink-0 rounded-full border px-2 py-0.5 text-[13px] font-bold ${kindClasses[person.kind]}`}
                       >
                         {kindLabels[person.kind]}
                       </span>
@@ -929,7 +937,7 @@ export default function GatePanel({ bundle, persistent, canManage }: Props) {
                     </p>
                   </div>
                   <span
-                    className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${kindClasses[visit.personKind]}`}
+                    className={`rounded-full border px-2 py-0.5 text-[13px] font-bold ${kindClasses[visit.personKind]}`}
                   >
                     {kindLabels[visit.personKind]}
                   </span>
@@ -1046,7 +1054,7 @@ export default function GatePanel({ bundle, persistent, canManage }: Props) {
                 {canManage && <th className="gate-report-actions-col px-4 py-3">الإجراءات</th>}
               </tr>
             </thead>
-            <tbody>
+            <tbody data-print-chronological="true">
               {historyRows.map((visit) => (
                 <tr key={visit.id}>
                   <td data-label="الشخص" className="px-4 py-3 font-semibold text-slate-800">
@@ -1054,7 +1062,7 @@ export default function GatePanel({ bundle, persistent, canManage }: Props) {
                   </td>
                   <td data-label="النوع" className="px-4 py-3">
                     <span
-                      className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${kindClasses[visit.personKind]}`}
+                      className={`rounded-full border px-2 py-0.5 text-[13px] font-bold ${kindClasses[visit.personKind]}`}
                     >
                       {kindLabels[visit.personKind]}
                     </span>

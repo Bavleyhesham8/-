@@ -10,6 +10,7 @@ import { formatDate, localDateValue } from "@/lib/date-format";
 import ResidentPicker from "@/components/resident-picker";
 import PrintBrand from "@/components/print-brand";
 import { printCurrentView } from "@/lib/print";
+import { sortByDateKey, useSortPreferences } from "@/lib/sort-preferences";
 import { buildResidentAccount } from "@/lib/resident-account";
 import { findResidentByName } from "@/lib/resident-matching";
 import type { CanteenSalesBundle } from "@/lib/canteen-sales-types";
@@ -50,6 +51,7 @@ export default function TreatmentPanel({
   onBundleChange,
   onOpenStatement,
 }: Props) {
+  const [sortPrefs] = useSortPreferences();
   const [selectedResidentNumber, setSelectedResidentNumber] = useState("");
   const [selectedResidentName, setSelectedResidentName] = useState("");
   const [selectedResidentId, setSelectedResidentId] = useState("");
@@ -601,7 +603,7 @@ export default function TreatmentPanel({
                 </div>
               )}
               {projectedBalance !== null && projectedBalance < 0 && (
-                <p className="text-[11px] font-semibold text-rose-700">
+                <p className="text-[13px] font-semibold text-rose-700">
                   سيصبح الرصيد سالبًا (مديونية على النزيل) ويُسمح بالصرف.
                 </p>
               )}
@@ -718,7 +720,7 @@ export default function TreatmentPanel({
                         <th className="pb-2 text-left font-semibold">إجراء</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-slate-100" data-print-chronological="true">
                       {record.entries.length === 0 ? (
                         <tr>
                           <td colSpan={8} className="py-4 text-center text-slate-400">
@@ -726,14 +728,19 @@ export default function TreatmentPanel({
                           </td>
                         </tr>
                       ) : (
-                        record.entries.map((entry) => (
+                        sortByDateKey(
+                          record.entries,
+                          sortPrefs.displayOrder,
+                          (entry) => entry.treatmentDate ?? "",
+                          (entry) => entry.id,
+                        ).map((entry) => (
                           <tr
                             key={entry.id}
                             className={`hover:bg-white ${
                               entry.voided ? "bg-rose-50/40 text-slate-400 line-through" : ""
                             }`}
                           >
-                            <td className="py-2.5">{entry.treatmentDate ? formatDate(entry.treatmentDate) : "—"}{entry.invoiceNumber && <span className="block text-[10px] text-slate-500">فاتورة #{entry.invoiceNumber}</span>}{entry.prescriptionUrl && <a className="block text-[10px] text-teal-700 underline" href={entry.prescriptionUrl} target="_blank" rel="noreferrer">عرض الروشتة</a>}</td>
+                            <td className="py-2.5">{entry.treatmentDate ? formatDate(entry.treatmentDate) : "—"}{entry.invoiceNumber && <span className="block text-[12px] text-slate-500">فاتورة #{entry.invoiceNumber}</span>}{entry.prescriptionUrl && <a className="block text-[12px] text-teal-700 underline" href={entry.prescriptionUrl} target="_blank" rel="noreferrer">عرض الروشتة</a>}</td>
                             <td className="py-2.5 font-medium text-slate-800">{entry.medicationName}</td>
                             <td className="py-2.5">{numberFormatter.format(entry.amount)} ج.م</td>
                             <td className="py-2.5">{entry.quantity}</td>
@@ -745,11 +752,11 @@ export default function TreatmentPanel({
                             </td>
                             <td className="py-2.5">
                               {entry.voided ? (
-                                <span className="inline-block rounded bg-rose-100 px-1.5 py-0.5 text-[11px] font-semibold text-rose-700 no-underline" title={entry.voidReason}>
+                                <span className="inline-block rounded bg-rose-100 px-1.5 py-0.5 text-[13px] font-semibold text-rose-700 no-underline" title={entry.voidReason}>
                                   ملغي: {entry.voidReason}
                                 </span>
                               ) : (
-                                <span className="inline-block rounded bg-emerald-100 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+                                <span className="inline-block rounded bg-emerald-100 px-1.5 py-0.5 text-[13px] font-semibold text-emerald-800">
                                   سارٍ
                                 </span>
                               )}
@@ -768,7 +775,7 @@ export default function TreatmentPanel({
                                     setEditDate(entry.treatmentDate ?? "");
                                     setError("");
                                   }}
-                                  className="rounded border border-teal-200 bg-white px-2 py-1 text-[11px] font-medium text-teal-700 hover:bg-teal-50"
+                                  className="rounded border border-teal-200 bg-white px-2 py-1 text-[13px] font-medium text-teal-700 hover:bg-teal-50"
                                 >تعديل</button>
                                 <button
                                   type="button"
@@ -780,7 +787,7 @@ export default function TreatmentPanel({
                                     })
                                   }
                                   disabled={!entry.invoiceId}
-                                  className="rounded border border-rose-200 bg-white px-2 py-1 text-[11px] font-medium text-rose-600 hover:bg-rose-50"
+                                  className="rounded border border-rose-200 bg-white px-2 py-1 text-[13px] font-medium text-rose-600 hover:bg-rose-50"
                                 >
                                   إلغاء القيد
                                 </button>

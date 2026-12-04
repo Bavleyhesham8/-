@@ -10,6 +10,7 @@ import {
 import PrintBrand from "@/components/print-brand";
 import { createDemoId } from "@/lib/inventory-demo-data";
 import { formatDate, localDateValue } from "@/lib/date-format";
+import { sortByDateKey, useSortPreferences } from "@/lib/sort-preferences";
 import type {
   CustodyBundle,
   CustodyEvent,
@@ -84,6 +85,7 @@ export default function CustodyPanel({
   const [recordSearch, setRecordSearch] = useState("");
   const [recordStartDate, setRecordStartDate] = useState("");
   const [recordEndDate, setRecordEndDate] = useState("");
+  const [sortPrefs] = useSortPreferences();
 
   const preparedLines = draftLines.map((line) => ({
     ...line,
@@ -99,7 +101,7 @@ export default function CustodyPanel({
     preparedLines.every((line) => line.valid);
   const visibleRecords = useMemo(() => {
     const search = recordSearch.trim().toLocaleLowerCase();
-    return bundle.records.filter(
+    const filtered = bundle.records.filter(
       (record) =>
         (!search ||
           record.recipientName.toLocaleLowerCase().includes(search) ||
@@ -113,7 +115,13 @@ export default function CustodyPanel({
         (!recordStartDate || record.custodyDate >= recordStartDate) &&
         (!recordEndDate || record.custodyDate <= recordEndDate),
     );
-  }, [bundle.records, recordSearch, recordStartDate, recordEndDate]);
+    return sortByDateKey(
+      filtered,
+      sortPrefs.displayOrder,
+      (record) => record.custodyDate,
+      (record) => record.custodyNumber,
+    );
+  }, [bundle.records, recordSearch, recordStartDate, recordEndDate, sortPrefs.displayOrder]);
   const availableQuantity = actionTarget
     ? actionTarget.kind === "void"
       ? 0
@@ -789,7 +797,7 @@ export default function CustodyPanel({
           />
         </label>
       </div>
-      <div className="custody-record-list">
+      <div className="custody-record-list" data-print-chronological="true">
         {!canManage && currentEmployeeNumber === null ? null : visibleRecords.length ? (
           visibleRecords.map((record) => {
             const outstanding = record.details.reduce(

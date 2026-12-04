@@ -177,7 +177,7 @@ export default function AccessManagerPanel({
       <div className="space-y-4 rounded-xl border border-slate-200/80 bg-slate-50/60 p-3">
         <div>
           <p className="text-xs font-bold text-slate-700">الشاشات المسموح بها:</p>
-          <p className="mt-1 text-[11px] text-slate-600">
+          <p className="mt-1 text-[13px] text-slate-600">
             اختيار الشاشة يمنح عرض بياناتها وطباعة تقاريرها فقط. التعديل يظل محصورًا في صلاحيات التشغيل المخصصة للموظف.
           </p>
         </div>
@@ -397,7 +397,7 @@ export default function AccessManagerPanel({
                     </label>
                   </div>
 
-                  <p className="rounded-xl border border-teal-100 bg-teal-50/60 p-2.5 text-[11px] font-medium text-teal-900">
+                  <p className="rounded-xl border border-teal-100 bg-teal-50/60 p-2.5 text-[13px] font-medium text-teal-900">
                     تفعيل أي صلاحية يضيف شاشتها المطلوبة تلقائيًا، مثل: مبيعات
                     الكانتين ← «حركات ومبيعات الكانتين»، ومخزن الأغذية ←
                     «مخزن الأغذية».
@@ -439,7 +439,7 @@ export default function AccessManagerPanel({
                             />
                             <span>الوصول إلى مخزن الأغذية كاملًا</span>
                           </label>
-                          <p className="mt-1.5 text-[11px] text-slate-500">
+                          <p className="mt-1.5 text-[13px] text-slate-500">
                             مخزن الأغذية مخزن واحد بلا فئات ظاهرة. بدون هذا
                             الاختيار يظل الموظف محتاجًا إلى منح وصول منفصل.
                           </p>

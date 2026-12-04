@@ -535,7 +535,7 @@ export default function ExecutiveOverview({
                   type="button"
                   aria-pressed={trendRange === range}
                   onClick={() => setTrendRange(range)}
-                  className={`rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition ${trendRange === range ? "bg-teal-800 text-white shadow-sm" : "text-slate-600 hover:bg-white"}`}
+                  className={`rounded-lg px-2.5 py-1.5 text-[13px] font-bold transition ${trendRange === range ? "bg-teal-800 text-white shadow-sm" : "text-slate-600 hover:bg-white"}`}
                 >
                   {label}
                 </button>
@@ -557,7 +557,7 @@ export default function ExecutiveOverview({
                     : [...current, series.key])}
                   className={`rounded-xl border px-3 py-2 text-start transition ${active ? "border-slate-200 bg-white shadow-sm" : "border-transparent bg-slate-50 opacity-60"}`}
                 >
-                  <span className="flex items-center gap-2 text-[11px] font-bold text-slate-700">
+                  <span className="flex items-center gap-2 text-[13px] font-bold text-slate-700">
                     <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: series.color }} />
                     {series.label}
                   </span>
@@ -575,7 +575,7 @@ export default function ExecutiveOverview({
                 return (
                   <g key={step}>
                     <line x1={chart.left} x2={chart.width - chart.right} y1={y} y2={y} stroke="#e2e8f0" strokeDasharray={step === 4 ? undefined : "3 5"} />
-                    <text x={chart.left - 7} y={y + 4} textAnchor="end" fill="#64748b" fontSize="10">{numberFormatter.format(value)}</text>
+                    <text x={chart.left - 7} y={y + 4} textAnchor="end" fill="#64748b" fontSize="12">{numberFormatter.format(value)}</text>
                   </g>
                 );
               })}
@@ -593,7 +593,7 @@ export default function ExecutiveOverview({
                 );
               })}
               {[0, Math.floor((trendBuckets.length - 1) / 2), trendBuckets.length - 1].map((index) => (
-                <text key={index} x={chartX(index)} y={chart.height - 15} textAnchor="middle" fill="#475569" fontSize="10">{trendBuckets[index]?.label}</text>
+                <text key={index} x={chartX(index)} y={chart.height - 15} textAnchor="middle" fill="#475569" fontSize="12">{trendBuckets[index]?.label}</text>
               ))}
             </svg>
             {visibleTrendSeries.length === 0 && (
@@ -603,7 +603,7 @@ export default function ExecutiveOverview({
               <div className="pointer-events-none absolute inset-x-0 top-1/2 text-center text-xs font-semibold text-slate-500">لا توجد حركات مسجلة في هذه الفترة.</div>
             )}
           </div>
-          <p className="mt-1 text-[11px] leading-5 text-slate-500">المبيعات إجمالي بيع وليست ربحًا، والعلاج مطالبات مسجلة، والمقبوضات إيصالات غير ملغاة. اضغط على أسماء المؤشرات لإظهارها أو إخفائها.</p>
+          <p className="mt-1 text-[13px] leading-5 text-slate-500">المبيعات إجمالي بيع وليست ربحًا، والعلاج مطالبات مسجلة، والمقبوضات إيصالات غير ملغاة. اضغط على أسماء المؤشرات لإظهارها أو إخفائها.</p>
         </div>
       </div>
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
+  deleteCenterCustodyTransactionAction,
   getCenterCustodyBundleAction,
   recordCenterCustodyExpenseAction,
   renewCenterCustodyAction,
@@ -9,6 +10,7 @@ import {
 } from "@/app/actions/center-custody";
 import PrintBrand from "@/components/print-brand";
 import ResidentPicker from "@/components/resident-picker";
+import { sortByDateKey, useSortPreferences } from "@/lib/sort-preferences";
 import {
   CENTER_CUSTODY_TARGET,
   canCoverExpense,
@@ -82,6 +84,7 @@ export default function CenterCustodyPanel({
   const [editUnitPrice, setEditUnitPrice] = useState("");
   const [editAmount, setEditAmount] = useState("");
   const [editTarget, setEditTarget] = useState("");
+  const [sortPrefs] = useSortPreferences();
 
   useEffect(() => {
     if (!persistent) return;
@@ -107,15 +110,19 @@ export default function CenterCustodyPanel({
     };
   }, [persistent, onResidentChargesChange]);
 
-  const periodTransactions = useMemo(
-    () =>
-      bundle.transactions.filter(
-        (row) =>
-          (!reportStart || row.transactionDate >= reportStart) &&
-          (!reportEnd || row.transactionDate <= reportEnd),
-      ),
-    [bundle.transactions, reportStart, reportEnd],
-  );
+  const periodTransactions = useMemo(() => {
+    const filtered = bundle.transactions.filter(
+      (row) =>
+        (!reportStart || row.transactionDate >= reportStart) &&
+        (!reportEnd || row.transactionDate <= reportEnd),
+    );
+    return sortByDateKey(
+      filtered,
+      sortPrefs.displayOrder,
+      (row) => row.transactionDate,
+      (row) => row.id,
+    );
+  }, [bundle.transactions, reportStart, reportEnd, sortPrefs.displayOrder]);
   const expenseTotal = periodTransactions
     .filter((row) => row.kind === "expense")
     .reduce((sum, row) => sum + row.amount, 0);
@@ -325,6 +332,54 @@ export default function CenterCustodyPanel({
       setMessage("تم تسجيل تجديد عهدة المركز.");
     } catch {
       setError("تعذر تسجيل تجديد العهدة.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleDeleteTransaction(row: CenterCustodyTransaction) {
+    if (!canManage || saving) return;
+    if (!window.confirm(`هل أنت متأكد من حذف حركة "${row.description || "العهدة"}"؟`)) {
+      return;
+    }
+    setError("");
+    setMessage("");
+    setSaving(true);
+    try {
+      if (persistent) {
+        const result = await deleteCenterCustodyTransactionAction(row.id);
+        if (!result.ok) {
+          setError(result.error ?? "تعذر حذف حركة العهدة.");
+          return;
+        }
+        setBundle(result.bundle);
+        setRenewalTarget(String(result.bundle.targetBalance));
+        onResidentChargesChange?.(
+          residentChargesFromTransactions(result.bundle.transactions),
+        );
+      } else {
+        const remaining = bundle.transactions.filter((item) => item.id !== row.id);
+        const targetBalance = remaining.at(-1)?.targetBalance ?? bundle.targetBalance;
+        const recalculated = recalculateCustodyRows(remaining, targetBalance);
+        if (!recalculated.ok) {
+          setError(recalculated.error);
+          return;
+        }
+        setBundle({
+          targetBalance,
+          balance: recalculated.balance,
+          transactions: recalculated.rows,
+        });
+        onResidentChargesChange?.(
+          residentChargesFromTransactions(recalculated.rows),
+        );
+      }
+      if (editingTransaction?.id === row.id) {
+        setEditingTransaction(null);
+      }
+      setMessage("تم حذف حركة عهدة المركز وإعادة حساب الأرصدة.");
+    } catch {
+      setError("تعذر حذف حركة العهدة.");
     } finally {
       setSaving(false);
     }
@@ -959,6 +1014,7 @@ export default function CenterCustodyPanel({
           <table className="resident-table inventory-table">
             <thead>
               <tr>
+                <th>م</th>
                 <th>التاريخ</th>
                 <th>النوع</th>
                 <th>النزيل</th>
@@ -972,9 +1028,10 @@ export default function CenterCustodyPanel({
                 {canManage && <th>الإجراءات</th>}
               </tr>
             </thead>
-            <tbody>
-              {periodTransactions.map((row) => (
+            <tbody data-print-chronological="true">
+              {periodTransactions.map((row, index) => (
                 <tr key={row.id}>
+                  <td data-print-serial>{index + 1}</td>
                   <td>{formatDate(row.transactionDate)}</td>
                   <td>{row.kind === "expense" ? "مصروف" : "تجديد"}</td>
                   <td>{row.residentName || "—"}</td>
@@ -1002,21 +1059,31 @@ export default function CenterCustodyPanel({
                   </td>
                   {canManage && (
                     <td>
-                      <button
-                        className="table-action no-print"
-                        type="button"
-                        disabled={saving}
-                        onClick={() => startEditTransaction(row)}
-                      >
-                        تعديل
-                      </button>
+                      <div className="action-group">
+                        <button
+                          className="table-action no-print"
+                          type="button"
+                          disabled={saving}
+                          onClick={() => startEditTransaction(row)}
+                        >
+                          تعديل
+                        </button>
+                        <button
+                          className="table-action danger-button no-print"
+                          type="button"
+                          disabled={saving}
+                          onClick={() => void handleDeleteTransaction(row)}
+                        >
+                          حذف
+                        </button>
+                      </div>
                     </td>
                   )}
                 </tr>
               ))}
               {!periodTransactions.length && (
                 <tr>
-                  <td colSpan={canManage ? 11 : 10}>
+                  <td colSpan={canManage ? 12 : 11}>
                     <div className="empty-state">
                       لا توجد حركات في الفترة المحددة.
                     </div>
