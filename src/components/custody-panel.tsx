@@ -8,6 +8,7 @@ import {
   voidCustodyAction,
 } from "@/app/actions/custody";
 import PrintBrand from "@/components/print-brand";
+import { printThermalReceipt } from "@/lib/print";
 import { createDemoId } from "@/lib/inventory-demo-data";
 import { formatDate, localDateValue } from "@/lib/date-format";
 import { sortByDateKey, useSortPreferences } from "@/lib/sort-preferences";
@@ -79,9 +80,6 @@ export default function CustodyPanel({
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
-  const [printingCustodyNumber, setPrintingCustodyNumber] = useState<
-    number | null
-  >(null);
   const [recordSearch, setRecordSearch] = useState("");
   const [recordStartDate, setRecordStartDate] = useState("");
   const [recordEndDate, setRecordEndDate] = useState("");
@@ -134,17 +132,18 @@ export default function CustodyPanel({
   }
 
   function printCustodyReceipt(custodyNumber?: number) {
-    document.body.classList.remove("print-single-custody");
-    setPrintingCustodyNumber(custodyNumber ?? null);
-    requestAnimationFrame(() => {
-      if (custodyNumber !== undefined) {
-        document.body.classList.add("print-single-custody");
-      }
-      window.print();
-      window.setTimeout(() => {
-        document.body.classList.remove("print-single-custody");
-        setPrintingCustodyNumber(null);
-      }, 500);
+    const element =
+      custodyNumber === undefined
+        ? document.querySelector<HTMLElement>(".custody-record-list")
+        : document.querySelector<HTMLElement>(
+            `.custody-record[data-custody-number="${custodyNumber}"]`,
+          );
+    if (!element) return;
+    printThermalReceipt(element, {
+      title:
+        custodyNumber === undefined
+          ? "سجل العهد"
+          : `إيصال عهدة رقم ${custodyNumber}`,
     });
   }
 
@@ -767,6 +766,7 @@ export default function CustodyPanel({
           type="button"
           className="secondary-button no-print"
           onClick={() => printCustodyReceipt()}
+          title="طباعة حرارية بعرض 80 مم — Rongta RP350"
         >
           طباعة كل الإيصالات
         </button>
@@ -813,9 +813,7 @@ export default function CustodyPanel({
               <article
                 className="custody-record"
                 key={record.custodyNumber}
-                data-custody-print-target={
-                  printingCustodyNumber === record.custodyNumber
-                }
+                data-custody-number={record.custodyNumber}
               >
                 <PrintBrand
                   title={`إيصال عهدة موظف رقم ${record.custodyNumber}`}
@@ -843,6 +841,7 @@ export default function CustodyPanel({
                       onClick={() =>
                         printCustodyReceipt(record.custodyNumber)
                       }
+                      title="طباعة حرارية بعرض 80 مم — Rongta RP350"
                     >
                       طباعة الإيصال
                     </button>
@@ -885,7 +884,7 @@ export default function CustodyPanel({
                         <th>المرتجع</th>
                         <th>المتبقي</th>
                         <th>الموظف الحالي</th>
-                        {canManage && <th>الإجراءات</th>}
+                        {canManage && <th className="no-print">الإجراءات</th>}
                       </tr>
                     </thead>
                     <tbody>
@@ -909,7 +908,7 @@ export default function CustodyPanel({
                           </td>
                           <td>{detail.currentEmployeeName ?? "—"}</td>
                           {canManage && (
-                            <td>
+                            <td className="no-print">
                               {detail.outstandingQuantity > 1e-9 &&
                                 !record.voided && (
                                   <div className="custody-row-actions">

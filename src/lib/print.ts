@@ -1,4 +1,4 @@
-export type PrintMode = "view" | "document" | "single";
+export type PrintMode = "view" | "document" | "single" | "receipt";
 
 export type PrintSection = "both" | "summary" | "detail";
 
@@ -6,6 +6,8 @@ export type PrintOptions = {
   section?: PrintSection;
   title?: string;
   orientation?: "portrait" | "landscape";
+  /** عرض ورق الطابعة الحرارية بالمليمتر. الافتراضي 80 مم (Rongta RP350). */
+  thermalWidthMm?: number;
 };
 
 let activePrintFrame: HTMLIFrameElement | null = null;
@@ -329,6 +331,9 @@ async function printClone(
     cleanupFrame(activePrintFrame);
   }
 
+  const thermal = mode === "receipt";
+  const thermalWidthMm = Math.max(40, options.thermalWidthMm ?? 80);
+
   stripInteractiveContent(clone);
   applyPrintOrder(clone);
   applyPrintPreferences(clone, options);
@@ -337,8 +342,9 @@ async function printClone(
   const frame = document.createElement("iframe");
   frame.setAttribute("aria-hidden", "true");
   frame.setAttribute("title", options.title ?? "طباعة");
-  frame.style.cssText =
-    "position:fixed;left:-10000px;top:0;width:900px;height:700px;border:0;opacity:0;pointer-events:none;z-index:-1;";
+  frame.style.cssText = thermal
+    ? `position:fixed;left:-10000px;top:0;width:${thermalWidthMm}mm;height:700px;border:0;opacity:0;pointer-events:none;z-index:-1;`
+    : "position:fixed;left:-10000px;top:0;width:900px;height:700px;border:0;opacity:0;pointer-events:none;z-index:-1;";
   document.body.appendChild(frame);
   activePrintFrame = frame;
 
@@ -358,17 +364,24 @@ async function printClone(
 
   copyStyles(frameDocument);
 
-  if (options.orientation) {
+  if (options.orientation && !thermal) {
     const orientationStyle = frameDocument.createElement("style");
     orientationStyle.textContent = `@media print { @page { size: A4 ${options.orientation}; margin: 8mm; } }`;
     frameDocument.head.appendChild(orientationStyle);
   }
 
   const wrapper = frameDocument.createElement("div");
-  wrapper.className =
-    mode === "view" ? "dashboard-print-area print-view-document" : "dashboard-print-area";
+  wrapper.className = thermal
+    ? "dashboard-print-area thermal-receipt-print"
+    : mode === "view"
+      ? "dashboard-print-area print-view-document"
+      : "dashboard-print-area";
   if (mode === "document") wrapper.classList.add("print-single-document");
   if (mode === "single") wrapper.classList.add("print-single-record-document");
+  if (thermal) {
+    wrapper.style.width = `${thermalWidthMm}mm`;
+    wrapper.style.maxWidth = `${thermalWidthMm}mm`;
+  }
 
   wrapper.appendChild(clone);
   frameDocument.body.className = Array.from(document.body.classList)
@@ -383,6 +396,24 @@ async function printClone(
 
   await waitForFrameAssets(frameDocument);
   await delay(60);
+
+  if (thermal) {
+    // كروم يتجاهل size: 80mm auto، لذلك نقيس ارتفاع الإيصال ونمرر مقاسًا
+    // صريحًا للورقة حتى لا تستهلك الطابعة الحرارية ورقًا فارغًا بطول A4.
+    const contentHeightPx = Math.max(
+      wrapper.scrollHeight,
+      wrapper.getBoundingClientRect().height,
+      clone.scrollHeight,
+      1,
+    );
+    const heightMm = Math.max(
+      40,
+      Math.ceil((contentHeightPx * 25.4) / 96) + 3,
+    );
+    const pageStyle = frameDocument.createElement("style");
+    pageStyle.textContent = `@page { size: ${thermalWidthMm}mm ${heightMm}mm; margin: 0; }`;
+    frameDocument.head.appendChild(pageStyle);
+  }
 
   let finished = false;
   const finish = () => {
@@ -459,4 +490,21 @@ export function printSingleRecord(
   const clone = buildSingleRecordClone(element);
   copyFormValues(element, clone);
   void printClone(clone, "single", options);
+}
+
+/**
+ * يطبع إيصالًا على ورق حراري بعرض 80 مم (Rongta RP350) مع ضبط ارتفاع الصفحة
+ * على ارتفاع المحتوى الفعلي بدلًا من صفحة A4 كاملة.
+ */
+export function printThermalReceipt(
+  element?: HTMLElement | null,
+  options: PrintOptions = {},
+) {
+  if (!element) return;
+  const clone = element.cloneNode(true) as HTMLElement;
+  copyFormValues(element, clone);
+  void printClone(clone, "receipt", {
+    ...options,
+    title: options.title ?? "إيصال حراري",
+  });
 }
