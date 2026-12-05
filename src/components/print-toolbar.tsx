@@ -43,6 +43,7 @@ export default function PrintToolbar() {
       document.head.append(style);
     }
     style.textContent = `@media print { @page { size: A4 ${orientation}; margin: 8mm; } }`;
+    document.body.dataset.printOrientation = orientation;
   }, [orientation]);
 
   useEffect(

@@ -1,9 +1,5 @@
 @import "tailwindcss";
 
-html {
-  font-size: 17px;
-}
-
 :root {
   color-scheme: light;
   --ink: #071510;
@@ -40,7 +36,7 @@ body {
   background-repeat: no-repeat;
   color: var(--ink);
   font-family: var(--font-cairo), "Cairo", system-ui, -apple-system, Tahoma, sans-serif;
-  font-size: 16px;
+  font-size: 14px;
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
 }
@@ -141,20 +137,20 @@ select:focus-visible {
 
 .brand-name {
   margin: 0;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 700;
 }
 
 .brand-subtitle {
   margin: 5px 0 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .nav-caption {
   margin: 16px 10px 9px;
   color: #9aa39e;
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 700;
 }
 
@@ -222,14 +218,14 @@ select:focus-visible {
   background: #f8faf8;
   color: #748078;
   padding: 13px;
-  font-size: 13px;
+  font-size: 11px;
   line-height: 1.8;
 }
 
 .sidebar-note strong {
   display: block;
   color: #45554b;
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .main-area {
@@ -252,14 +248,14 @@ select:focus-visible {
 
 .topbar-copy h1 {
   margin: 0;
-  font-size: 19px;
+  font-size: 17px;
   font-weight: 700;
 }
 
 .topbar-copy p {
   margin: 5px 0 0;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .topbar-user {
@@ -286,12 +282,12 @@ select:focus-visible {
 }
 
 .user-copy strong {
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .user-copy span {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 10px;
 }
 
 .role-select {
@@ -301,7 +297,7 @@ select:focus-visible {
   background: white;
   color: #49564f;
   padding: 8px 9px;
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .page-content {
@@ -323,7 +319,7 @@ select:focus-visible {
   color: #705520;
   margin-bottom: 22px;
   padding: 12px 14px;
-  font-size: 14px;
+  font-size: 12px;
   line-height: 1.8;
 }
 
@@ -339,7 +335,7 @@ select:focus-visible {
   place-items: center;
   border-radius: 50%;
   background: #f5e7c7;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -353,14 +349,14 @@ select:focus-visible {
 
 .page-heading h2 {
   margin: 0;
-  font-size: 22px;
+  font-size: 20px;
   letter-spacing: -0.3px;
 }
 
 .page-heading p {
   margin: 7px 0 0;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .primary-button,
@@ -375,7 +371,7 @@ select:focus-visible {
   border: 1px solid transparent;
   border-radius: 9px;
   padding: 8px 13px;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 700;
   transition: background 150ms ease, border-color 150ms ease;
 }
@@ -463,13 +459,13 @@ button:disabled {
 
 .stat-copy span {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .stat-copy strong {
   display: block;
   margin-top: 6px;
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 700;
   color: var(--ink);
 }
@@ -518,7 +514,7 @@ button:disabled {
   outline: 0;
   background: transparent;
   color: var(--ink);
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .search-box input::placeholder {
@@ -538,7 +534,7 @@ button:disabled {
   background: transparent;
   color: #78837c;
   padding: 6px 10px;
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .filter-chip:hover {
@@ -567,7 +563,7 @@ button:disabled {
 .resident-table th {
   background: #fbfcfb;
   color: #89938d;
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 700;
   padding: 12px 17px;
 }
@@ -576,7 +572,7 @@ button:disabled {
   border-top: 1px solid #edf0ed;
   color: #59665f;
   padding: 13px 17px;
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .resident-table tbody tr:hover {
@@ -609,7 +605,7 @@ button:disabled {
   border-radius: 10px;
   background: #eef4ef;
   color: var(--green);
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .person-avatar-photo {
@@ -651,12 +647,12 @@ button:disabled {
 
 .person-info strong {
   color: var(--ink);
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .person-info span {
   color: #929b96;
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 400;
 }
 
@@ -666,7 +662,7 @@ button:disabled {
   gap: 6px;
   border-radius: 20px;
   padding: 5px 9px;
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 700;
 }
 
@@ -698,7 +694,7 @@ button:disabled {
   background: transparent;
   color: var(--green);
   padding: 5px;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 700;
 }
 
@@ -720,7 +716,7 @@ button:disabled {
 .sales-delete-warning {
   flex-basis: 100%;
   color: #991b1b;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1.7;
 }
@@ -729,7 +725,7 @@ button:disabled {
   padding: 42px 15px;
   color: var(--muted);
   text-align: center;
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .panel-heading {
@@ -743,13 +739,13 @@ button:disabled {
 
 .panel-heading h3 {
   margin: 0;
-  font-size: 15px;
+  font-size: 13px;
 }
 
 .panel-heading p {
   margin: 5px 0 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .room-grid {
@@ -767,13 +763,13 @@ button:disabled {
 
 .room-card h4 {
   margin: 0;
-  font-size: 15px;
+  font-size: 13px;
 }
 
 .room-meta {
   margin-top: 6px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 10px;
 }
 
 .room-residents {
@@ -789,14 +785,14 @@ button:disabled {
   border-top: 1px solid #f0f2f0;
   padding-top: 9px;
   color: #59665f;
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .room-resident .person-avatar {
   width: 27px;
   height: 27px;
   border-radius: 8px;
-  font-size: 12px;
+  font-size: 10px;
 }
 
 .access-list {
@@ -826,14 +822,14 @@ button:disabled {
 
 .access-person strong {
   display: block;
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .access-person span {
   display: block;
   margin-top: 4px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 10px;
 }
 
 .toggle-label {
@@ -841,7 +837,7 @@ button:disabled {
   align-items: center;
   gap: 9px;
   color: #5f6b64;
-  font-size: 13px;
+  font-size: 11px;
   cursor: pointer;
 }
 
@@ -857,7 +853,7 @@ button:disabled {
   background: #f7f8f7;
   color: #7a847e;
   padding: 11px 12px;
-  font-size: 12px;
+  font-size: 10px;
   line-height: 1.8;
 }
 
@@ -876,7 +872,7 @@ button:disabled {
 
 .staff-account-form .form-field {
   color: #173c2d;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 800;
 }
 
@@ -884,7 +880,7 @@ button:disabled {
   min-height: 46px;
   border-color: #b7c9be;
   color: #071510;
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 600;
 }
 
@@ -892,7 +888,7 @@ button:disabled {
   border: 1px solid #d8e3dc;
   background: #f3f7f4;
   color: #294638;
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -922,7 +918,7 @@ button:disabled {
   background: var(--green-soft);
   color: var(--green-dark);
   padding: 10px 12px;
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .account-button {
@@ -942,7 +938,7 @@ button:disabled {
   box-shadow: var(--shadow);
   color: var(--green-dark);
   padding: 11px 15px;
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .modal-backdrop {
@@ -981,13 +977,13 @@ button:disabled {
 
 .modal-header h3 {
   margin: 0;
-  font-size: 18px;
+  font-size: 16px;
 }
 
 .modal-header p {
   margin: 6px 0 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .modal-content {
@@ -1004,18 +1000,18 @@ button:disabled {
 .detail-person .person-avatar {
   width: 48px;
   height: 48px;
-  font-size: 19px;
+  font-size: 17px;
 }
 
 .detail-person h4 {
   margin: 0;
-  font-size: 17px;
+  font-size: 15px;
 }
 
 .detail-person p {
   margin: 5px 0 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .detail-grid {
@@ -1033,14 +1029,14 @@ button:disabled {
 .detail-item span {
   display: block;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 10px;
 }
 
 .detail-item strong {
   display: block;
   margin-top: 6px;
   color: #3c4941;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 600;
 }
 
@@ -1071,7 +1067,7 @@ button:disabled {
   align-content: start;
   gap: 7px;
   color: #516057;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 700;
 }
 
@@ -1089,7 +1085,7 @@ button:disabled {
   background: #fff;
   color: var(--ink);
   padding: 8px 10px;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 400;
 }
 
@@ -1102,7 +1098,7 @@ button:disabled {
   background: #f7f8f7;
   color: var(--muted);
   padding: 10px 11px;
-  font-size: 12px;
+  font-size: 10px;
   line-height: 1.7;
 }
 
@@ -1121,7 +1117,7 @@ button:disabled {
   color: #78827d;
   margin: 0 18px 17px;
   padding: 10px 12px;
-  font-size: 12px;
+  font-size: 10px;
 }
 
 .setup-page {
@@ -1147,12 +1143,12 @@ button:disabled {
 
 .setup-card h1 {
   margin: 0;
-  font-size: 22px;
+  font-size: 20px;
 }
 
 .setup-card > p {
   color: #647169;
-  font-size: 14px;
+  font-size: 12px;
   line-height: 1.9;
 }
 
@@ -1165,13 +1161,13 @@ button:disabled {
   padding: 11px;
   direction: ltr;
   text-align: left;
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .setup-card > .setup-footnote {
   margin-bottom: 0;
   color: #89938d;
-  font-size: 12px;
+  font-size: 10px;
 }
 
 .sign-in-card {
@@ -1212,7 +1208,7 @@ button:disabled {
   background: var(--red-soft);
   color: var(--red);
   padding: 10px 12px;
-  font-size: 13px;
+  font-size: 11px;
 }
 
 @media (max-width: 1050px) {
@@ -1282,7 +1278,7 @@ button:disabled {
     flex: 0 0 auto;
     gap: 7px;
     padding: 9px 10px;
-    font-size: 13px;
+    font-size: 11px;
   }
 
   .nav-icon {
@@ -1296,11 +1292,11 @@ button:disabled {
   }
 
   .topbar-copy h1 {
-    font-size: 16px;
+    font-size: 14px;
   }
 
   .topbar-copy p {
-    font-size: 12px;
+    font-size: 10px;
   }
 
   .user-copy {
@@ -1314,7 +1310,7 @@ button:disabled {
   .account-button {
     min-height: 32px;
     padding: 6px 7px;
-    font-size: 11px;
+    font-size: 9px;
   }
 
   .avatar {
@@ -1325,7 +1321,7 @@ button:disabled {
   .role-select {
     max-width: 145px;
     padding: 7px 6px;
-    font-size: 12px;
+    font-size: 10px;
   }
 
   .page-content {
@@ -1335,7 +1331,7 @@ button:disabled {
   .prototype-banner {
     margin-bottom: 18px;
     padding: 10px 11px;
-    font-size: 12px;
+    font-size: 10px;
   }
 
   .page-heading {
@@ -1344,11 +1340,11 @@ button:disabled {
   }
 
   .page-heading h2 {
-    font-size: 19px;
+    font-size: 17px;
   }
 
   .page-heading p {
-    font-size: 12px;
+    font-size: 10px;
   }
 
   .primary-button,
@@ -1357,7 +1353,7 @@ button:disabled {
     min-height: 35px;
     gap: 6px;
     padding: 7px 9px;
-    font-size: 12px;
+    font-size: 10px;
   }
 
   .stats-grid {
@@ -1377,12 +1373,12 @@ button:disabled {
   }
 
   .stat-copy span {
-    font-size: 11px;
+    font-size: 9px;
   }
 
   .stat-copy strong {
     margin-top: 4px;
-    font-size: 20px;
+    font-size: 18px;
   }
 
   .list-toolbar {
@@ -1460,7 +1456,7 @@ button:disabled {
 
 @media (max-width: 420px) {
   .brand-name {
-    font-size: 14px;
+    font-size: 12px;
   }
 
   .topbar {
@@ -1481,7 +1477,7 @@ button:disabled {
   }
 
   .page-heading .primary-button {
-    font-size: 11px;
+    font-size: 9px;
   }
 
   .form-grid,
@@ -1531,7 +1527,7 @@ button:disabled {
 .inventory-grants legend {
   padding: 0 5px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 10px;
 }
 
 .inventory-grant-options {
@@ -1562,7 +1558,7 @@ button:disabled {
 
 .inventory-category-management h4 {
   margin: 0 0 2px;
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .inventory-management-row {
@@ -1582,7 +1578,7 @@ button:disabled {
 
 .inventory-management-row small {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 10px;
 }
 
 .canteen-access-toggle {
@@ -1603,7 +1599,7 @@ button:disabled {
   border-radius: 7px;
   padding: 6px 8px;
   font: inherit;
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .inventory-linked-sources {
@@ -1657,11 +1653,11 @@ button:disabled {
 
 .inventory-summary-card span {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 10px;
 }
 
 .inventory-summary-card strong {
-  font-size: 20px;
+  font-size: 18px;
 }
 
 .inventory-form {
@@ -1718,7 +1714,7 @@ button:disabled {
 
 .sales-form > h4 {
   margin: 0;
-  font-size: 15px;
+  font-size: 13px;
 }
 
 .sales-lines,
@@ -1741,7 +1737,7 @@ button:disabled {
 .sales-line-total,
 .sales-total {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .sales-total {
@@ -1778,13 +1774,13 @@ button:disabled {
 }
 
 .sales-invoice-heading h4 {
-  font-size: 15px;
+  font-size: 13px;
 }
 
 .sales-invoice-heading p {
   color: var(--muted);
   margin-top: 5px;
-  font-size: 12px;
+  font-size: 10px;
 }
 
 .sales-invoice-totals {
@@ -1793,7 +1789,7 @@ button:disabled {
   justify-content: flex-end;
   gap: 7px 12px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 10px;
 }
 
 .sales-invoice-totals strong {
@@ -1827,7 +1823,7 @@ button:disabled {
 
 .sales-history-heading h4 {
   margin: 0;
-  font-size: 15px;
+  font-size: 13px;
 }
 
 .sales-history-heading .access-note {
@@ -1844,7 +1840,7 @@ button:disabled {
   background: #f7f8f7;
   color: var(--muted);
   padding: 9px 12px;
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .sales-history-summary {
@@ -1866,7 +1862,7 @@ button:disabled {
   background: #fff;
   color: var(--muted);
   padding: 6px 12px;
-  font-size: 13px;
+  font-size: 11px;
   cursor: pointer;
 }
 
@@ -1895,13 +1891,13 @@ button:disabled {
 }
 
 .staff-section-heading h4 {
-  font-size: 15px;
+  font-size: 13px;
 }
 
 .staff-section-heading p {
   margin-top: 5px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 10px;
   line-height: 1.7;
 }
 
@@ -1926,7 +1922,7 @@ button:disabled {
   color: var(--ink);
   padding: 8px 10px;
   font: inherit;
-  font-size: 14px;
+  font-size: 12px;
   resize: vertical;
 }
 
@@ -1968,13 +1964,13 @@ button:disabled {
 }
 
 .staff-record strong {
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .staff-record span,
 .staff-record-meta {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 10px;
 }
 
 .staff-record-meta {
@@ -1993,7 +1989,7 @@ button:disabled {
   background: var(--green-soft);
   color: var(--green);
   padding: 10px 12px;
-  font-size: 13px;
+  font-size: 11px;
 }
 
 @media (max-width: 760px) {
@@ -2024,7 +2020,7 @@ button:disabled {
   }
 
   .inventory-summary-card strong {
-    font-size: 17px;
+    font-size: 15px;
   }
 
   .inventory-form,
@@ -2088,7 +2084,7 @@ button:disabled {
   display: grid;
   gap: 6px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .invoice-report-filters input,
@@ -2101,7 +2097,7 @@ button:disabled {
   background: #fff;
   color: var(--ink);
   padding: 0 10px;
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .invoice-report-summary {
@@ -2123,11 +2119,11 @@ button:disabled {
 .invoice-report-demo-note,
 .invoice-report-empty {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .invoice-report-summary strong {
-  font-size: 18px;
+  font-size: 16px;
 }
 
 .invoice-report-periods {
@@ -2152,17 +2148,17 @@ button:disabled {
 
 .invoice-report-section-heading h4 {
   margin: 0;
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .invoice-report-section-heading span {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .invoice-report-periods h4 {
   margin: 0 0 8px;
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .invoice-report-empty {
@@ -2180,7 +2176,7 @@ button:disabled {
   background: var(--red-soft);
   color: var(--red);
   padding: 10px 12px;
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .invoice-report-demo-note {
@@ -2237,7 +2233,7 @@ button:disabled {
 .print-toolbar-title {
   margin: 0 0 2px;
   color: var(--ink);
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 800;
 }
 
@@ -2246,7 +2242,7 @@ button:disabled {
   align-items: center;
   gap: 8px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .print-toolbar-option input[type="checkbox"] {
@@ -2266,7 +2262,7 @@ button:disabled {
   background: #fff;
   color: var(--ink);
   padding: 0 8px;
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .print-toolbar-hint {
@@ -2274,7 +2270,7 @@ button:disabled {
   border-top: 1px solid var(--line);
   padding-top: 8px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 10px;
   line-height: 1.6;
 }
 
@@ -2286,6 +2282,11 @@ button:disabled {
   display: none;
 }
 
+/* نسخة الطباعة الحالية تبقى مخفية على الشاشة ولا تظهر إلا في معاينة الطباعة. */
+#print-clone-root {
+  display: none;
+}
+
 @media print {
   .inventory-report-print-note {
     display: block !important;
@@ -2294,7 +2295,7 @@ button:disabled {
     border: 1px solid #94a3b8 !important;
     background: #f8fafc !important;
     color: #000 !important;
-    font-size: 14px !important;
+    font-size: 12px !important;
     line-height: 1.6 !important;
   }
 
@@ -2306,13 +2307,13 @@ button:disabled {
     width: 100% !important;
     border-collapse: collapse !important;
     white-space: normal !important;
-    font-size: 14.5px !important;
+    font-size: 10.5px !important;
   }
 
   .inventory-panel .resident-table th,
   .inventory-panel .resident-table td {
     border: 1px solid #cbd5e1 !important;
-    padding: 5px 6px !important;
+    padding: 4px 5px !important;
     color: #000 !important;
     overflow-wrap: anywhere !important;
   }
@@ -2331,7 +2332,7 @@ button:disabled {
     min-width: 0 !important;
     table-layout: fixed !important;
     border-collapse: collapse !important;
-    font-size: 15px !important;
+    font-size: 14px !important;
     line-height: 1.55 !important;
   }
 
@@ -2353,7 +2354,7 @@ button:disabled {
   }
 
   .gate-report-table th {
-    font-size: 15.5px !important;
+    font-size: 14.5px !important;
     font-weight: 800 !important;
     background: #f1f5f9 !important;
   }
@@ -2461,6 +2462,21 @@ button:disabled {
     visibility: visible !important;
   }
 
+  /* عند الطباعة من داخل البرنامج نعرض النسخة المطبوعة وحدها داخل الصفحة
+     نفسها بدل إطار iframe، حتى لا يصغّرها كروم فتبدو الخطوط باهتة. */
+  body.print-clone-active > *:not(#print-clone-root) {
+    display: none !important;
+  }
+
+  body.print-clone-active #print-clone-root,
+  body.print-clone-active #print-clone-root * {
+    visibility: visible !important;
+  }
+
+  body.print-clone-active #print-clone-root {
+    display: block !important;
+  }
+
   body.print-document-only .dashboard-print-area,
   body.print-document-only .dashboard-print-area * {
     visibility: hidden !important;
@@ -2563,7 +2579,7 @@ button:disabled {
     border: 3px double #0f766e;
     border-radius: 50%;
     color: #0f766e;
-    font-size: 38px;
+    font-size: 36px;
     font-weight: 900;
   }
 
@@ -2575,34 +2591,34 @@ button:disabled {
   .print-brand-church {
     margin: 0;
     color: #475569;
-    font-size: 13px;
+    font-size: 11px;
     font-weight: 700;
   }
 
   .print-brand-center {
     margin: 2px 0 0;
     color: #0f766e;
-    font-size: 20px;
+    font-size: 19px;
     font-weight: 900;
   }
 
   .print-brand-system {
     margin: 2px 0 0;
     color: #64748b;
-    font-size: 12px;
+    font-size: 10px;
   }
 
   .print-brand-title {
     margin: 8px 0 0;
     color: #0f172a;
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 900;
   }
 
   .print-brand-subtitle {
     margin: 2px 0 0;
     color: #475569;
-    font-size: 12px;
+    font-size: 10px;
   }
 
   .print-brand-meta {
@@ -2610,7 +2626,7 @@ button:disabled {
     flex-direction: column;
     gap: 2px;
     color: #334155;
-    font-size: 11px;
+    font-size: 9px;
     text-align: left;
   }
 
@@ -2655,7 +2671,7 @@ button:disabled {
     width: 100% !important;
     border-collapse: collapse !important;
     white-space: normal !important;
-    font-size: 14px !important;
+    font-size: 9px !important;
   }
 
   .invoice-report-panel .resident-table th,
@@ -2667,26 +2683,8 @@ button:disabled {
   .tracking-panel .resident-table th,
   .tracking-panel .resident-table td {
     border: 1px solid #cbd5e1 !important;
-    padding: 5px 6px !important;
+    padding: 3px 4px !important;
     color: #000000 !important;
-  }
-
-  .dashboard-print-area .resident-table th,
-  .printable-document-content .resident-table th {
-    font-size: 14.5px !important;
-    font-weight: 800 !important;
-  }
-
-  .dashboard-print-area .resident-table td,
-  .printable-document-content .resident-table td {
-    font-size: 14px !important;
-  }
-
-  .dashboard-print-area table th,
-  .dashboard-print-area table td,
-  .printable-document-content table th,
-  .printable-document-content table td {
-    font-size: 14px !important;
   }
 
   .print-only-cell {
@@ -2984,7 +2982,7 @@ button:disabled {
   .gate-report-table tbody > tr > td::before {
     content: attr(data-label);
     color: #64748b;
-    font-size: 13px;
+    font-size: 11px;
     font-weight: 700;
   }
 
@@ -3024,7 +3022,7 @@ button:disabled {
   display: grid;
   gap: 6px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .resident-report-filters input:not([type="checkbox"]) {
@@ -3036,7 +3034,7 @@ button:disabled {
   background: #fff;
   color: var(--ink);
   padding: 0 10px;
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .resident-report-archive-filter {
@@ -3045,7 +3043,7 @@ button:disabled {
   align-items: center;
   gap: 8px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .resident-report-summary {
@@ -3066,11 +3064,11 @@ button:disabled {
 .resident-report-summary span,
 .resident-report-demo-note {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .resident-report-summary strong {
-  font-size: 17px;
+  font-size: 16px;
 }
 
 .resident-report-details {
@@ -3083,7 +3081,7 @@ button:disabled {
   background: var(--red-soft);
   color: var(--red);
   padding: 10px 12px;
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .resident-report-demo-note {
@@ -3108,7 +3106,7 @@ button:disabled {
   display: grid;
   gap: 6px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .canteen-report-filters input:not([type="checkbox"]),
@@ -3121,7 +3119,7 @@ button:disabled {
   background: #fff;
   color: var(--ink);
   padding: 0 10px;
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .canteen-report-filters input:focus,
@@ -3137,7 +3135,7 @@ button:disabled {
   align-items: center;
   gap: 8px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .canteen-report-section {
@@ -3154,13 +3152,13 @@ button:disabled {
 
 .canteen-report-section-heading h4 {
   margin: 0;
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .canteen-report-section-heading span,
 .canteen-report-demo-note {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .canteen-report-summary {
@@ -3181,11 +3179,11 @@ button:disabled {
 
 .canteen-report-summary span {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .canteen-report-summary strong {
-  font-size: 17px;
+  font-size: 16px;
 }
 
 .canteen-report-movements {
@@ -3203,7 +3201,7 @@ button:disabled {
   background: var(--red-soft);
   color: var(--red);
   padding: 10px 12px;
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .canteen-report-demo-note {
@@ -3262,7 +3260,7 @@ button:disabled {
   background: #fff;
   color: var(--muted);
   padding: 7px 12px;
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .lookup-tabs button.active {
@@ -3290,14 +3288,14 @@ button:disabled {
 .lookup-footer {
   margin: 12px 18px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .lookup-message {
   margin: 0 18px 12px;
   border-radius: 8px;
   padding: 10px 12px;
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .lookup-message.error {
@@ -3318,7 +3316,7 @@ button:disabled {
 .lookup-table th,
 .lookup-table td {
   padding: 13px 14px;
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.55;
 }
 
@@ -3337,14 +3335,14 @@ button:disabled {
 
 .lookup-in-use {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 10px;
 }
 
 .lookup-count {
   display: block;
   padding: 0 18px 14px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 10px;
 }
 
 .lookup-report-tabs {
@@ -3362,7 +3360,7 @@ button:disabled {
   background: #fff;
   color: var(--muted);
   padding: 7px 13px;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -3415,12 +3413,12 @@ button:disabled {
   border-bottom: 1px solid var(--line);
   background: #f4f8f6;
   color: var(--green-dark);
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .governorate-report-group > h4 span {
   color: var(--muted);
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -3428,7 +3426,7 @@ button:disabled {
   margin: 0;
   padding: 0 16px 12px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 12px;
   line-height: 1.8;
 }
 
@@ -3440,12 +3438,12 @@ button:disabled {
 
 .lookup-report-section > h3 {
   color: var(--ink);
-  font-size: 17px;
+  font-size: 16px;
 }
 
 .lookup-report-section > p {
   color: var(--muted);
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .lookup-report-section > .form-field {
@@ -3486,7 +3484,7 @@ button:disabled {
   padding: 14px 16px;
   color: var(--green-dark);
   cursor: pointer;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 800;
 }
 
@@ -3522,7 +3520,7 @@ button:disabled {
 
 .treatment-panel {
   color: #1e293b;
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .treatment-panel h2,
@@ -3540,11 +3538,11 @@ button:disabled {
 }
 
 .treatment-panel .text-xs {
-  font-size: 0.95rem;
+  font-size: 0.82rem;
 }
 
 .treatment-panel table {
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .treatment-panel thead th {
@@ -3571,7 +3569,7 @@ button:disabled {
   background: transparent;
   color: #78837c;
   padding: 6px 11px;
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .custody-tabs button:hover {
@@ -3590,7 +3588,7 @@ button:disabled {
   margin: 12px 18px 0;
   border-radius: 8px;
   padding: 10px 12px;
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .custody-panel .form-message-error {
@@ -3630,13 +3628,13 @@ button:disabled {
 
 .custody-section-heading h4 {
   margin: 0;
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .custody-section-heading p {
   margin: 5px 0 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 10px;
   line-height: 1.7;
 }
 
@@ -3651,7 +3649,7 @@ button:disabled {
   min-width: 0;
   gap: 5px;
   color: #647169;
-  font-size: 12px;
+  font-size: 10px;
 }
 
 .custody-panel input,
@@ -3666,7 +3664,7 @@ button:disabled {
   color: var(--ink);
   padding: 7px 9px;
   font: inherit;
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .custody-panel textarea {
@@ -3703,12 +3701,12 @@ button:disabled {
   align-content: center;
   gap: 4px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 10px;
 }
 
 .custody-line-total strong {
   color: var(--ink);
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .custody-wide-field {
@@ -3726,7 +3724,7 @@ button:disabled {
 
 .custody-form-footer > span {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .custody-form-footer > span strong {
@@ -3739,7 +3737,7 @@ button:disabled {
   background: #f5f8f6;
   color: var(--muted);
   padding: 10px 12px;
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .custody-record-list,
@@ -3769,13 +3767,13 @@ button:disabled {
 
 .custody-record-heading h4 {
   margin: 0;
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .custody-record-heading p {
   margin: 5px 0 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 10px;
 }
 
 .custody-record-actions,
@@ -3791,7 +3789,7 @@ button:disabled {
 .custody-price-editor .secondary-button {
   min-height: 31px;
   padding: 5px 9px;
-  font-size: 12px;
+  font-size: 10px;
 }
 
 .custody-status {
@@ -3799,7 +3797,7 @@ button:disabled {
   background: var(--green-soft);
   color: var(--green-dark);
   padding: 5px 9px;
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 700;
 }
 
@@ -3814,7 +3812,7 @@ button:disabled {
   background: var(--red-soft);
   color: var(--red);
   padding: 8px 10px;
-  font-size: 12px;
+  font-size: 10px;
 }
 
 .custody-panel .table-scroll {
@@ -3832,7 +3830,7 @@ button:disabled {
 .custody-panel th {
   background: #fbfcfb;
   color: #89938d;
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 700;
   padding: 10px 11px;
 }
@@ -3841,14 +3839,14 @@ button:disabled {
   border-top: 1px solid #edf0ed;
   color: #59665f;
   padding: 10px 11px;
-  font-size: 12px;
+  font-size: 10px;
 }
 
 .custody-event-history {
   display: grid;
   gap: 6px;
   color: #66736b;
-  font-size: 12px;
+  font-size: 10px;
 }
 
 .custody-event-history details {
@@ -3871,7 +3869,7 @@ button:disabled {
   background: var(--green-soft);
   color: var(--green-dark);
   padding: 9px 12px;
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .resident-account-summary {
@@ -3892,11 +3890,11 @@ button:disabled {
 
 .resident-account-summary span {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .resident-account-summary strong {
-  font-size: 17px;
+  font-size: 16px;
 }
 
 .resident-account-toolbar {
@@ -3914,7 +3912,7 @@ button:disabled {
 
 .resident-account-toolbar > span {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .resident-account-negative {
@@ -3929,7 +3927,7 @@ button:disabled {
 .resident-account-flag {
   display: inline-block;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 700;
   padding: 2px 7px;
 }
@@ -3957,13 +3955,13 @@ button:disabled {
 .resident-account-unmatched h4 {
   margin: 0 0 4px;
   color: var(--red);
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .resident-account-unmatched p {
   margin: 0 0 10px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .resident-deposit-section {
@@ -3977,13 +3975,13 @@ button:disabled {
 .resident-deposit-heading h4 {
   margin: 0 0 4px;
   color: var(--green-dark);
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .resident-deposit-heading p {
   margin: 0 0 12px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .resident-deposit-form {
@@ -4015,7 +4013,7 @@ button:disabled {
   grid-column: 1 / -1;
   margin: 0;
   color: var(--ink);
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .resident-finance-forms .primary-button {
@@ -4038,7 +4036,7 @@ button:disabled {
   flex-basis: 100%;
   margin: 0;
   color: var(--red);
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .resident-finance-void-form .form-field {
@@ -4199,7 +4197,7 @@ button:disabled {
 /* نصوص الـ stat cards */
 .stat-copy span {
   color: #2d4438;
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .stat-copy strong {
@@ -4209,12 +4207,12 @@ button:disabled {
 /* person info */
 .person-info strong {
   color: #071510;
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .person-info span {
   color: #3d5447;
-  font-size: 12px;
+  font-size: 10px;
 }
 
 /* form labels و inputs */
@@ -4246,7 +4244,7 @@ label.form-field {
    ═══════════════════════════════════════════════════════════════════ */
 .page-heading h2 {
   color: #ffffff !important;
-  font-size: 28px !important;
+  font-size: 26px !important;
   font-weight: 900 !important;
   letter-spacing: -0.3px;
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85), 0 0 4px rgba(0, 0, 0, 0.9) !important;
@@ -4254,7 +4252,7 @@ label.form-field {
 
 .page-heading p {
   color: #f1f5f9 !important;
-  font-size: 14px !important;
+  font-size: 13px !important;
   font-weight: 600 !important;
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8) !important;
 }
@@ -4299,16 +4297,16 @@ label.form-field {
 
 .tracking-summary span {
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: 10.5px;
 }
 
 .tracking-summary strong {
   color: var(--ink);
-  font-size: 17px;
+  font-size: 16px;
 }
 
 .tracking-table {
-  font-size: 13.5px;
+  font-size: 11.5px;
 }
 
 .tracking-table th,
@@ -4325,7 +4323,7 @@ label.form-field {
   display: inline-block;
   border-radius: 999px;
   padding: 2px 8px;
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -4374,7 +4372,7 @@ label.form-field {
   display: inline-block;
   border-radius: 6px;
   padding: 1px 6px;
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 800;
 }
 
@@ -4397,14 +4395,14 @@ label.form-field {
   display: block;
   margin-top: 3px;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 9.5px;
 }
 
 .tracking-status {
   display: inline-block;
   border-radius: 999px;
   padding: 2px 7px;
-  font-size: 11.5px;
+  font-size: 9.5px;
   font-weight: 800;
 }
 
@@ -4436,7 +4434,7 @@ label.form-field {
   margin: 0;
   padding: 10px 16px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 11px;
 }
 
 @media (max-width: 1100px) {
@@ -4471,14 +4469,14 @@ label.form-field {
 .audit-log-heading h3 {
   margin: 0;
   color: #10271c;
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 900;
 }
 
 .audit-log-heading p {
   margin: 5px 0 0;
   color: #405a4a;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   line-height: 1.7;
 }
@@ -4491,7 +4489,7 @@ label.form-field {
   background: #f1f7f3;
   color: #145942;
   padding: 6px 10px;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -4536,14 +4534,14 @@ label.form-field {
 .audit-log-table th {
   background: #f1f6f3;
   color: #233f30;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 900;
   white-space: nowrap;
 }
 
 .audit-log-table td {
   color: #172a20;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   line-height: 1.55;
 }
@@ -4570,14 +4568,14 @@ label.form-field {
   display: grid;
   gap: 2px;
   color: #294638;
-  font-size: 14px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .audit-log-timestamp span:last-child {
   color: #607568;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 700;
 }
 
@@ -4592,7 +4590,7 @@ label.form-field {
   background: #e7f3eb;
   color: #145942;
   padding: 4px 10px;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -4619,7 +4617,7 @@ label.form-field {
   color: #314c3e;
   padding: 4px 7px;
   font-family: ui-monospace, Consolas, monospace;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -4632,7 +4630,7 @@ label.form-field {
 .audit-log-empty {
   padding: 30px !important;
   color: #51675a !important;
-  font-size: 15px !important;
+  font-size: 14px !important;
   font-weight: 700 !important;
   text-align: center;
 }

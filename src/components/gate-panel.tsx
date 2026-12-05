@@ -685,7 +685,7 @@ export default function GatePanel({ bundle, persistent, canManage }: Props) {
                         </span>
                       </span>
                       <span
-                        className={`shrink-0 rounded-full border px-2 py-0.5 text-[13px] font-bold ${kindClasses[person.kind]}`}
+                        className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-bold ${kindClasses[person.kind]}`}
                       >
                         {kindLabels[person.kind]}
                       </span>
@@ -937,7 +937,7 @@ export default function GatePanel({ bundle, persistent, canManage }: Props) {
                     </p>
                   </div>
                   <span
-                    className={`rounded-full border px-2 py-0.5 text-[13px] font-bold ${kindClasses[visit.personKind]}`}
+                    className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${kindClasses[visit.personKind]}`}
                   >
                     {kindLabels[visit.personKind]}
                   </span>
@@ -1062,7 +1062,7 @@ export default function GatePanel({ bundle, persistent, canManage }: Props) {
                   </td>
                   <td data-label="النوع" className="px-4 py-3">
                     <span
-                      className={`rounded-full border px-2 py-0.5 text-[13px] font-bold ${kindClasses[visit.personKind]}`}
+                      className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${kindClasses[visit.personKind]}`}
                     >
                       {kindLabels[visit.personKind]}
                     </span>

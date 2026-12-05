@@ -11,6 +11,7 @@ export type PrintOptions = {
 };
 
 let activePrintFrame: HTMLIFrameElement | null = null;
+let activePrintCleanup: (() => void) | null = null;
 
 function delay(milliseconds: number) {
   return new Promise<void>((resolve) => {
@@ -195,6 +196,7 @@ function copyStyles(targetDocument: Document) {
   reset.textContent = `
     @media print {
       html, body {
+        width: 100% !important;
         margin: 0 !important;
         padding: 0 !important;
         background: #ffffff !important;
@@ -202,6 +204,9 @@ function copyStyles(targetDocument: Document) {
       body {
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
+        -webkit-font-smoothing: auto !important;
+        -moz-osx-font-smoothing: auto !important;
+        text-rendering: optimizeLegibility;
       }
       .dashboard-print-area {
         position: static !important;
@@ -322,11 +327,74 @@ function cleanupFrame(frame: HTMLIFrameElement) {
   if (activePrintFrame === frame) activePrintFrame = null;
 }
 
+/**
+ * يطبع النسخة داخل الصفحة نفسها بدل إطار مخفي، فتستخدم نفس تخطيط وفونتات
+ * الصفحة الأصلية. هذا يمنع كروم من تصغير محتوى الإطار عند الطباعة، وهو سبب
+ * ظهور الخطوط رفيعة أو باهتة في النسخة المطبوعة من داخل البرنامج.
+ */
+async function printInMainDocument(
+  clone: HTMLElement,
+  mode: PrintMode,
+  options: PrintOptions,
+) {
+  activePrintCleanup?.();
+  document.getElementById("print-clone-root")?.remove();
+  document.body.classList.remove("print-clone-active");
+
+  clone.classList.remove("dashboard-print-area");
+
+  const root = document.createElement("div");
+  root.id = "print-clone-root";
+  root.className = "dashboard-print-area";
+  if (mode === "view") root.classList.add("print-view-document");
+  if (mode === "document") root.classList.add("print-single-document");
+  if (mode === "single") root.classList.add("print-single-record-document");
+  root.appendChild(clone);
+  document.body.appendChild(root);
+  document.body.classList.add("print-clone-active");
+
+  // اتجاه الورق المطلوب من زر الطباعة يتجاوز إعداد شريط الطباعة العام.
+  document.getElementById("print-clone-page-style")?.remove();
+  let pageStyle: HTMLStyleElement | null = null;
+  if (options.orientation) {
+    pageStyle = document.createElement("style");
+    pageStyle.id = "print-clone-page-style";
+    pageStyle.textContent = `@media print { @page { size: A4 ${options.orientation}; margin: 8mm; } }`;
+    document.head.appendChild(pageStyle);
+  }
+
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    root.remove();
+    pageStyle?.remove();
+    document.body.classList.remove("print-clone-active");
+    window.removeEventListener("afterprint", finish);
+    if (activePrintCleanup === finish) activePrintCleanup = null;
+  };
+
+  activePrintCleanup = finish;
+  window.addEventListener("afterprint", finish, { once: true });
+  window.setTimeout(finish, 60_000);
+
+  // مهلة قصيرة لضمان تطبيق أنماط الطباعة وتحميل الشعار قبل فتح المعاينة.
+  await delay(80);
+
+  try {
+    window.focus();
+    window.print();
+  } catch {
+    finish();
+  }
+}
+
 async function printClone(
   clone: HTMLElement,
   mode: PrintMode,
   options: PrintOptions,
 ) {
+  activePrintCleanup?.();
   if (activePrintFrame) {
     cleanupFrame(activePrintFrame);
   }
@@ -339,12 +407,17 @@ async function printClone(
   applyPrintPreferences(clone, options);
   if (mode === "view" || mode === "document") keepOneBrand(clone);
 
+  // الطباعة العادية تُنفذ داخل الصفحة نفسها لتطابق جودة الطباعة المباشرة
+  // (Ctrl+P)، بينما تبقى الإيصالات الحرارية في إطار مستقل لضبط مقاس 80 مم.
+  if (!thermal) {
+    await printInMainDocument(clone, mode, options);
+    return;
+  }
+
   const frame = document.createElement("iframe");
   frame.setAttribute("aria-hidden", "true");
   frame.setAttribute("title", options.title ?? "طباعة");
-  frame.style.cssText = thermal
-    ? `position:fixed;left:-10000px;top:0;width:${thermalWidthMm}mm;height:700px;border:0;opacity:0;pointer-events:none;z-index:-1;`
-    : "position:fixed;left:-10000px;top:0;width:900px;height:700px;border:0;opacity:0;pointer-events:none;z-index:-1;";
+  frame.style.cssText = `position:fixed;left:-10000px;top:0;width:${thermalWidthMm}mm;height:700px;border:0;opacity:0;pointer-events:none;z-index:-1;`;
   document.body.appendChild(frame);
   activePrintFrame = frame;
 
@@ -364,24 +437,10 @@ async function printClone(
 
   copyStyles(frameDocument);
 
-  if (options.orientation && !thermal) {
-    const orientationStyle = frameDocument.createElement("style");
-    orientationStyle.textContent = `@media print { @page { size: A4 ${options.orientation}; margin: 8mm; } }`;
-    frameDocument.head.appendChild(orientationStyle);
-  }
-
   const wrapper = frameDocument.createElement("div");
-  wrapper.className = thermal
-    ? "dashboard-print-area thermal-receipt-print"
-    : mode === "view"
-      ? "dashboard-print-area print-view-document"
-      : "dashboard-print-area";
-  if (mode === "document") wrapper.classList.add("print-single-document");
-  if (mode === "single") wrapper.classList.add("print-single-record-document");
-  if (thermal) {
-    wrapper.style.width = `${thermalWidthMm}mm`;
-    wrapper.style.maxWidth = `${thermalWidthMm}mm`;
-  }
+  wrapper.className = "dashboard-print-area thermal-receipt-print";
+  wrapper.style.width = `${thermalWidthMm}mm`;
+  wrapper.style.maxWidth = `${thermalWidthMm}mm`;
 
   wrapper.appendChild(clone);
   frameDocument.body.className = Array.from(document.body.classList)
