@@ -7,6 +7,10 @@ import ResidentPicker from "@/components/resident-picker";
 import type { Resident } from "@/lib/demo-data";
 import { formatVilla, normalizeVillaFilter } from "@/lib/stay-location";
 import {
+  sortByDateKey,
+  useSortPreferences,
+} from "@/lib/sort-preferences";
+import {
   formatAgeAtDate,
   formatStayDuration,
 } from "@/lib/resident-stay-report-utils";
@@ -86,6 +90,7 @@ export default function ResidentSearchPanel({ residents, persistent }: Props) {
   const [filters, setFilters] = useState<Filters>(emptyFilters);
   const [appliedFilters, setAppliedFilters] = useState<Filters>(emptyFilters);
   const [error, setError] = useState("");
+  const [sortPrefs] = useSortPreferences();
 
   const governorateOptions = useMemo(
     () => uniqueSorted(residents.map((resident) => resident.governorate)),
@@ -105,7 +110,7 @@ export default function ResidentSearchPanel({ residents, persistent }: Props) {
     const start = appliedFilters.startDate;
     const end = appliedFilters.endDate;
 
-    return residents.filter((resident) => {
+    const matching = residents.filter((resident) => {
       if (!appliedFilters.includeArchived && resident.archived) return false;
       if (
         appliedFilters.status === "current" &&
@@ -167,7 +172,13 @@ export default function ResidentSearchPanel({ residents, persistent }: Props) {
       if (appliedFilters.event === "stayed") return Boolean(stayed);
       return Boolean(entered || exited || stayed);
     });
-  }, [residents, appliedFilters]);
+    return sortByDateKey(
+      matching,
+      sortPrefs.displayOrder,
+      (resident) => resident.admissionDate,
+      (resident) => resident.name,
+    );
+  }, [residents, appliedFilters, sortPrefs.displayOrder]);
 
   const summary = useMemo(() => {
     const current = filtered.filter(
@@ -448,6 +459,7 @@ export default function ResidentSearchPanel({ residents, persistent }: Props) {
         <table className="resident-table">
           <thead>
             <tr>
+              <th className="print-only-cell">م</th>
               <th>رقم الملف</th>
               <th>اسم النزيل</th>
               <th>الحالة</th>
@@ -464,9 +476,12 @@ export default function ResidentSearchPanel({ residents, persistent }: Props) {
               <th>العنوان</th>
             </tr>
           </thead>
-          <tbody>
-            {filtered.map((resident) => (
+          <tbody data-print-chronological="true">
+            {filtered.map((resident, index) => (
               <tr key={resident.id}>
+                <td className="print-only-cell" data-print-serial>
+                  {index + 1}
+                </td>
                 <td>{resident.fileNumber || "—"}</td>
                 <td>{resident.name}</td>
                 <td>{resident.status === "current" ? "مقيم" : "غادر"}</td>

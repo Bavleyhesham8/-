@@ -8,6 +8,7 @@ import {
   custodyEvents,
   custodyHeaders,
   staffEmployees,
+  warehouseDetails,
 } from "@/db/schema";
 import { requireAnyStaffPermission } from "@/lib/auth-session";
 import { recordAuditEvent } from "@/lib/audit-log";
@@ -129,6 +130,242 @@ export async function createCustodyIssueAction(
     entity: "custodyHeaders",
     entityId: result.custodyNumber,
     metadata: { fields: "custodyDate,recipientEmployeeNumber,items" },
+  });
+  return { ok: true, bundle: await listCustodyDataForCurrentUser() };
+}
+
+const custodyItemsSchema = z
+  .array(
+    z.object({
+      itemName: z.string().trim().min(1).max(255),
+      unit: z.string().trim().max(80).default(""),
+      quantity: quantitySchema,
+      notes: z.string().trim().max(1000).default(""),
+    }),
+  )
+  .min(1)
+  .max(100);
+
+/**
+ * تعديل إيصال عهدة كامل (التاريخ والمستلم والبنود). يُمنع التعديل إذا كان
+ * للإيصال أي حركة مرتجع أو نقل أو إلغاء، أو إذا ارتبط بأي حركة مخزن، حفاظًا
+ * على سلامة سجل التتبع. في هذه الحالة يبقى الإلغاء هو المسار المتاح.
+ */
+export async function updateCustodyIssueAction(
+  input: unknown,
+): Promise<{ ok: true; bundle: CustodyBundle } | { ok: false; error: string }> {
+  const session = await requireAnyStaffPermission(
+    "canManageCustody",
+    "canManageWarehouse",
+  );
+  const parsed = z
+    .object({
+      custodyNumber: positiveIntegerSchema,
+      custodyDate: dateSchema,
+      employeeNumber: positiveIntegerSchema,
+      items: custodyItemsSchema,
+    })
+    .safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, error: "راجع الموظف والتاريخ وبيانات البنود." };
+  }
+
+  const database = getDatabase();
+  const result = await database.transaction(async (transaction) => {
+    const [header] = await transaction
+      .select()
+      .from(custodyHeaders)
+      .where(eq(custodyHeaders.custodyNumber, parsed.data.custodyNumber))
+      .limit(1)
+      .for("update");
+    if (!header) {
+      return { error: "لم يتم العثور على سجل العهدة." } as const;
+    }
+    if (header.voided) {
+      return { error: "لا يمكن تعديل عهدة ملغاة." } as const;
+    }
+
+    const [employee] = await transaction
+      .select({
+        employeeNumber: staffEmployees.employeeNumber,
+        employeeName: staffEmployees.employeeName,
+      })
+      .from(staffEmployees)
+      .where(eq(staffEmployees.employeeNumber, parsed.data.employeeNumber))
+      .limit(1)
+      .for("update");
+    if (!employee) {
+      return { error: "اختر موظفًا مسجلًا في دليل الموظفين." } as const;
+    }
+
+    const details = await transaction
+      .select({
+        webId: custodyDetails.webId,
+        warehouseNumber: custodyDetails.warehouseNumber,
+      })
+      .from(custodyDetails)
+      .where(eq(custodyDetails.custodyNumber, header.custodyNumber))
+      .for("update");
+    if (details.length) {
+      const detailIds = details.map((detail) => detail.webId);
+      const [event] = await transaction
+        .select({ id: custodyEvents.id })
+        .from(custodyEvents)
+        .where(inArray(custodyEvents.detailId, detailIds))
+        .limit(1);
+      if (event) {
+        return {
+          error:
+            "لا يمكن تعديل عهدة لها حركات مرتجع أو نقل أو إلغاء. استخدم الإلغاء بدلًا من التعديل.",
+        } as const;
+      }
+      if (details.some((detail) => detail.warehouseNumber !== null)) {
+        return {
+          error: "لا يمكن تعديل عهدة مرتبطة بحركة مخزن.",
+        } as const;
+      }
+      const [warehouseLink] = await transaction
+        .select({ id: warehouseDetails.id })
+        .from(warehouseDetails)
+        .where(inArray(warehouseDetails.custodyDetailId, detailIds))
+        .limit(1);
+      if (warehouseLink) {
+        return {
+          error: "لا يمكن تعديل عهدة مرتبطة بحركة مخزن.",
+        } as const;
+      }
+
+      await transaction
+        .delete(custodyDetails)
+        .where(inArray(custodyDetails.webId, detailIds));
+    }
+
+    await transaction
+      .update(custodyHeaders)
+      .set({
+        custodyDate: toDate(parsed.data.custodyDate),
+        custody: employee.employeeName,
+        recipientEmployeeNumber: employee.employeeNumber,
+      })
+      .where(eq(custodyHeaders.custodyNumber, header.custodyNumber));
+
+    for (const line of parsed.data.items) {
+      await transaction.insert(custodyDetails).values({
+        itemCategory: line.itemName.normalize("NFC"),
+        unit: line.unit.normalize("NFC"),
+        quantity: line.quantity,
+        notes: line.notes.normalize("NFC"),
+        price: 0,
+        total: 0,
+        transactionDate: toDate(parsed.data.custodyDate),
+        custodyNumber: header.custodyNumber,
+        currentEmployeeNumber: employee.employeeNumber,
+      });
+    }
+
+    return { ok: true } as const;
+  });
+
+  if ("error" in result && result.error) {
+    return { ok: false, error: result.error };
+  }
+  await recordAuditEvent({
+    actorUserId: session.user.id,
+    action: "update",
+    entity: "custodyHeaders",
+    entityId: parsed.data.custodyNumber,
+    metadata: {
+      fields: "custodyDate,recipientEmployeeNumber,items",
+    },
+  });
+  return { ok: true, bundle: await listCustodyDataForCurrentUser() };
+}
+
+/**
+ * حذف إيصال عهدة نهائيًا. يُسمح بالحذف فقط إذا لم يكن للإيصال أي حركات
+ * مرتجع أو نقل أو إلغاء ولم يرتبط بأي حركة مخزن، وإلا وجب استخدام الإلغاء.
+ */
+export async function deleteCustodyAction(
+  custodyNumberInput: unknown,
+): Promise<{ ok: true; bundle: CustodyBundle } | { ok: false; error: string }> {
+  const session = await requireAnyStaffPermission(
+    "canManageCustody",
+    "canManageWarehouse",
+  );
+  const parsed = positiveIntegerSchema.safeParse(custodyNumberInput);
+  if (!parsed.success) {
+    return { ok: false, error: "رقم العهدة غير صحيح." };
+  }
+
+  const database = getDatabase();
+  const result = await database.transaction(async (transaction) => {
+    const [header] = await transaction
+      .select({ custodyNumber: custodyHeaders.custodyNumber })
+      .from(custodyHeaders)
+      .where(eq(custodyHeaders.custodyNumber, parsed.data))
+      .limit(1)
+      .for("update");
+    if (!header) {
+      return { error: "لم يتم العثور على سجل العهدة." } as const;
+    }
+
+    const details = await transaction
+      .select({
+        webId: custodyDetails.webId,
+        warehouseNumber: custodyDetails.warehouseNumber,
+      })
+      .from(custodyDetails)
+      .where(eq(custodyDetails.custodyNumber, header.custodyNumber))
+      .for("update");
+    if (details.length) {
+      const detailIds = details.map((detail) => detail.webId);
+      const [event] = await transaction
+        .select({ id: custodyEvents.id })
+        .from(custodyEvents)
+        .where(inArray(custodyEvents.detailId, detailIds))
+        .limit(1);
+      if (event) {
+        return {
+          error:
+            "لا يمكن حذف عهدة لها حركات مرتجع أو نقل أو إلغاء. استخدم الإلغاء بدلًا من الحذف.",
+        } as const;
+      }
+      if (details.some((detail) => detail.warehouseNumber !== null)) {
+        return {
+          error: "لا يمكن حذف عهدة مرتبطة بحركة مخزن.",
+        } as const;
+      }
+      const [warehouseLink] = await transaction
+        .select({ id: warehouseDetails.id })
+        .from(warehouseDetails)
+        .where(inArray(warehouseDetails.custodyDetailId, detailIds))
+        .limit(1);
+      if (warehouseLink) {
+        return {
+          error: "لا يمكن حذف عهدة مرتبطة بحركة مخزن.",
+        } as const;
+      }
+
+      await transaction
+        .delete(custodyDetails)
+        .where(inArray(custodyDetails.webId, detailIds));
+    }
+
+    await transaction
+      .delete(custodyHeaders)
+      .where(eq(custodyHeaders.custodyNumber, header.custodyNumber));
+    return { ok: true } as const;
+  });
+
+  if ("error" in result && result.error) {
+    return { ok: false, error: result.error };
+  }
+  await recordAuditEvent({
+    actorUserId: session.user.id,
+    action: "delete",
+    entity: "custodyHeaders",
+    entityId: parsed.data,
+    metadata: { fields: "header,details" },
   });
   return { ok: true, bundle: await listCustodyDataForCurrentUser() };
 }

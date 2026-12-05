@@ -22,6 +22,7 @@ import {
   requireScreenAccess,
 } from "@/lib/auth-session";
 import { recordAuditEvent } from "@/lib/audit-log";
+import { canteenLedgerBalanceUpdate } from "@/lib/canteen-ledger-balance";
 import type {
   CanteenMovement,
   CanteenProduct,
@@ -950,7 +951,9 @@ export async function deleteCanteenMovementAction(
         .select({
           id: canteenStockLedger.id,
           incoming: canteenStockLedger.incoming,
+          incomingDate: canteenStockLedger.incomingDate,
           outgoing: canteenStockLedger.outgoing,
+          outgoingDate: canteenStockLedger.outgoingDate,
           balance: canteenStockLedger.balance,
         })
         .from(canteenStockLedger)
@@ -973,10 +976,13 @@ export async function deleteCanteenMovementAction(
       let runningBalance = 0;
       for (const row of remaining) {
         runningBalance += (row.incoming ?? 0) - (row.outgoing ?? 0);
+        if (Math.abs(runningBalance) <= 1e-9) runningBalance = 0;
         if (Math.abs(runningBalance - row.balance) > 1e-9) {
+          const payload = canteenLedgerBalanceUpdate(row, runningBalance);
+          if (!payload) continue;
           await transaction
             .update(canteenStockLedger)
-            .set({ balance: runningBalance })
+            .set(payload)
             .where(eq(canteenStockLedger.id, row.id));
         }
       }
@@ -1222,7 +1228,10 @@ export async function updateCanteenMovementAction(
       });
 
     let runningBalance = 0;
-    const balanceUpdates: { id: number; balance: number }[] = [];
+    const balanceUpdates: {
+      row: (typeof editedRows)[number];
+      balance: number;
+    }[] = [];
     let editedBalance = 0;
     for (const row of editedRows) {
       runningBalance += (row.incoming ?? 0) - (row.outgoing ?? 0);
@@ -1232,17 +1241,20 @@ export async function updateCanteenMovementAction(
             "هذا التعديل يجعل رصيد الصنف سالبًا في تاريخ لاحق. راجع الكميات.",
         } as const;
       }
+      if (Math.abs(runningBalance) <= 1e-9) runningBalance = 0;
       if (row.id === movement.id) editedBalance = runningBalance;
       if (Math.abs(runningBalance - row.balance) > 1e-9) {
-        balanceUpdates.push({ id: row.id, balance: runningBalance });
+        balanceUpdates.push({ row, balance: runningBalance });
       }
     }
 
     for (const update of balanceUpdates) {
+      const payload = canteenLedgerBalanceUpdate(update.row, update.balance);
+      if (!payload) continue;
       await transaction
         .update(canteenStockLedger)
-        .set({ balance: update.balance })
-        .where(eq(canteenStockLedger.id, update.id));
+        .set(payload)
+        .where(eq(canteenStockLedger.id, update.row.id));
     }
 
     // حفظ كمية الحركة وتاريخها واتجاهها مع تصفير الجهة غير المستخدمة.

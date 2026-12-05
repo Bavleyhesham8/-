@@ -72,13 +72,20 @@ function applyPrintOrder(clone: HTMLElement) {
     document.body.dataset.printOrder === "newest-first"
       ? "newest-first"
       : "oldest-first";
-  const shouldReverseChronological = displayOrder !== printOrder;
 
   clone
     .querySelectorAll<HTMLElement>(
       '[data-print-chronological="true"], [data-print-order="oldest-first"]',
     )
     .forEach((container) => {
+      const sourceOrderAttribute =
+        container.getAttribute("data-print-source-order");
+      const sourceOrder =
+        sourceOrderAttribute === "newest-first" ||
+        sourceOrderAttribute === "oldest-first"
+          ? sourceOrderAttribute
+          : displayOrder;
+      const shouldReverseChronological = sourceOrder !== printOrder;
       const isLegacyOldestOnly =
         container.getAttribute("data-print-order") === "oldest-first" &&
         container.getAttribute("data-print-chronological") !== "true";
@@ -90,6 +97,26 @@ function applyPrintOrder(clone: HTMLElement) {
       for (let index = children.length - 1; index >= 0; index -= 1) {
         container.appendChild(children[index]);
       }
+    });
+
+  // يعيد ترقيم أي مسلسل داخل حاوية زمنية، وليس خلايا الجداول فقط، حتى تبقى
+  // مسلسلات بطاقات العهد والأقسام الأخرى متطابقة مع ترتيب الطباعة.
+  clone
+    .querySelectorAll<HTMLElement>(
+      '[data-print-chronological="true"], [data-print-order="oldest-first"]',
+    )
+    .forEach((container) => {
+      const serialCells = Array.from(
+        container.querySelectorAll<HTMLElement>("[data-print-serial]"),
+      ).filter(
+        (cell) =>
+          cell.closest(
+            '[data-print-chronological="true"], [data-print-order="oldest-first"]',
+          ) === container,
+      );
+      serialCells.forEach((cell, index) => {
+        cell.textContent = String(index + 1);
+      });
     });
 
   clone.querySelectorAll<HTMLElement>("table").forEach((table) => {

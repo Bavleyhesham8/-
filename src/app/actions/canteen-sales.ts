@@ -22,6 +22,7 @@ import {
 } from "@/db/schema";
 import { requireStaffPermission } from "@/lib/auth-session";
 import { recordAuditEvent } from "@/lib/audit-log";
+import { canteenLedgerBalanceUpdate } from "@/lib/canteen-ledger-balance";
 import {
   lockSerialSequence,
   resequenceAfterDelete,
@@ -1318,7 +1319,9 @@ export async function deleteResidentInvoiceAction(
           .select({
             id: canteenStockLedger.id,
             incoming: canteenStockLedger.incoming,
+            incomingDate: canteenStockLedger.incomingDate,
             outgoing: canteenStockLedger.outgoing,
+            outgoingDate: canteenStockLedger.outgoingDate,
             balance: canteenStockLedger.balance,
           })
           .from(canteenStockLedger)
@@ -1342,11 +1345,20 @@ export async function deleteResidentInvoiceAction(
                 "تعذر إعادة حساب رصيد المخزون بعد الحذف لأن الرصيد سيصبح سالبًا. راجع حركات الصنف.",
             } as const;
           }
+          // تنظيف الضوضاء العشرية قرب الصفر حتى لا يرفض قيد الرصيد قيمة سالبة
+          // متناهية الصغر مثل ‎-0.0000000001.
+          if (Math.abs(runningBalance) <= 1e-9) runningBalance = 0;
           if (Math.abs(runningBalance - row.balance) > 1e-9) {
-            await transaction
-              .update(canteenStockLedger)
-              .set({ balance: runningBalance })
-              .where(eq(canteenStockLedger.id, row.id));
+            // قد تحمل السجلات القديمة صفرًا في الجهة غير المستخدمة، وقيّد
+            // اتجاه الحركة يرفض تحديث الرصيد وحده. نطبّع الجهة غير المستخدمة
+            // إلى NULL في نفس التحديث حتى ينجح الحذف على البيانات القديمة.
+            const update = canteenLedgerBalanceUpdate(row, runningBalance);
+            if (update) {
+              await transaction
+                .update(canteenStockLedger)
+                .set(update)
+                .where(eq(canteenStockLedger.id, row.id));
+            }
           }
         }
       }

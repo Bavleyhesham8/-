@@ -1181,6 +1181,7 @@ export default function InventoryPanel({
             <table className="resident-table inventory-table">
               <thead>
                 <tr>
+                  <th scope="col" className="print-only-cell">م</th>
                   <th scope="col">التاريخ</th>
                   <th scope="col">الصنف</th>
                   <th scope="col">الحركة</th>
@@ -1194,8 +1195,11 @@ export default function InventoryPanel({
                 </tr>
               </thead>
               <tbody data-print-chronological="true">
-                {visibleMovements.map((movement) => (
+                {visibleMovements.map((movement, index) => (
                   <tr key={movement.id}>
+                    <td className="print-only-cell" data-print-serial>
+                      {index + 1}
+                    </td>
                     <td>{formatDate(movement.movementDate)}</td>
                     <td>{movement.itemName}</td>
                     <td>
@@ -1251,7 +1255,7 @@ export default function InventoryPanel({
                 ))}
                 {!visibleMovements.length && (
                   <tr>
-                    <td colSpan={canManage ? 10 : 9}>
+                    <td colSpan={canManage ? 11 : 10}>
                       <div className="empty-state">
                         لا توجد حركات مسجلة ضمن الفلتر المحدد.
                       </div>

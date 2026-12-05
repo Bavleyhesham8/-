@@ -3770,6 +3770,33 @@ button:disabled {
   font-size: 12px;
 }
 
+.custody-serial {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  margin-inline-end: 6px;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green-dark);
+  font-size: 10px;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+@media print {
+  .custody-serial {
+    min-width: 0;
+    height: auto;
+    border-radius: 0;
+    background: transparent !important;
+    color: #000000 !important;
+    font-size: inherit;
+    font-weight: 900;
+  }
+}
+
 .custody-record-heading p {
   margin: 5px 0 0;
   color: var(--muted);

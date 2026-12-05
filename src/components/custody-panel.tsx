@@ -3,15 +3,17 @@
 import { useMemo, useState, type FormEvent } from "react";
 import {
   createCustodyIssueAction,
+  deleteCustodyAction,
   returnCustodyItemAction,
   transferCustodyItemAction,
+  updateCustodyIssueAction,
   voidCustodyAction,
 } from "@/app/actions/custody";
 import PrintBrand from "@/components/print-brand";
 import { printThermalReceipt } from "@/lib/print";
 import { createDemoId } from "@/lib/inventory-demo-data";
 import { formatDate, localDateValue } from "@/lib/date-format";
-import { sortByDateKey, useSortPreferences } from "@/lib/sort-preferences";
+import { sortByDateKey } from "@/lib/sort-preferences";
 import type {
   CustodyBundle,
   CustodyEvent,
@@ -80,10 +82,12 @@ export default function CustodyPanel({
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
+  const [editingCustodyNumber, setEditingCustodyNumber] = useState<
+    number | null
+  >(null);
   const [recordSearch, setRecordSearch] = useState("");
   const [recordStartDate, setRecordStartDate] = useState("");
   const [recordEndDate, setRecordEndDate] = useState("");
-  const [sortPrefs] = useSortPreferences();
 
   const preparedLines = draftLines.map((line) => ({
     ...line,
@@ -113,13 +117,15 @@ export default function CustodyPanel({
         (!recordStartDate || record.custodyDate >= recordStartDate) &&
         (!recordEndDate || record.custodyDate <= recordEndDate),
     );
+    // العهد تُعرض تصاعديًا دائمًا حتى يطابق مسلسل كل إيصال ترتيب تاريخه،
+    // ويبقى ترتيب الطباعة خاضعًا لإعدادات شريط الطباعة.
     return sortByDateKey(
       filtered,
-      sortPrefs.displayOrder,
+      "oldest-first",
       (record) => record.custodyDate,
       (record) => record.custodyNumber,
     );
-  }, [bundle.records, recordSearch, recordStartDate, recordEndDate, sortPrefs.displayOrder]);
+  }, [bundle.records, recordSearch, recordStartDate, recordEndDate]);
   const availableQuantity = actionTarget
     ? actionTarget.kind === "void"
       ? 0
@@ -167,6 +173,80 @@ export default function CustodyPanel({
     setActionTarget(target);
   }
 
+  function resetIssueForm() {
+    setEditingCustodyNumber(null);
+    setIssueDate(localDateValue());
+    setEmployeeNumber("");
+    setDraftLines([emptyDraftLine()]);
+  }
+
+  function canEditRecord(record: CustodyRecord) {
+    return (
+      canManage &&
+      !record.voided &&
+      record.details.every((detail) => detail.events.length === 0)
+    );
+  }
+
+  function startEdit(record: CustodyRecord) {
+    setError("");
+    setMessage("");
+    setEditingCustodyNumber(record.custodyNumber);
+    setIssueDate(record.custodyDate);
+    setEmployeeNumber(
+      record.recipientEmployeeNumber === null
+        ? ""
+        : String(record.recipientEmployeeNumber),
+    );
+    setDraftLines(
+      record.details.map((detail) => ({
+        itemName: detail.itemName,
+        unit: detail.unit,
+        quantity: String(detail.quantity ?? ""),
+        notes: detail.notes,
+      })),
+    );
+    document
+      .querySelector(".custody-issue-form")
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  async function deleteRecord(record: CustodyRecord) {
+    if (
+      !window.confirm(
+        `هل أنت متأكد من حذف إيصال العهدة رقم ${record.custodyNumber}؟`,
+      )
+    ) {
+      return;
+    }
+    setSaving(true);
+    setError("");
+    setMessage("");
+    try {
+      if (persistent) {
+        const result = await deleteCustodyAction(record.custodyNumber);
+        if (!result.ok) {
+          setError(result.error);
+          return;
+        }
+        onBundleChange(() => result.bundle);
+      } else {
+        onBundleChange((current) => ({
+          ...current,
+          records: current.records.filter(
+            (entry) => entry.custodyNumber !== record.custodyNumber,
+          ),
+        }));
+      }
+      if (editingCustodyNumber === record.custodyNumber) {
+        resetIssueForm();
+      }
+      setSuccess("تم حذف إيصال العهدة.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   async function submitIssue(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
@@ -188,20 +268,29 @@ export default function CustodyPanel({
       quantity: line.quantityValue,
       notes: line.notes.trim(),
     }));
+    const editingNumber = editingCustodyNumber;
     setSaving(true);
     try {
       if (persistent) {
-        const result = await createCustodyIssueAction({
-          custodyDate: issueDate,
-          employeeNumber: employee.employeeNumber,
-          items: lines,
-        });
+        const result =
+          editingNumber === null
+            ? await createCustodyIssueAction({
+                custodyDate: issueDate,
+                employeeNumber: employee.employeeNumber,
+                items: lines,
+              })
+            : await updateCustodyIssueAction({
+                custodyNumber: editingNumber,
+                custodyDate: issueDate,
+                employeeNumber: employee.employeeNumber,
+                items: lines,
+              });
         if (!result.ok) {
           setError(result.error);
           return;
         }
         onBundleChange(() => result.bundle);
-      } else {
+      } else if (editingNumber === null) {
         onBundleChange((current) => {
           const record: CustodyRecord = {
             custodyNumber:
@@ -230,10 +319,40 @@ export default function CustodyPanel({
           };
           return { ...current, records: [record, ...current.records] };
         });
+      } else {
+        onBundleChange((current) => ({
+          ...current,
+          records: current.records.map((entry) =>
+            entry.custodyNumber !== editingNumber
+              ? entry
+              : {
+                  ...entry,
+                  custodyDate: issueDate,
+                  recipientEmployeeNumber: employee.employeeNumber,
+                  recipientName: employee.employeeName,
+                  details: lines.map((line) => ({
+                    id: createDemoId(),
+                    itemName: line.itemName,
+                    unit: line.unit,
+                    notes: line.notes,
+                    quantity: line.quantity,
+                    issueDate,
+                    currentEmployeeNumber: employee.employeeNumber,
+                    currentEmployeeName: employee.employeeName,
+                    returnedQuantity: 0,
+                    outstandingQuantity: line.quantity,
+                    events: [],
+                  })),
+                },
+          ),
+        }));
       }
-      setDraftLines([emptyDraftLine()]);
-      setEmployeeNumber("");
-      setSuccess("تم تسجيل إيصال عهدة الموظف.");
+      resetIssueForm();
+      setSuccess(
+        editingNumber === null
+          ? "تم تسجيل إيصال عهدة الموظف."
+          : "تم تعديل إيصال العهدة.",
+      );
     } finally {
       setSaving(false);
     }
@@ -513,10 +632,15 @@ export default function CustodyPanel({
         <form className="custody-issue-form no-print" onSubmit={submitIssue}>
           <div className="custody-section-heading">
             <div>
-              <h4>تسجيل عهدة جديدة</h4>
+              <h4>
+                {editingCustodyNumber === null
+                  ? "تسجيل عهدة جديدة"
+                  : `تعديل عهدة رقم ${editingCustodyNumber}`}
+              </h4>
               <p>
-                هذا الإيصال إداري مستقل ولا يخصم من مخزون الأغذية أو الكانتين
-                أو الثلاجة.
+                {editingCustodyNumber === null
+                  ? "هذا الإيصال إداري مستقل ولا يخصم من مخزون الأغذية أو الكانتين أو الثلاجة."
+                  : "عدّل التاريخ والمستلم والبنود. لا يمكن تعديل عهدة لها حركات مرتجع أو نقل أو إلغاء."}
               </p>
             </div>
           </div>
@@ -629,12 +753,26 @@ export default function CustodyPanel({
             >
               إضافة بند
             </button>
+            {editingCustodyNumber !== null && (
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={resetIssueForm}
+                disabled={saving}
+              >
+                إلغاء التعديل
+              </button>
+            )}
             <button
               type="submit"
               className="primary-button"
               disabled={!canSaveIssue || saving}
             >
-              {saving ? "جارٍ الحفظ..." : "تسجيل إيصال العهدة"}
+              {saving
+                ? "جارٍ الحفظ..."
+                : editingCustodyNumber === null
+                  ? "تسجيل إيصال العهدة"
+                  : "حفظ التعديلات"}
             </button>
           </div>
         </form>
@@ -797,9 +935,13 @@ export default function CustodyPanel({
           />
         </label>
       </div>
-      <div className="custody-record-list" data-print-chronological="true">
+      <div
+        className="custody-record-list"
+        data-print-chronological="true"
+        data-print-source-order="oldest-first"
+      >
         {!canManage && currentEmployeeNumber === null ? null : visibleRecords.length ? (
-          visibleRecords.map((record) => {
+          visibleRecords.map((record, index) => {
             const outstanding = record.details.reduce(
               (total, detail) => total + detail.outstandingQuantity,
               0,
@@ -828,7 +970,12 @@ export default function CustodyPanel({
                 />
                 <div className="custody-record-heading">
                   <div>
-                    <h4>عهدة رقم {record.custodyNumber}</h4>
+                    <h4>
+                      <span className="custody-serial" data-print-serial>
+                        {index + 1}
+                      </span>
+                      عهدة رقم {record.custodyNumber}
+                    </h4>
                     <p>
                       {formatDate(record.custodyDate)} · المستلم الأصلي:{" "}
                       {record.recipientName}
@@ -850,6 +997,24 @@ export default function CustodyPanel({
                     >
                       {status}
                     </span>
+                    {canEditRecord(record) && (
+                      <>
+                        <button
+                          type="button"
+                          className="secondary-button no-print"
+                          onClick={() => startEdit(record)}
+                        >
+                          تعديل
+                        </button>
+                        <button
+                          type="button"
+                          className="danger-button no-print"
+                          onClick={() => void deleteRecord(record)}
+                        >
+                          حذف
+                        </button>
+                      </>
+                    )}
                     {canManage && !record.voided && (
                       <button
                         type="button"
