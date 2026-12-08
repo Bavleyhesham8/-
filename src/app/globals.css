@@ -2220,7 +2220,9 @@ button:disabled {
   top: calc(100% + 8px);
   left: 0;
   z-index: 60;
-  width: min(320px, 86vw);
+  width: min(330px, 88vw);
+  max-height: min(78vh, 660px);
+  overflow-y: auto;
   display: grid;
   gap: 9px;
   border: 1px solid var(--line);
@@ -2272,6 +2274,57 @@ button:disabled {
   color: var(--muted);
   font-size: 10px;
   line-height: 1.6;
+}
+
+.print-toolbar-section {
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+
+.print-toolbar-section .print-toolbar-title {
+  margin: 0;
+}
+
+.print-toolbar-section .print-toolbar-hint {
+  border-top: 0;
+  padding-top: 0;
+}
+
+/* شريط الطباعة يقع داخل .page-heading، وقاعدة .page-heading p تجعل نصوصه
+   بيضاء فوق خلفية القائمة البيضاء. نعيد ألوان القائمة إلى وضعها الطبيعي. */
+.print-toolbar-menu .print-toolbar-title,
+.print-toolbar-menu .print-toolbar-hint {
+  color: var(--muted) !important;
+  text-shadow: none !important;
+}
+
+.print-toolbar-menu .print-toolbar-title {
+  color: var(--ink) !important;
+  font-size: 12px !important;
+}
+
+.print-toolbar-menu .print-toolbar-hint {
+  font-size: 10px !important;
+  line-height: 1.6 !important;
+}
+
+.thermal-print-button {
+  border-color: #0f766e !important;
+  color: #0f766e !important;
+  font-weight: 800 !important;
+}
+
+.thermal-print-button:hover:not(:disabled) {
+  background: #0f766e !important;
+  color: #ffffff !important;
+}
+
+.thermal-print-button::before {
+  content: "▣";
+  margin-inline-end: 4px;
+  font-size: 10px;
 }
 
 .inventory-report-print-note {
@@ -2770,17 +2823,23 @@ button:disabled {
 
 /* إيصالات الطابعة الحرارية 80 مم (Rongta RP350 وما شابه) */
 .thermal-receipt-print {
-  width: 80mm !important;
-  max-width: 80mm !important;
+  --thermal-width: 72mm;
+  --thermal-font-size: 13.5px;
+  width: var(--thermal-width) !important;
+  max-width: var(--thermal-width) !important;
   margin: 0 auto !important;
   padding: 2mm !important;
   box-sizing: border-box !important;
   background: #ffffff !important;
   color: #000000 !important;
-  font-family: var(--font-cairo), "Cairo", Tahoma, sans-serif !important;
-  font-size: 11px !important;
+  font-family: Tahoma, "Segoe UI", Arial, sans-serif !important;
+  font-size: var(--thermal-font-size) !important;
+  font-weight: 700 !important;
   line-height: 1.45 !important;
   overflow: visible !important;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+  text-rendering: geometricPrecision !important;
 }
 
 .thermal-receipt-print *,
@@ -2794,100 +2853,139 @@ button:disabled {
 
 .thermal-receipt-print .print-brand {
   display: grid !important;
-  grid-template-columns: 16mm minmax(0, 1fr) !important;
+  grid-template-columns: 15mm minmax(0, 1fr) !important;
   align-items: center !important;
   gap: 2mm !important;
   margin: 0 0 2mm !important;
   padding: 0 0 2mm !important;
-  border-bottom: 1px dashed #000000 !important;
+  border-bottom: 1px solid #000000 !important;
+}
+
+.thermal-receipt-print.thermal-no-logo .print-brand {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.thermal-receipt-print.thermal-no-logo .print-brand-logo {
+  display: none !important;
 }
 
 .thermal-receipt-print .print-brand-logo img {
-  max-width: 15mm !important;
-  max-height: 15mm !important;
+  width: 14mm !important;
+  height: 14mm !important;
+  max-width: 14mm !important;
+  max-height: 14mm !important;
   object-fit: contain !important;
+}
+
+.thermal-receipt-print .print-brand-fallback {
+  display: flex !important;
+  width: 14mm !important;
+  height: 14mm !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: 1px solid #000000 !important;
+  border-radius: 0 !important;
+  color: #000000 !important;
+  font-size: 20px !important;
+  font-weight: 900 !important;
 }
 
 .thermal-receipt-print .print-brand-main {
   text-align: center !important;
 }
 
-.thermal-receipt-print .print-brand-church,
-.thermal-receipt-print .print-brand-system {
+.thermal-receipt-print .print-brand-church {
   margin: 0 !important;
-  font-size: 9px !important;
+  font-size: 0.72em !important;
   font-weight: 700 !important;
+  line-height: 1.35 !important;
 }
 
 .thermal-receipt-print .print-brand-center {
-  margin: 0.5mm 0 !important;
-  font-size: 12px !important;
-  font-weight: 900 !important;
-}
-
-.thermal-receipt-print .print-brand-title {
-  margin: 1mm 0 0 !important;
-  font-size: 11.5px !important;
-  font-weight: 900 !important;
-}
-
-.thermal-receipt-print .print-brand-subtitle {
   margin: 0.5mm 0 0 !important;
-  font-size: 9.5px !important;
-  font-weight: 700 !important;
+  font-size: 1.12em !important;
+  font-weight: 900 !important;
+  line-height: 1.3 !important;
 }
 
-.thermal-receipt-print .print-brand-meta {
-  grid-column: 1 / -1 !important;
-  display: flex !important;
-  flex-wrap: wrap !important;
-  gap: 0.5mm 3mm !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  font-size: 9px !important;
-  text-align: right !important;
-}
-
+/* العنوان التفصيلي موجود داخل بطاقة الإيصال نفسها؛ نخفي تكرار الترويسة
+   حتى لا يضيع ارتفاع الإيصال في سطور مكررة. */
+.thermal-receipt-print .print-brand-system,
+.thermal-receipt-print .print-brand-title,
+.thermal-receipt-print .print-brand-subtitle,
+.thermal-receipt-print .print-brand-meta,
 .thermal-receipt-print .print-brand-address {
   display: none !important;
 }
 
-.thermal-receipt-print .custody-record {
+.thermal-receipt-print .custody-record,
+.thermal-receipt-print .sales-invoice-card {
   display: block !important;
   margin: 0 !important;
   padding: 0 !important;
   border: 0 !important;
   border-radius: 0 !important;
   background: #ffffff !important;
+  break-inside: avoid !important;
+  page-break-inside: avoid !important;
 }
 
-.thermal-receipt-print .custody-record + .custody-record {
+.thermal-receipt-print .custody-record + .custody-record,
+.thermal-receipt-print .sales-invoice-card + .sales-invoice-card {
   margin-top: 4mm !important;
   padding-top: 4mm !important;
   border-top: 1px dashed #000000 !important;
 }
 
-.thermal-receipt-print .custody-record-heading {
+.thermal-receipt-print .custody-record-heading,
+.thermal-receipt-print .sales-invoice-heading {
   display: block !important;
   margin: 0 0 1.5mm !important;
+  padding: 0 !important;
 }
 
-.thermal-receipt-print .custody-record-heading h4 {
+.thermal-receipt-print .custody-record-heading h4,
+.thermal-receipt-print .sales-invoice-heading h4 {
   margin: 0 !important;
-  font-size: 12px !important;
+  font-size: 1.08em !important;
   font-weight: 900 !important;
+  line-height: 1.35 !important;
 }
 
-.thermal-receipt-print .custody-record-heading p {
+.thermal-receipt-print .custody-record-heading p,
+.thermal-receipt-print .sales-invoice-heading p {
   margin: 0.5mm 0 0 !important;
-  font-size: 9.5px !important;
+  color: #000000 !important;
+  font-size: 0.8em !important;
   font-weight: 700 !important;
+  line-height: 1.4 !important;
+}
+
+.thermal-receipt-print .custody-serial {
+  display: inline !important;
+  min-width: 0 !important;
+  height: auto !important;
+  margin-inline-end: 1mm !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #000000 !important;
+  font-size: inherit !important;
+  font-weight: 900 !important;
 }
 
 .thermal-receipt-print .custody-record-actions,
 .thermal-receipt-print .custody-event-history,
-.thermal-receipt-print .custody-void-reason {
+.thermal-receipt-print .sales-invoice-actions,
+.thermal-receipt-print form {
   display: none !important;
+}
+
+.thermal-receipt-print .custody-void-reason {
+  margin: 1mm 0 0 !important;
+  color: #000000 !important;
+  font-size: 0.78em !important;
+  font-weight: 900 !important;
 }
 
 .thermal-receipt-print .table-scroll,
@@ -2895,26 +2993,33 @@ button:disabled {
   width: 100% !important;
   max-width: 100% !important;
   overflow: visible !important;
+  padding: 0 !important;
 }
 
 .thermal-receipt-print table {
   width: 100% !important;
   max-width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
   table-layout: fixed !important;
   border-collapse: collapse !important;
+}
+
+.thermal-receipt-print thead {
+  display: table-header-group !important;
 }
 
 .thermal-receipt-print table th,
 .thermal-receipt-print table td,
 .thermal-receipt-print .resident-table th,
 .thermal-receipt-print .resident-table td {
-  padding: 1.5px 1px !important;
+  padding: 1.2mm 0.8mm !important;
   border: 1px solid #000000 !important;
   background: #ffffff !important;
   color: #000000 !important;
-  font-size: 9px !important;
+  font-size: 0.88em !important;
   font-weight: 700 !important;
-  line-height: 1.3 !important;
+  line-height: 1.35 !important;
   text-align: center !important;
   vertical-align: middle !important;
   white-space: normal !important;
@@ -2922,9 +3027,110 @@ button:disabled {
   word-break: break-word !important;
 }
 
-.thermal-receipt-print table th {
-  font-size: 9px !important;
+.thermal-receipt-print table thead th {
+  font-size: 0.8em !important;
   font-weight: 900 !important;
+  line-height: 1.25 !important;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+  hyphens: none !important;
+}
+
+/* توزيع أعمدة الإيصال: اسم الصنف يأخذ المساحة الأكبر، والأرقام أعمدة ضيقة. */
+.thermal-receipt-print .sales-invoice-card table th:nth-child(1) {
+  width: 40% !important;
+}
+
+.thermal-receipt-print .sales-invoice-card table th:nth-child(2) {
+  width: 18% !important;
+}
+
+.thermal-receipt-print .sales-invoice-card table th:nth-child(3) {
+  width: 18% !important;
+}
+
+.thermal-receipt-print .sales-invoice-card table th:nth-child(4) {
+  width: 24% !important;
+}
+
+.thermal-receipt-print .custody-record table th:nth-child(1) {
+  width: 34% !important;
+}
+
+.thermal-receipt-print .custody-record table th:nth-child(2) {
+  width: 16% !important;
+}
+
+.thermal-receipt-print .custody-record table th:nth-child(3) {
+  width: 14% !important;
+}
+
+.thermal-receipt-print .custody-record table th:nth-child(5) {
+  width: 18% !important;
+}
+
+.thermal-receipt-print .custody-record table th:nth-child(6) {
+  width: 18% !important;
+}
+
+.thermal-receipt-print table tfoot th,
+.thermal-receipt-print table tfoot td {
+  font-weight: 900 !important;
+}
+
+.thermal-receipt-print [data-thermal-hide] {
+  display: none !important;
+}
+
+/* ملاحظات مختصرة تظهر أسفل اسم الصنف بدل تخصيص عمود كامل لها. */
+.thermal-item-note {
+  display: none;
+}
+
+.thermal-receipt-print .thermal-item-note {
+  display: block !important;
+  margin-top: 0.5mm !important;
+  font-size: 0.78em !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+}
+
+.thermal-receipt-print .sales-invoice-totals {
+  display: block !important;
+  margin: 2mm 0 !important;
+  padding: 1.2mm 0 !important;
+  border-top: 1px dashed #000000 !important;
+  border-bottom: 1px dashed #000000 !important;
+  color: #000000 !important;
+  font-size: 0.92em !important;
+  text-align: right !important;
+}
+
+.thermal-receipt-print .sales-invoice-totals span,
+.thermal-receipt-print .sales-invoice-totals strong {
+  display: block !important;
+  margin: 0.4mm 0 !important;
+  color: #000000 !important;
+  font-size: inherit !important;
+  font-weight: 700 !important;
+  line-height: 1.4 !important;
+  text-align: right !important;
+}
+
+.thermal-receipt-print .sales-invoice-totals strong {
+  font-size: 1.08em !important;
+  font-weight: 900 !important;
+}
+
+.thermal-receipt-print .access-note {
+  margin: 1.5mm 0 0 !important;
+  padding: 0 !important;
+  color: #000000 !important;
+  font-size: 0.78em !important;
+  font-weight: 700 !important;
+  line-height: 1.5 !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
 }
 
 .thermal-receipt-print .custody-status,
@@ -2932,8 +3138,8 @@ button:disabled {
   display: inline-block !important;
   padding: 0.5mm 1mm !important;
   border: 1px solid #000000 !important;
-  border-radius: 1mm !important;
-  font-size: 9px !important;
+  border-radius: 0 !important;
+  font-size: 0.82em !important;
   font-weight: 900 !important;
 }
 

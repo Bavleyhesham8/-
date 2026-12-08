@@ -20,7 +20,11 @@ import {
   remapSerialNumber,
   type SerialNumberChange,
 } from "@/lib/serial-number-remap";
-import { printCurrentView, printSingleRecord } from "@/lib/print";
+import {
+  printCurrentView,
+  printSingleRecord,
+  printThermalReceipt,
+} from "@/lib/print";
 import {
   filterRefrigeratorInvoices,
   filterRefrigeratorMovements,
@@ -1974,6 +1978,21 @@ export default function MeatSalesPanel({
                     </button>
                   )}
                   <button
+                    className="secondary-button thermal-print-button no-print"
+                    type="button"
+                    title="طباعة حرارية بعرض 80 مم — Rongta RP350"
+                    onClick={(event) => {
+                      const card = event.currentTarget.closest(".sales-invoice-card");
+                      if (card instanceof HTMLElement) {
+                        printThermalReceipt(card, {
+                          title: `إيصال فاتورة الثلاجة رقم ${invoice.invoiceNumber}`,
+                        });
+                      }
+                    }}
+                  >
+                    طباعة حرارية
+                  </button>
+                  <button
                     className="secondary-button no-print"
                     type="button"
                     onClick={(event) => {
@@ -1981,7 +2000,7 @@ export default function MeatSalesPanel({
                       if (card instanceof HTMLElement) printSingleRecord(card);
                     }}
                   >
-                    طباعة الفاتورة
+                    طباعة عادية
                   </button>
                 </div>
               </div>
@@ -2676,7 +2695,7 @@ export default function MeatSalesPanel({
                           if (row instanceof HTMLElement) printSingleRecord(row);
                         }}
                       >
-                        طباعة الفاتورة
+                        طباعة عادية
                       </button>
                       {canManage && !invoice.voided && (
                         <button

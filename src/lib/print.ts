@@ -1,3 +1,11 @@
+import {
+  readThermalPrintSettings,
+  thermalFontSizePx,
+  thermalPrintableWidthMm,
+  type ThermalFontSize,
+  type ThermalPaperWidthMm,
+} from "@/lib/thermal-print-settings";
+
 export type PrintMode = "view" | "document" | "single" | "receipt";
 
 export type PrintSection = "both" | "summary" | "detail";
@@ -6,8 +14,12 @@ export type PrintOptions = {
   section?: PrintSection;
   title?: string;
   orientation?: "portrait" | "landscape";
-  /** عرض ورق الطابعة الحرارية بالمليمتر. الافتراضي 80 مم (Rongta RP350). */
+  /** عرض منطقة الطباعة الفعلي بالمليمتر بعد استبعاد هوامش الطابعة. */
   thermalWidthMm?: number;
+  /** عرض بكرة ورق الطابعة الحرارية؛ 80 مم هي الافتراضية لـ Rongta RP350. */
+  thermalPaperWidthMm?: ThermalPaperWidthMm;
+  thermalFontSize?: ThermalFontSize;
+  thermalShowLogo?: boolean;
 };
 
 let activePrintFrame: HTMLIFrameElement | null = null;
@@ -427,7 +439,7 @@ async function printClone(
   }
 
   const thermal = mode === "receipt";
-  const thermalWidthMm = Math.max(40, options.thermalWidthMm ?? 80);
+  const thermalWidthMm = Math.max(40, options.thermalWidthMm ?? 72);
 
   stripInteractiveContent(clone);
   applyPrintOrder(clone);
@@ -466,8 +478,21 @@ async function printClone(
 
   const wrapper = frameDocument.createElement("div");
   wrapper.className = "dashboard-print-area thermal-receipt-print";
+  const thermalPaperWidthMm: ThermalPaperWidthMm =
+    thermalWidthMm <= 50 ? 58 : 80;
   wrapper.style.width = `${thermalWidthMm}mm`;
   wrapper.style.maxWidth = `${thermalWidthMm}mm`;
+  wrapper.style.setProperty("--thermal-width", `${thermalWidthMm}mm`);
+  wrapper.style.setProperty(
+    "--thermal-font-size",
+    `${thermalFontSizePx(
+      thermalPaperWidthMm,
+      options.thermalFontSize ?? "large",
+    )}px`,
+  );
+  if (options.thermalShowLogo === false) {
+    wrapper.classList.add("thermal-no-logo");
+  }
 
   wrapper.appendChild(clone);
   frameDocument.body.className = Array.from(document.body.classList)
@@ -484,8 +509,9 @@ async function printClone(
   await delay(60);
 
   if (thermal) {
-    // كروم يتجاهل size: 80mm auto، لذلك نقيس ارتفاع الإيصال ونمرر مقاسًا
-    // صريحًا للورقة حتى لا تستهلك الطابعة الحرارية ورقًا فارغًا بطول A4.
+    // كروم يتجاهل size: 72mm auto، لذلك نقيس ارتفاع الإيصال ونمرر مقاسًا
+    // صريحًا للورقة. الحد الأدنى 80 مم يضمن أن يبقى الارتفاع أكبر من عرض
+    // الورق (72 مم) حتى لا يعتبره كروم/ويندوز صفحة عرضية ويطبع بالعرض.
     const contentHeightPx = Math.max(
       wrapper.scrollHeight,
       wrapper.getBoundingClientRect().height,
@@ -493,8 +519,8 @@ async function printClone(
       1,
     );
     const heightMm = Math.max(
-      40,
-      Math.ceil((contentHeightPx * 25.4) / 96) + 3,
+      80,
+      Math.ceil((contentHeightPx * 25.4) / 96) + 4,
     );
     const pageStyle = frameDocument.createElement("style");
     pageStyle.textContent = `@page { size: ${thermalWidthMm}mm ${heightMm}mm; margin: 0; }`;
@@ -579,18 +605,27 @@ export function printSingleRecord(
 }
 
 /**
- * يطبع إيصالًا على ورق حراري بعرض 80 مم (Rongta RP350) مع ضبط ارتفاع الصفحة
- * على ارتفاع المحتوى الفعلي بدلًا من صفحة A4 كاملة.
+ * يطبع إيصالًا على ورق حراري (Rongta RP350 افتراضيًا) مع ضبط العرض على
+ * منطقة الطباعة الفعلية وارتفاع الصفحة على ارتفاع المحتوى، بحد أدنى يضمن
+ * أن تبقى الصفحة طولية (Portrait) ولا يطبعها ويندوز بالعرض.
  */
 export function printThermalReceipt(
   element?: HTMLElement | null,
   options: PrintOptions = {},
 ) {
   if (!element) return;
+
+  const settings = readThermalPrintSettings();
+  const paperWidthMm = options.thermalPaperWidthMm ?? settings.paperWidthMm;
+  const printableWidthMm = thermalPrintableWidthMm(paperWidthMm);
+
   const clone = element.cloneNode(true) as HTMLElement;
   copyFormValues(element, clone);
   void printClone(clone, "receipt", {
     ...options,
+    thermalWidthMm: options.thermalWidthMm ?? printableWidthMm,
+    thermalFontSize: options.thermalFontSize ?? settings.fontSize,
+    thermalShowLogo: options.thermalShowLogo ?? settings.showLogo,
     title: options.title ?? "إيصال حراري",
   });
 }

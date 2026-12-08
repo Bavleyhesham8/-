@@ -902,11 +902,11 @@ export default function CustodyPanel({
         </div>
         <button
           type="button"
-          className="secondary-button no-print"
+          className="secondary-button thermal-print-button no-print"
           onClick={() => printCustodyReceipt()}
           title="طباعة حرارية بعرض 80 مم — Rongta RP350"
         >
-          طباعة كل الإيصالات
+          طباعة الكل حرارياً
         </button>
       </div>
       <div className="filter-list no-print">
@@ -984,13 +984,13 @@ export default function CustodyPanel({
                   <div className="custody-record-actions">
                     <button
                       type="button"
-                      className="secondary-button no-print"
+                      className="secondary-button thermal-print-button no-print"
                       onClick={() =>
                         printCustodyReceipt(record.custodyNumber)
                       }
                       title="طباعة حرارية بعرض 80 مم — Rongta RP350"
                     >
-                      طباعة الإيصال
+                      طباعة حرارية
                     </button>
                     <span
                       className={`custody-status ${record.voided ? "voided" : ""}`}
@@ -1045,22 +1045,36 @@ export default function CustodyPanel({
                         <th>البيان</th>
                         <th>الوحدة</th>
                         <th>الكمية</th>
-                        <th>ملاحظات</th>
+                        <th data-thermal-hide>ملاحظات</th>
                         <th>المرتجع</th>
                         <th>المتبقي</th>
-                        <th>الموظف الحالي</th>
+                        <th data-thermal-hide>الموظف الحالي</th>
                         {canManage && <th className="no-print">الإجراءات</th>}
                       </tr>
                     </thead>
                     <tbody>
                       {record.details.map((detail) => (
                         <tr key={detail.id}>
-                          <td>{detail.itemName}</td>
+                          <td>
+                            {detail.itemName}
+                            {detail.notes && (
+                              <span className="thermal-item-note">
+                                ملاحظات: {detail.notes}
+                              </span>
+                            )}
+                            {detail.currentEmployeeName &&
+                              detail.currentEmployeeName !==
+                                record.recipientName && (
+                                <span className="thermal-item-note">
+                                  الموظف الحالي: {detail.currentEmployeeName}
+                                </span>
+                              )}
+                          </td>
                           <td>{detail.unit || "—"}</td>
                           <td>
                             {numberFormatter.format(detail.quantity ?? 0)}
                           </td>
-                          <td>{detail.notes || "—"}</td>
+                          <td data-thermal-hide>{detail.notes || "—"}</td>
                           <td>
                             {numberFormatter.format(
                               detail.returnedQuantity,
@@ -1071,7 +1085,9 @@ export default function CustodyPanel({
                               detail.outstandingQuantity,
                             )}
                           </td>
-                          <td>{detail.currentEmployeeName ?? "—"}</td>
+                          <td data-thermal-hide>
+                            {detail.currentEmployeeName ?? "—"}
+                          </td>
                           {canManage && (
                             <td className="no-print">
                               {detail.outstandingQuantity > 1e-9 &&

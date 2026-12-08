@@ -1,11 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { printCurrentView } from "@/lib/print";
 import {
   useSortPreferences,
   type SortDirection,
 } from "@/lib/sort-preferences";
+import {
+  getThermalPrintServerSnapshot,
+  readThermalPrintSettings,
+  subscribeThermalPrintSettings,
+  writeThermalPrintSettings,
+  type ThermalFontSize,
+  type ThermalPaperWidthMm,
+  type ThermalPrintSettings,
+} from "@/lib/thermal-print-settings";
 
 type Orientation = "portrait" | "landscape";
 type PrintSection = "both" | "summary" | "detail";
@@ -17,7 +26,16 @@ export default function PrintToolbar() {
   const [showDemoNote, setShowDemoNote] = useState(false);
   const [orientation, setOrientation] = useState<Orientation>("portrait");
   const [printSection, setPrintSection] = useState<PrintSection>("both");
+  const thermalSettings = useSyncExternalStore(
+    subscribeThermalPrintSettings,
+    readThermalPrintSettings,
+    getThermalPrintServerSnapshot,
+  );
   const [sortPrefs, setSortPrefs] = useSortPreferences();
+
+  function updateThermalSettings(patch: Partial<ThermalPrintSettings>) {
+    writeThermalPrintSettings({ ...thermalSettings, ...patch });
+  }
 
   useEffect(() => {
     document.body.classList.toggle("print-hide-brand", !showBrand);
@@ -131,6 +149,62 @@ export default function PrintToolbar() {
               <option value="detail">التفاصيل فقط</option>
             </select>
           </label>
+
+          <div className="print-toolbar-section">
+            <p className="print-toolbar-title">
+              الطباعة الحرارية — Rongta RP350
+            </p>
+            <label className="print-toolbar-option print-toolbar-select">
+              مقاس ورق الطابعة
+              <select
+                value={String(thermalSettings.paperWidthMm)}
+                onChange={(event) =>
+                  updateThermalSettings({
+                    paperWidthMm: Number(
+                      event.target.value,
+                    ) as ThermalPaperWidthMm,
+                  })
+                }
+              >
+                <option value="80">80 مم (72.1 مم طباعة)</option>
+                <option value="58">58 مم</option>
+              </select>
+            </label>
+            <label className="print-toolbar-option print-toolbar-select">
+              حجم خط الإيصال
+              <select
+                value={thermalSettings.fontSize}
+                onChange={(event) =>
+                  updateThermalSettings({
+                    fontSize: event.target.value as ThermalFontSize,
+                  })
+                }
+              >
+                <option value="normal">عادي</option>
+                <option value="large">كبير (موصى به)</option>
+                <option value="xlarge">كبير جدًا</option>
+              </select>
+            </label>
+            <label className="print-toolbar-option">
+              <input
+                type="checkbox"
+                checked={thermalSettings.showLogo}
+                onChange={(event) =>
+                  updateThermalSettings({ showLogo: event.target.checked })
+                }
+              />
+              إظهار الشعار في الإيصال الحراري
+            </label>
+            <p className="print-toolbar-hint">
+              استخدم زر «طباعة حرارية» داخل الإيصال أو الفاتورة. في إعدادات
+              طابعة Rongta اختار Paper Size «80 (72.1) × 3276 mm» أو
+              «99999 mm» للورق المتصل واتجاه Portrait. وفي معاينة كروم اختار
+              Margins «None» وScale «100%» وأوقف Headers and footers. مقاس
+              72.1 × 210 مم يعمل أيضًا لكنه قد يستهلك ورقًا أطول. ولو الطباعة
+              باهتة زوّد كثافة الطباعة (Darkness) في إعدادات الطابعة.
+            </p>
+          </div>
+
           <label className="print-toolbar-option print-toolbar-select">
             ترتيب العرض في الشاشات
             <select

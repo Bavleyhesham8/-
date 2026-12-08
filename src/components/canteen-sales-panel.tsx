@@ -2,7 +2,11 @@
 
 import PrintBrand from "@/components/print-brand";
 import BarcodeScannerModal from "@/components/barcode-scanner-modal";
-import { printCurrentView, printSingleRecord } from "@/lib/print";
+import {
+  printCurrentView,
+  printSingleRecord,
+  printThermalReceipt,
+} from "@/lib/print";
 
 import { useId, useMemo, useState, type FormEvent } from "react";
 import {
@@ -1738,6 +1742,21 @@ export default function CanteenSalesPanel({
                   <strong>الرصيد: {numberFormatter.format(invoice.balance)}</strong>
                   <span>{invoice.voided ? `ملغاة: ${invoice.voidReason}` : "سارية"}</span>
                   <button
+                    className="secondary-button thermal-print-button no-print"
+                    type="button"
+                    title="طباعة حرارية بعرض 80 مم — Rongta RP350"
+                    onClick={(event) => {
+                      const card = event.currentTarget.closest(".sales-invoice-card");
+                      if (card instanceof HTMLElement) {
+                        printThermalReceipt(card, {
+                          title: `إيصال حركة بيع رقم ${invoice.invoiceNumber}`,
+                        });
+                      }
+                    }}
+                  >
+                    طباعة حرارية
+                  </button>
+                  <button
                     className="secondary-button no-print"
                     type="button"
                     onClick={(event) => {
@@ -1745,7 +1764,7 @@ export default function CanteenSalesPanel({
                       if (card instanceof HTMLElement) printSingleRecord(card);
                     }}
                   >
-                    طباعة الحركة
+                    طباعة عادية
                   </button>
                 </div>
               </div>
@@ -1757,8 +1776,8 @@ export default function CanteenSalesPanel({
                       <th scope="col">السعر</th>
                       <th scope="col">الكمية</th>
                       <th scope="col">الاجمالى</th>
-                      <th scope="col">فئة الصنف</th>
-                      <th scope="col">فئة المصدر</th>
+                      <th scope="col" data-thermal-hide>فئة الصنف</th>
+                      <th scope="col" data-thermal-hide>فئة المصدر</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1768,12 +1787,12 @@ export default function CanteenSalesPanel({
                         <td>{numberFormatter.format(line.unitPrice)}</td>
                         <td>{numberFormatter.format(line.quantity)}</td>
                         <td>{numberFormatter.format(line.total)}</td>
-                        <td>
+                        <td data-thermal-hide>
                           {sales.categories.find(
                             (category) => category.id === line.categoryId,
                           )?.name ?? "—"}
                         </td>
-                        <td>{line.alternateCategory || "—"}</td>
+                        <td data-thermal-hide>{line.alternateCategory || "—"}</td>
                       </tr>
                     ))}
                   </tbody>
