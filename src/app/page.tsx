@@ -13,6 +13,7 @@ import {
   listStaffForAdministrator,
 } from "@/lib/resident-data";
 import { listInventoryForCurrentUser } from "@/lib/inventory-data";
+import { listKitchenWithdrawalsForCurrentUser } from "@/lib/kitchen-withdrawals-data";
 import { listCanteenForCurrentUser } from "@/lib/canteen-data";
 import { listCanteenSalesForAdministrator } from "@/lib/canteen-sales-data";
 import { listMeatSalesForAdministrator } from "@/lib/meat-sales-data";
@@ -91,6 +92,9 @@ async function DashboardPage() {
   const canManageGate =
     role === "admin" ||
     (role === "staff" && session.user.canManageGate === true);
+  const canManageKitchenWithdrawals =
+    role === "admin" ||
+    (role === "staff" && session.user.canManageKitchenWithdrawals === true);
   const allowedScreens = session.user.allowedScreens
     ? session.user.allowedScreens.split(",").filter(Boolean)
     : [];
@@ -128,6 +132,7 @@ async function DashboardPage() {
     residents,
     staffAccessUsers,
     inventory,
+    kitchenWithdrawals,
     canteen,
     sales,
     meatSales,
@@ -145,6 +150,9 @@ async function DashboardPage() {
       canAccessAny("inventory", "tracking")
         ? listInventoryForCurrentUser()
         : Promise.resolve({ categories: [], items: [], movements: [] }),
+      canAccessScreen("kitchen-withdrawals")
+        ? listKitchenWithdrawalsForCurrentUser()
+        : Promise.resolve({ items: [], movements: [], balances: [] }),
       needsCanteen
         ? listCanteenForCurrentUser()
         : Promise.resolve({ bundle: { products: [], movements: [] }, hasAccess: false }),
@@ -188,6 +196,7 @@ async function DashboardPage() {
       initialResidents={residents}
       initialUsers={staffAccessUsers}
       initialInventory={inventory}
+      initialKitchenWithdrawals={kitchenWithdrawals}
       currentUser={{
         id: session.user.id,
         name: session.user.name,
@@ -207,6 +216,7 @@ async function DashboardPage() {
         canManageCustody,
         canManageMeatSales,
         canManageGate,
+        canManageKitchenWithdrawals,
         allowedScreens,
       }}
       initialCanteen={canteen.bundle}

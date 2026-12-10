@@ -160,6 +160,7 @@ export async function listStaffForAdministrator(): Promise<DemoUser[]> {
         canManageCustody: user.canManageCustody,
         canManageMeatSales: user.canManageMeatSales,
         canManageGate: user.canManageGate,
+        canManageKitchenWithdrawals: user.canManageKitchenWithdrawals,
         allowedScreens: user.allowedScreens,
       })
       .from(user)
@@ -216,6 +217,7 @@ export async function listStaffForAdministrator(): Promise<DemoUser[]> {
     canManageCustody: member.canManageCustody,
     canManageMeatSales: member.canManageMeatSales,
     canManageGate: member.canManageGate,
+    canManageKitchenWithdrawals: member.canManageKitchenWithdrawals,
     allowedScreens: member.allowedScreens ? member.allowedScreens.split(",").filter(Boolean) : [],
     inventoryCategoryIds: categoryIdsByUser.get(member.id) ?? [],
     canteenAccess: member.canManageCanteen || canteenUserIds.has(member.id),

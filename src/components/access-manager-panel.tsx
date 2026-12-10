@@ -39,6 +39,7 @@ const AVAILABLE_SCREENS = [
   { id: "invoice-reports", label: "مشتريات النزلاء" },
   { id: "meat-sales", label: "مبيعات الثلاجة" },
   { id: "inventory", label: "مخزن الأغذية" },
+  { id: "kitchen-withdrawals", label: "سحب المطبخ" },
   { id: "custody", label: "العهد (الموظفون والمركز)" },
   { id: "resident-finance", label: "حسابات النزلاء" },
   { id: "tracking", label: "التتبع العام" },
@@ -77,6 +78,8 @@ export default function AccessManagerPanel({
               canManageCustody: merged.canManageCustody,
               canManageMeatSales: merged.canManageMeatSales,
               canManageGate: merged.canManageGate,
+              canManageKitchenWithdrawals:
+                merged.canManageKitchenWithdrawals,
             })
           : merged.allowedScreens,
     };
@@ -100,6 +103,8 @@ export default function AccessManagerPanel({
           canManageCustody: updated.canManageCustody ?? false,
           canManageMeatSales: updated.canManageMeatSales ?? false,
           canManageGate: updated.canManageGate ?? false,
+          canManageKitchenWithdrawals:
+            updated.canManageKitchenWithdrawals ?? false,
           allowedScreens: updated.allowedScreens ?? [],
           inventoryCategoryIds: updated.inventoryCategoryIds ?? [],
         });
@@ -364,6 +369,16 @@ export default function AccessManagerPanel({
                         className="h-4 w-4 rounded-sm text-teal-600 focus:ring-teal-500"
                       />
                       <span>إدارة مخزن الأغذية وعهدة المركز</span>
+                    </label>
+
+                    <label className="flex items-center gap-2 rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 text-xs font-semibold text-slate-800 hover:bg-slate-100/70 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={user.canManageKitchenWithdrawals ?? false}
+                        onChange={(e) => handleUpdateUser(user, { canManageKitchenWithdrawals: e.target.checked })}
+                        className="h-4 w-4 rounded-sm text-teal-600 focus:ring-teal-500"
+                      />
+                      <span>إضافة وتعديل حركات سحب المطبخ</span>
                     </label>
 
                     <label className="flex items-center gap-2 rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 text-xs font-semibold text-slate-800 hover:bg-slate-100/70 cursor-pointer">

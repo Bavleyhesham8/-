@@ -64,6 +64,9 @@ export default function CenterCustodyPanel({
   const [unitPrice, setUnitPrice] = useState("");
   const [reportStart, setReportStart] = useState("");
   const [reportEnd, setReportEnd] = useState("");
+  const [movementKindFilter, setMovementKindFilter] = useState<
+    "all" | "expense" | "replenishment"
+  >("all");
   const [showRenewal, setShowRenewal] = useState(false);
   const [renewalAmount, setRenewalAmount] = useState("");
   const [renewalTarget, setRenewalTarget] = useState(
@@ -123,6 +126,13 @@ export default function CenterCustodyPanel({
       (row) => row.id,
     );
   }, [bundle.transactions, reportStart, reportEnd, sortPrefs.displayOrder]);
+  const visibleTransactions = useMemo(
+    () =>
+      movementKindFilter === "all"
+        ? periodTransactions
+        : periodTransactions.filter((row) => row.kind === movementKindFilter),
+    [periodTransactions, movementKindFilter],
+  );
   const expenseTotal = periodTransactions
     .filter((row) => row.kind === "expense")
     .reduce((sum, row) => sum + row.amount, 0);
@@ -1006,6 +1016,24 @@ export default function CenterCustodyPanel({
             onChange={(event) => setReportEnd(event.target.value)}
           />
         </label>
+        <label className="form-field">
+          نوع الحركة
+          <select
+            value={movementKindFilter}
+            onChange={(event) =>
+              setMovementKindFilter(
+                event.target.value as
+                  | "all"
+                  | "expense"
+                  | "replenishment",
+              )
+            }
+          >
+            <option value="all">كل الحركات</option>
+            <option value="expense">المصروفات فقط</option>
+            <option value="replenishment">حركات التجديد فقط</option>
+          </select>
+        </label>
       </div>
       {loading ? (
         <div className="empty-state">جارٍ تحميل السجل...</div>
@@ -1029,7 +1057,7 @@ export default function CenterCustodyPanel({
               </tr>
             </thead>
             <tbody data-print-chronological="true">
-              {periodTransactions.map((row, index) => (
+              {visibleTransactions.map((row, index) => (
                 <tr key={row.id}>
                   <td data-print-serial>{index + 1}</td>
                   <td>{formatDate(row.transactionDate)}</td>
@@ -1081,11 +1109,15 @@ export default function CenterCustodyPanel({
                   )}
                 </tr>
               ))}
-              {!periodTransactions.length && (
+              {!visibleTransactions.length && (
                 <tr>
                   <td colSpan={canManage ? 12 : 11}>
                     <div className="empty-state">
-                      لا توجد حركات في الفترة المحددة.
+                      {movementKindFilter === "replenishment"
+                        ? "لا توجد حركات تجديد في الفترة المحددة."
+                        : movementKindFilter === "expense"
+                          ? "لا توجد مصروفات في الفترة المحددة."
+                          : "لا توجد حركات في الفترة المحددة."}
                     </div>
                   </td>
                 </tr>

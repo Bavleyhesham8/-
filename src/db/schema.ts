@@ -66,6 +66,9 @@ export const user = pgTable("user", {
   canManageCustody: boolean("can_manage_custody").notNull().default(false),
   canManageMeatSales: boolean("can_manage_meat_sales").notNull().default(false),
   canManageGate: boolean("can_manage_gate").notNull().default(false),
+  canManageKitchenWithdrawals: boolean("can_manage_kitchen_withdrawals")
+    .notNull()
+    .default(false),
   allowedScreens: text("allowed_screens").notNull().default(""),
 });
 
@@ -703,6 +706,72 @@ export const centerCustodyTransactions = pgTable(
     index("center_custody_transactions_resident_id_idx").on(table.residentId),
     check("center_custody_transactions_kind_check", sql`${table.kind} IN ('expense', 'replenishment')`),
     check("center_custody_transactions_amount_check", sql`${table.amount} > 0`),
+  ],
+);
+
+/**
+ * سحب المطبخ: دفتر مستقل تمامًا عن مخزن الأغذية.
+ * الأصناف هنا لها قائمة مستقلة، والرصيد مشتق من حركاتها فقط.
+ */
+export const kitchenWithdrawalItems = pgTable(
+  "kitchen_withdrawal_items",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name").notNull(),
+    unit: text("unit").notNull().default("وحدة"),
+    active: boolean("active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("kitchen_withdrawal_items_name_unique").on(table.name),
+    index("kitchen_withdrawal_items_active_idx").on(table.active),
+  ],
+);
+
+export const kitchenWithdrawalMovements = pgTable(
+  "kitchen_withdrawal_movements",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    itemId: uuid("item_id")
+      .notNull()
+      .references(() => kitchenWithdrawalItems.id, { onDelete: "restrict" }),
+    direction: inventoryDirection("direction").notNull(),
+    movementDate: date("movement_date", { mode: "string" }).notNull(),
+    quantity: doublePrecision("quantity").notNull(),
+    /**
+     * سعر الوحدة يُسجل في الوارد فقط. المنصرف يبقى صفرًا ويُحسب عرضه
+     * تلقائيًا من آخر سعر وارد في تاريخ الحركة.
+     */
+    unitPrice: doublePrecision("unit_price").notNull().default(0),
+    recipient: text("recipient").notNull().default(""),
+    note: text("note").notNull().default(""),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    createdBy: text("created_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+  },
+  (table) => [
+    index("kitchen_withdrawal_movements_item_date_idx").on(
+      table.itemId,
+      table.movementDate,
+    ),
+    index("kitchen_withdrawal_movements_date_idx").on(table.movementDate),
+    index("kitchen_withdrawal_movements_created_by_idx").on(table.createdBy),
+    check(
+      "kitchen_withdrawal_movements_quantity_check",
+      sql`${table.quantity} > 0`,
+    ),
+    check(
+      "kitchen_withdrawal_movements_unit_price_check",
+      sql`${table.unitPrice} >= 0`,
+    ),
   ],
 );
 

@@ -43,6 +43,9 @@ import { formatDate, localDateValue } from "@/lib/date-format";
 import { sortByDateKey, useSortPreferences } from "@/lib/sort-preferences";
 import InventoryPanel from "@/components/inventory-panel";
 import type { InventoryBundle } from "@/lib/inventory-types";
+import KitchenWithdrawalsPanel from "@/components/kitchen-withdrawals-panel";
+import { demoKitchenWithdrawals } from "@/lib/kitchen-withdrawals-demo-data";
+import type { KitchenWithdrawalBundle } from "@/lib/kitchen-withdrawals-types";
 import CanteenPanel from "@/components/canteen-panel";
 import ResidentPicker from "@/components/resident-picker";
 import type { CanteenBundle } from "@/lib/canteen-types";
@@ -94,6 +97,7 @@ type View =
   | "treatment"
   | "rooms"
   | "inventory"
+  | "kitchen-withdrawals"
   | "custody"
   | "resident-finance"
   | "canteen"
@@ -176,6 +180,7 @@ const navItems: NavItem[] = [
   { id: "resident-reports", key: "resident-reports", label: "تقارير النزلاء", icon: "search", group: "النزلاء والإقامة", tab: "names" },
 
   { id: "food-store", key: "inventory", label: "مخزن الأغذية", icon: "box", group: "المخزن" },
+  { id: "kitchen-withdrawals", key: "kitchen-withdrawals", label: "سحب المطبخ", icon: "box", group: "المخزن" },
 
   { id: "canteen", key: "canteen", label: "مخزون الكانتين", icon: "box", group: "الكانتين" },
   { id: "canteen-report", key: "canteen-reports", label: "سجل حركات الكانتين", icon: "search", group: "الكانتين" },
@@ -775,6 +780,11 @@ const emptyInventory: InventoryBundle = {
   items: [],
   movements: [],
 };
+const emptyKitchenWithdrawals: KitchenWithdrawalBundle = {
+  items: [],
+  movements: [],
+  balances: [],
+};
 const emptyCustody: CustodyBundle = {
   employees: [],
   records: [],
@@ -884,6 +894,7 @@ type CenterDashboardProps = {
   initialResidents?: Resident[];
   initialUsers?: DemoUser[];
   initialInventory?: InventoryBundle;
+  initialKitchenWithdrawals?: KitchenWithdrawalBundle;
   initialCustody?: CustodyBundle;
   initialResidentFinance?: ResidentFinanceBundle;
   initialCanteen?: CanteenBundle;
@@ -909,6 +920,7 @@ export default function CenterDashboard({
   initialResidents,
   initialUsers,
   initialInventory,
+  initialKitchenWithdrawals,
   initialCustody,
   initialResidentFinance,
   initialCanteen,
@@ -933,6 +945,10 @@ export default function CenterDashboard({
   );
   const [inventory, setInventory] = useState(
     initialInventory ?? (persistent ? emptyInventory : demoInventory),
+  );
+  const [kitchenWithdrawals, setKitchenWithdrawals] = useState(
+    initialKitchenWithdrawals ??
+      (persistent ? emptyKitchenWithdrawals : demoKitchenWithdrawals),
   );
   const [custody, setCustody] = useState(
     initialCustody ?? (persistent ? emptyCustody : demoCustody),
@@ -1052,6 +1068,10 @@ export default function CenterDashboard({
   const canManageGate =
     activeUser.role === "admin" ||
     (activeUser.role === "staff" && Boolean(activeUser.canManageGate));
+  const canManageKitchenWithdrawals =
+    activeUser.role === "admin" ||
+    (activeUser.role === "staff" &&
+      Boolean(activeUser.canManageKitchenWithdrawals));
 
   // الشاشة لا تُعرض إلا إذا كانت هناك بيانات وصلاحية فعلية لعرضها،
   // حتى لا يصل المستخدم إلى تبويب فارغ.
@@ -1074,6 +1094,7 @@ export default function CenterDashboard({
       case "invoice-reports":
       case "sales":
       case "inventory":
+      case "kitchen-withdrawals":
       case "custody":
       case "meat-sales":
       case "resident-finance":
@@ -1420,6 +1441,7 @@ export default function CenterDashboard({
     treatment: "العلاج",
     rooms: "السكن والغرف",
     inventory: "مخزن الأغذية",
+    "kitchen-withdrawals": "سحب المطبخ",
     custody: "عهد الموظفين",
     "resident-finance": "حسابات النزلاء",
     canteen: "الكانتين",
@@ -1608,6 +1630,10 @@ export default function CenterDashboard({
                     ? "تسجيل الحضور والانصراف مع سجل زمني لكل موظف."
                   : view === "gate"
                     ? "تسجيل دخول وخروج النزلاء والموظفين والزوار مع سجل زمني لكل زيارة."
+                  : view === "kitchen-withdrawals"
+                    ? persistent
+                      ? "دفتر مستقل لوارد ومنصرف المطبخ، وأرصدته محسوبة من الحركات."
+                      : "دفتر تجريبي مستقل لوارد ومنصرف المطبخ."
                   : persistent
                     ? "إدارة السجلات والإقامة المحفوظة في قاعدة البيانات."
                     : "متابعة سجلات تجريبية وإدارة الإقامة."}
@@ -1882,6 +1908,16 @@ export default function CenterDashboard({
               onInventoryChange={setInventory}
             />
           )}
+
+          {view === "kitchen-withdrawals" &&
+            isScreenAllowed("kitchen-withdrawals") && (
+              <KitchenWithdrawalsPanel
+                bundle={kitchenWithdrawals}
+                persistent={persistent}
+                canManage={canManageKitchenWithdrawals}
+                onBundleChange={setKitchenWithdrawals}
+              />
+            )}
 
           {view === "custody" && isScreenAllowed("custody") && (
             viewTab === "center" ? (

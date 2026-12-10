@@ -60,6 +60,7 @@ export type DemoUser = {
   canManageCustody?: boolean;
   canManageMeatSales?: boolean;
   canManageGate?: boolean;
+  canManageKitchenWithdrawals?: boolean;
   allowedScreens?: string[];
 };
 
@@ -248,6 +249,7 @@ export const demoUsers: DemoUser[] = [
     canManageCustody: true,
     canManageMeatSales: true,
     canManageGate: true,
+    canManageKitchenWithdrawals: true,
   },
   {
     id: "staff-demo-1",
@@ -262,6 +264,7 @@ export const demoUsers: DemoUser[] = [
     canAccessClinic: false,
     canManageMeatSales: false,
     canManageGate: false,
+    canManageKitchenWithdrawals: true,
   },
   {
     id: "staff-demo-2",
@@ -276,6 +279,7 @@ export const demoUsers: DemoUser[] = [
     canManageCustody: false,
     canManageMeatSales: false,
     canManageGate: false,
+    canManageKitchenWithdrawals: false,
   },
   {
     id: "viewer-demo-1",
@@ -289,12 +293,14 @@ export const demoUsers: DemoUser[] = [
     canManageWarehouse: true,
     canManageCustody: true,
     canManageMeatSales: true,
+    canManageKitchenWithdrawals: true,
     allowedScreens: [
       "overview",
       "residents",
       "treatment",
       "rooms",
       "inventory",
+      "kitchen-withdrawals",
       "custody",
       "resident-finance",
       "canteen",

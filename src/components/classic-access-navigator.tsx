@@ -10,6 +10,7 @@ type ViewType =
   | "treatment"
   | "rooms"
   | "inventory"
+  | "kitchen-withdrawals"
   | "custody"
   | "resident-finance"
   | "canteen"
@@ -81,6 +82,7 @@ const classicColumns: MenuColumn[] = [
     headerColor: "green",
     items: [
       { label: "مخزن الأغذية", targetView: "inventory", itemColor: "green" },
+      { label: "سحب المطبخ", targetView: "kitchen-withdrawals", itemColor: "green" },
       { label: "عهد الموظفين", targetView: "custody", targetTab: "custody", itemColor: "green" },
       { label: "عهدة المركز", targetView: "custody", targetTab: "center", itemColor: "green" },
     ],

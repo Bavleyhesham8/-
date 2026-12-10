@@ -509,6 +509,7 @@ export async function updateStaffPermissionAction(
         canManageCustody: user.canManageCustody,
         canManageMeatSales: user.canManageMeatSales,
         canManageGate: user.canManageGate,
+        canManageKitchenWithdrawals: user.canManageKitchenWithdrawals,
         allowedScreens: user.allowedScreens,
       });
     return updated ?? null;
@@ -552,6 +553,7 @@ export async function updateUserRoleAndPermissionsAction(
     canManageCustody: z.boolean().default(false),
     canManageMeatSales: z.boolean().default(false),
     canManageGate: z.boolean().default(false),
+    canManageKitchenWithdrawals: z.boolean().default(false),
     allowedScreens: z
       .array(z.enum(DASHBOARD_SCREENS))
       .max(DASHBOARD_SCREENS.length)
@@ -583,6 +585,7 @@ export async function updateUserRoleAndPermissionsAction(
           canManageCustody: false,
           canManageMeatSales: false,
           canManageGate: false,
+          canManageKitchenWithdrawals: false,
         }
       : perms;
   const safeInventoryCategoryIds =
@@ -662,6 +665,7 @@ export async function updateUserRoleAndPermissionsAction(
         canManageCustody: user.canManageCustody,
         canManageMeatSales: user.canManageMeatSales,
         canManageGate: user.canManageGate,
+        canManageKitchenWithdrawals: user.canManageKitchenWithdrawals,
         allowedScreens: user.allowedScreens,
       });
     if (!updatedUser) {
@@ -709,7 +713,7 @@ export async function updateUserRoleAndPermissionsAction(
     entityId: savedUser.id,
     metadata: {
       fields:
-        "role,canEditResidents,canAccessClinic,canManageCanteen,canIssueInvoices,canManageWarehouse,canManageCustody,canManageMeatSales,canManageGate,allowedScreens,inventoryCategoryIds",
+        "role,canEditResidents,canAccessClinic,canManageCanteen,canIssueInvoices,canManageWarehouse,canManageCustody,canManageMeatSales,canManageGate,canManageKitchenWithdrawals,allowedScreens,inventoryCategoryIds",
     },
   });
   return {

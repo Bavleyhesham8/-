@@ -11,6 +11,7 @@ export const DASHBOARD_SCREENS = [
   "custody",
   "meat-sales",
   "inventory",
+  "kitchen-withdrawals",
   "resident-finance",
   "canteen-reports",
   "invoice-reports",
@@ -38,6 +39,7 @@ export const PERMISSION_SCREENS = {
   canManageCustody: "custody",
   canManageMeatSales: "meat-sales",
   canManageGate: "gate",
+  canManageKitchenWithdrawals: "kitchen-withdrawals",
 } as const satisfies Record<string, DashboardScreen>;
 
 export type OperationalPermission = keyof typeof PERMISSION_SCREENS;

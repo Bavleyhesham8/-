@@ -91,6 +91,12 @@ function createAuth() {
           defaultValue: false,
           input: false,
         },
+        canManageKitchenWithdrawals: {
+          type: "boolean",
+          required: false,
+          defaultValue: false,
+          input: false,
+        },
         allowedScreens: {
           type: "string",
           required: false,

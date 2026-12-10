@@ -36,6 +36,8 @@ const entityLabels: Record<string, string> = {
   userInventoryCategories: "صلاحيات مخزن الأغذية",
   inventoryItems: "أصناف مخزن الأغذية",
   inventoryMovements: "حركات مخزن الأغذية",
+  kitchenWithdrawalItems: "أصناف سحب المطبخ",
+  kitchenWithdrawalMovements: "حركات سحب المطبخ",
   legacyResidentHeaders: "سجلات حسابات النزلاء القديمة",
   legacyResidentDetails: "حركات حسابات النزلاء القديمة",
   refrigeratorItemCatalog: "دليل أصناف الثلاجة",

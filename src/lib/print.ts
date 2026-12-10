@@ -247,7 +247,7 @@ function copyStyles(targetDocument: Document) {
         -moz-osx-font-smoothing: auto !important;
         text-rendering: optimizeLegibility;
       }
-      .dashboard-print-area {
+      .dashboard-print-area:not(.thermal-receipt-print) {
         position: static !important;
         inset: auto !important;
         width: auto !important;
@@ -510,20 +510,23 @@ async function printClone(
 
   if (thermal) {
     // كروم يتجاهل size: 72mm auto، لذلك نقيس ارتفاع الإيصال ونمرر مقاسًا
-    // صريحًا للورقة. الحد الأدنى 80 مم يضمن أن يبقى الارتفاع أكبر من عرض
-    // الورق (72 مم) حتى لا يعتبره كروم/ويندوز صفحة عرضية ويطبع بالعرض.
+    // صريحًا للورق. نستخدم ارتفاع المحتوى الفعلي مع هامش أمان صغير، ونبقي
+    // الارتفاع أكبر من العرض قليلًا حتى لا يعتبره كروم/ويندوز صفحة عرضية.
+    // نقيس محتوى الإيصال نفسه فقط، لأن هوامش الحاوية تُلغى في الطباعة.
     const contentHeightPx = Math.max(
-      wrapper.scrollHeight,
-      wrapper.getBoundingClientRect().height,
       clone.scrollHeight,
+      clone.getBoundingClientRect().height,
       1,
     );
-    const heightMm = Math.max(
-      80,
-      Math.ceil((contentHeightPx * 25.4) / 96) + 4,
-    );
+    const contentHeightMm =
+      Math.ceil(((contentHeightPx * 25.4) / 96) * 10) / 10;
+    const heightMm = Math.max(contentHeightMm + 0.4, thermalWidthMm + 0.1);
     const pageStyle = frameDocument.createElement("style");
-    pageStyle.textContent = `@page { size: ${thermalWidthMm}mm ${heightMm}mm; margin: 0; }`;
+    pageStyle.textContent = `@page { size: ${thermalWidthMm}mm ${heightMm.toFixed(1)}mm; margin: 0; }
+      @media print {
+        html, body { margin: 0 !important; padding: 0 !important; }
+        body { width: ${thermalWidthMm}mm !important; }
+      }`;
     frameDocument.head.appendChild(pageStyle);
   }
 
