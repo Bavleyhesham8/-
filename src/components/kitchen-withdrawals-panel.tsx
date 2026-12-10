@@ -511,7 +511,7 @@ export default function KitchenWithdrawalsPanel({
   }
 
   return (
-    <section className="content-panel">
+    <section className="content-panel kitchen-withdrawals-panel">
       <PrintBrand
         title="دفتر سحب المطبخ"
         subtitle="الوارد والمنصرف — سجل مستقل عن مخزن الأغذية"
