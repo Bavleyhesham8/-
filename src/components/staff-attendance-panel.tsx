@@ -1,5 +1,7 @@
 "use client";
 
+import SearchableSelect from "@/components/searchable-select";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -202,7 +204,7 @@ export default function StaffAttendancePanel({
           <div className="min-w-0 flex-1">
             <p className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">الموظف المحدد</p>
             {role === "admin" || role === "viewer" ? (
-              <select
+              <SearchableSelect
                 aria-label="اختيار الموظف"
                 className="w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm font-semibold text-slate-800 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100 sm:max-w-md"
                 value={selectedEmployee || bundle.employees[0]?.employeeNumber.toString() || ""}
@@ -215,7 +217,7 @@ export default function StaffAttendancePanel({
                     {employee.employeeName}
                   </option>
                 ))}
-              </select>
+              </SearchableSelect>
             ) : (
               <p className="text-lg font-extrabold text-slate-900">
                 {bundle.employees.find((employee) => employee.employeeNumber === employeeNumber)?.employeeName ?? bundle.entries.find((entry) => entry.employeeNumber === employeeNumber)?.employeeName ?? "ملف الموظف المرتبط بحسابك"}

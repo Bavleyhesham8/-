@@ -1,5 +1,7 @@
 "use client";
 
+import SearchableSelect from "@/components/searchable-select";
+
 import {
   useEffect,
   useMemo,
@@ -698,7 +700,7 @@ function ResidentForm({
           )}
           <label className="form-field">
             الحالة
-            <select
+            <SearchableSelect
               value={draft.status}
               onChange={(event) =>
                 update("status", event.target.value as ResidentStatus)
@@ -706,11 +708,11 @@ function ResidentForm({
             >
               <option value="current">مقيم حاليًا</option>
               <option value="departed">غادر المركز</option>
-            </select>
+            </SearchableSelect>
           </label>
           <label className="form-field">
             الفيلا (N_V)
-            <select
+            <SearchableSelect
               value={draft.villa}
               onChange={(event) => update("villa", event.target.value)}
             >
@@ -732,7 +734,7 @@ function ResidentForm({
                   </option>
                 ) : null
               ))}
-            </select>
+            </SearchableSelect>
           </label>
           <label className="form-field">
             الغرفة

@@ -1,5 +1,7 @@
 ﻿"use client";
 
+import SearchableSelect from "@/components/searchable-select";
+
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   deleteLookupAction,
@@ -1226,10 +1228,10 @@ export default function LookupManagerPanel({
                 </div>
                 <label className="form-field lookup-governorate-filter no-print">
                   المحافظة
-                  <select value={selectedReportGovernorate} onChange={(event) => setSelectedReportGovernorate(event.target.value)}>
+                  <SearchableSelect value={selectedReportGovernorate} onChange={(event) => setSelectedReportGovernorate(event.target.value)}>
                     <option value="">كل المحافظات</option>
                     {governorateGroups.map((group) => <option key={group.governorate} value={group.governorate}>{group.governorate}</option>)}
-                  </select>
+                  </SearchableSelect>
                 </label>
                 <div className="governorate-report-groups">
                   {visibleGovernorateGroups.map((group) => (
@@ -1356,10 +1358,10 @@ export default function LookupManagerPanel({
                 <h3>تقرير الفيلا والغرف</h3>
                 <p>اختر فيلا لمعرفة الغرف والنزلاء المقيمين حاليًا.</p>
                 <label className="form-field">الفيلا
-                  <select value={selectedVilla} onChange={(event) => setSelectedVilla(event.target.value)}>
+                  <SearchableSelect value={selectedVilla} onChange={(event) => setSelectedVilla(event.target.value)}>
                     <option value="">اختر فيلا</option>
                     {villaOptions.map((villa) => <option key={villa} value={villa}>{formatVilla(villa)}</option>)}
-                  </select>
+                  </SearchableSelect>
                 </label>
                 {selectedVilla && (
                   <>

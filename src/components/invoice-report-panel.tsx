@@ -1,5 +1,7 @@
 "use client";
 
+import SearchableSelect from "@/components/searchable-select";
+
 import { useEffect, useId, useMemo, useState, type FormEvent } from "react";
 import { getInvoiceReportAction } from "@/app/actions/invoice-report";
 import { getDemoInvoiceReport } from "@/lib/invoice-report-demo-data";
@@ -339,7 +341,7 @@ export default function InvoiceReportPanel({
         <label>
           الصنف
           <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
-            <select
+            <SearchableSelect
               value={
                 availableItems.includes(filters.itemName)
                   ? filters.itemName
@@ -365,7 +367,7 @@ export default function InvoiceReportPanel({
                 </option>
               ))}
               <option value="__custom__">-- كتابة اسم صنف يدوياً --</option>
-            </select>
+            </SearchableSelect>
             {(isCustomItem || (!availableItems.includes(filters.itemName) && filters.itemName !== "")) && (
               <input
                 type="text"
@@ -386,15 +388,15 @@ export default function InvoiceReportPanel({
         </label>
         <label>
           طريقة الدفع
-          <select value={filters.saleType} onChange={(event) => setFilters((current) => ({ ...current, saleType: event.target.value as InvoiceReportFilters["saleType"] }))}>
+          <SearchableSelect value={filters.saleType} onChange={(event) => setFilters((current) => ({ ...current, saleType: event.target.value as InvoiceReportFilters["saleType"] }))}>
             <option value="all">كل المبيعات</option>
             <option value="resident">خصم من حساب النزيل</option>
             <option value="cash">بيع نقدي</option>
-          </select>
+          </SearchableSelect>
         </label>
         <label>
           فئة الصنف أو الفئة القديمة
-          <select
+          <SearchableSelect
             value={filters.categoryId ?? ""}
             onChange={(event) =>
               setFilters((current) => ({
@@ -411,7 +413,7 @@ export default function InvoiceReportPanel({
                 {category.name}
               </option>
             ))}
-          </select>
+          </SearchableSelect>
         </label>
         <button className="primary-button" type="submit" disabled={loading}>
           عرض التقرير

@@ -1,5 +1,7 @@
 "use client";
 
+import SearchableSelect from "@/components/searchable-select";
+
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   createMeatSaleAction,
@@ -1605,7 +1607,7 @@ export default function MeatSalesPanel({
           <form className="inventory-form sales-form" onSubmit={submitReceipt}>
             <label className="form-field">
               الصنف
-              <select
+              <SearchableSelect
                 required
                 value={receiptItemNumber}
                 onChange={(event) => {
@@ -1626,7 +1628,7 @@ export default function MeatSalesPanel({
                     {product.itemCategory} — {product.itemNumber}
                   </option>
                 ))}
-              </select>
+              </SearchableSelect>
             </label>
             <label className="form-field">
               كمية الوارد
@@ -1791,7 +1793,7 @@ export default function MeatSalesPanel({
               <div className="sales-line" key={index}>
                 <label className="form-field">
                   اسم الصنف
-                  <select
+                  <SearchableSelect
                     required
                     value={line.draft.itemNumber}
                     onChange={(event) =>
@@ -1817,7 +1819,7 @@ export default function MeatSalesPanel({
                         </option>
                       );
                     })}
-                  </select>
+                  </SearchableSelect>
                 </label>
                 <label className="form-field">
                   السعر (قابل للتعديل)
@@ -2055,7 +2057,7 @@ export default function MeatSalesPanel({
                         <div className="sales-line" key={index}>
                           <label className="form-field">
                             الصنف
-                            <select
+                            <SearchableSelect
                               required
                               value={line.itemNumber}
                               onChange={(event) =>
@@ -2071,7 +2073,7 @@ export default function MeatSalesPanel({
                                   {product.itemCategory} — {product.itemNumber}
                                 </option>
                               ))}
-                            </select>
+                            </SearchableSelect>
                           </label>
                           <label className="form-field">
                             السعر
@@ -2443,10 +2445,10 @@ export default function MeatSalesPanel({
           <form className="resident-report-filters" onSubmit={applyReportDates}>
             <label>
               الصنف
-              <select value={reportItemNumber} onChange={(event) => setReportItemNumber(event.target.value)}>
+              <SearchableSelect value={reportItemNumber} onChange={(event) => setReportItemNumber(event.target.value)}>
                 <option value="all">كل الأصناف</option>
                 {sales.products.map((product) => <option key={product.itemNumber} value={product.itemNumber}>{product.itemCategory}</option>)}
-              </select>
+              </SearchableSelect>
             </label>
             <label>
               من تاريخ

@@ -2310,6 +2310,153 @@ button:disabled {
   line-height: 1.6 !important;
 }
 
+/* تحكم حجم خط/محتوى الطباعة داخل شريط إعدادات الطباعة */
+.print-toolbar-scale {
+  gap: 7px;
+}
+
+.print-toolbar-scale input[type="range"] {
+  flex: 1;
+  min-width: 70px;
+  accent-color: #0f766e;
+  cursor: pointer;
+}
+
+.print-toolbar-scale output {
+  min-width: 40px;
+  border-radius: 7px;
+  background: var(--green-soft);
+  color: var(--green-dark);
+  padding: 3px 5px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.print-toolbar-scale-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.print-toolbar-scale-actions .secondary-button {
+  flex: 1;
+  min-height: 28px;
+  padding: 4px 6px;
+  font-size: 10px;
+}
+
+.print-toolbar-scale-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  overflow: hidden;
+  border: 1px dashed rgba(20, 89, 66, 0.28);
+  border-radius: 8px;
+  background: #f8fbf9;
+  color: var(--ink);
+  padding: 6px 8px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* قائمة اختيار قابلة للبحث تستخدم مع أي <select> في النظام */
+.searchable-select-popover {
+  position: fixed;
+  z-index: 12000;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(20, 89, 66, 0.2);
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 18px 45px rgba(7, 21, 16, 0.24);
+  color: var(--ink);
+  font-family: inherit;
+}
+
+.searchable-select-search {
+  flex: 0 0 auto;
+  border-bottom: 1px solid var(--line);
+  padding: 8px;
+}
+
+.searchable-select-search input {
+  width: 100%;
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f8fbf9;
+  color: var(--ink);
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.searchable-select-search input:focus {
+  border-color: #17694f;
+  outline: 2px solid rgba(23, 105, 79, 0.22);
+  outline-offset: 1px;
+}
+
+.searchable-select-list {
+  display: grid;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 5px;
+  gap: 1px;
+}
+
+.searchable-select-list:focus-visible {
+  outline: 2px solid rgba(23, 105, 79, 0.3);
+  outline-offset: -2px;
+}
+
+.searchable-select-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink);
+  padding: 8px 10px;
+  text-align: start;
+  font-size: 12px;
+  line-height: 1.55;
+  cursor: pointer;
+}
+
+.searchable-select-option[data-active="true"] {
+  background: var(--green-soft);
+}
+
+.searchable-select-option[aria-selected="true"] {
+  color: var(--green-dark);
+  font-weight: 800;
+}
+
+.searchable-select-option:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.searchable-select-check {
+  flex: 0 0 auto;
+  color: #0f766e;
+  font-weight: 900;
+}
+
+.searchable-select-empty {
+  margin: 0;
+  padding: 14px 10px;
+  color: var(--muted);
+  text-align: center;
+  font-size: 11px;
+}
+
+
 .thermal-print-button {
   border-color: #0f766e !important;
   color: #0f766e !important;
@@ -2818,6 +2965,15 @@ button:disabled {
   body.print-show-demo .gate-demo-note,
   body.print-show-demo .tracking-demo-note {
     display: block !important;
+  }
+}
+
+/* نسبة حجم محتوى الطباعة تُمرَّر من إعدادات الطباعة عبر المتغير --print-scale
+   على body. خاصية zoom تكبّر أو تصغّر الخط والجداول معًا وتبقي المحتوى
+   ملاصقًا لعرض الورقة، فتسمح بإظهار أعمدة أكثر داخل التقرير الطولي. */
+@media print {
+  .dashboard-print-area:not(.thermal-receipt-print) {
+    zoom: var(--print-scale, 1);
   }
 }
 

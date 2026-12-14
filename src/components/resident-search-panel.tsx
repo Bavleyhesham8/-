@@ -1,5 +1,7 @@
 "use client";
 
+import SearchableSelect from "@/components/searchable-select";
+
 import { useMemo, useState, type FormEvent } from "react";
 import PrintBrand from "@/components/print-brand";
 import { printCurrentView } from "@/lib/print";
@@ -282,7 +284,7 @@ export default function ResidentSearchPanel({ residents, persistent }: Props) {
         </label>
         <label>
           نوع الحدث
-          <select
+          <SearchableSelect
             value={filters.event}
             onChange={(event) =>
               setFilters((current) => ({
@@ -295,11 +297,11 @@ export default function ResidentSearchPanel({ residents, persistent }: Props) {
             <option value="entered">دخل خلال الفترة</option>
             <option value="exited">خرج خلال الفترة</option>
             <option value="stayed">كان مقيمًا خلال الفترة</option>
-          </select>
+          </SearchableSelect>
         </label>
         <label>
           الحالة
-          <select
+          <SearchableSelect
             value={filters.status}
             onChange={(event) =>
               setFilters((current) => ({
@@ -311,7 +313,7 @@ export default function ResidentSearchPanel({ residents, persistent }: Props) {
             <option value="all">الكل</option>
             <option value="current">مقيم حاليًا</option>
             <option value="departed">غادر</option>
-          </select>
+          </SearchableSelect>
         </label>
         <label>
           من تاريخ
@@ -341,7 +343,7 @@ export default function ResidentSearchPanel({ residents, persistent }: Props) {
         </label>
         <label>
           المحافظة
-          <select
+          <SearchableSelect
             value={filters.governorate}
             onChange={(event) =>
               setFilters((current) => ({
@@ -356,7 +358,7 @@ export default function ResidentSearchPanel({ residents, persistent }: Props) {
                 {governorate}
               </option>
             ))}
-          </select>
+          </SearchableSelect>
         </label>
         <label>
           الفيلا
@@ -374,7 +376,7 @@ export default function ResidentSearchPanel({ residents, persistent }: Props) {
         </label>
         <label>
           الكنيسة
-          <select
+          <SearchableSelect
             value={filters.church}
             onChange={(event) =>
               setFilters((current) => ({
@@ -389,7 +391,7 @@ export default function ResidentSearchPanel({ residents, persistent }: Props) {
                 {church}
               </option>
             ))}
-          </select>
+          </SearchableSelect>
         </label>
         <label>
           أب الاعتراف

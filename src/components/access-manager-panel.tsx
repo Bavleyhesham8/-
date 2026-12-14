@@ -1,5 +1,7 @@
 "use client";
 
+import SearchableSelect from "@/components/searchable-select";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { DemoUser } from "@/lib/demo-data";
@@ -281,7 +283,7 @@ export default function AccessManagerPanel({
               {/* محدد الرتبة الثلاثية */}
               <div className="flex items-center gap-2">
                 <span className="text-xs font-semibold text-slate-600">الرتبة:</span>
-                <select
+                <SearchableSelect
                   value={user.role}
                   onChange={(e) =>
                     handleUpdateUser(user, {
@@ -293,7 +295,7 @@ export default function AccessManagerPanel({
                   <option value="admin">👑 مدير عام (Admin)</option>
                   <option value="staff">💼 موظف تشغيلي (Staff)</option>
                   <option value="viewer">👁️ زائر ومستعرض بيانات (Viewer)</option>
-                </select>
+                </SearchableSelect>
                 {user.role !== "admin" && (
                   <button
                     type="button"

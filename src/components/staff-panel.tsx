@@ -1,5 +1,7 @@
 "use client";
 
+import SearchableSelect from "@/components/searchable-select";
+
 import { useState, type FormEvent } from "react";
 import {
   linkStaffAccountAction,
@@ -756,7 +758,7 @@ export default function StaffPanel({
               <form className="form-grid staff-inline-form" onSubmit={saveLeave}>
                 <label className="form-field">
                   الموظف
-                  <select
+                  <SearchableSelect
                     value={leaveEmployeeNumber}
                     onChange={(event) =>
                       setLeaveEmployeeNumber(event.target.value)
@@ -772,7 +774,7 @@ export default function StaffPanel({
                         {employee.employeeName} — {employee.employeeNumber}
                       </option>
                     ))}
-                  </select>
+                  </SearchableSelect>
                 </label>
                 <label className="form-field">
                   تاريخ النزول
@@ -842,7 +844,7 @@ export default function StaffPanel({
           <form className="form-grid staff-inline-form" onSubmit={saveAccountLink}>
             <label className="form-field">
               حساب الدخول
-              <select
+              <SearchableSelect
                 value={selectedAccountId}
                 onChange={(event) => {
                   const userId = event.target.value;
@@ -867,11 +869,11 @@ export default function StaffPanel({
                       {user.name} {user.email ? `— ${user.email}` : ""}
                     </option>
                   ))}
-              </select>
+              </SearchableSelect>
             </label>
             <label className="form-field">
               ملف «تحديث البيانات»
-              <select
+              <SearchableSelect
                 value={linkedProfileNumber}
                 onChange={(event) => setLinkedProfileNumber(event.target.value)}
                 required
@@ -887,11 +889,11 @@ export default function StaffPanel({
                     {profile.profileNumber}
                   </option>
                 ))}
-              </select>
+              </SearchableSelect>
             </label>
             <label className="form-field">
               سجل «الموظفين» للإجازات
-              <select
+              <SearchableSelect
                 value={linkedEmployeeNumber}
                 onChange={(event) =>
                   setLinkedEmployeeNumber(event.target.value)
@@ -907,7 +909,7 @@ export default function StaffPanel({
                     {employee.employeeName} — {employee.employeeNumber}
                   </option>
                 ))}
-              </select>
+              </SearchableSelect>
             </label>
             <button
               className="primary-button"

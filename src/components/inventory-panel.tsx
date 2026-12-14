@@ -1,5 +1,7 @@
 "use client";
 
+import SearchableSelect from "@/components/searchable-select";
+
 import { useMemo, useState, type FormEvent } from "react";
 import {
   deleteInventoryItemAction,
@@ -888,7 +890,7 @@ export default function InventoryPanel({
           </div>
           <label className="form-field">
             الصنف
-            <select
+            <SearchableSelect
               required
               value={movementItemId}
               onChange={(event) => setMovementItemId(event.target.value)}
@@ -899,11 +901,11 @@ export default function InventoryPanel({
                   {item.name}
                 </option>
               ))}
-            </select>
+            </SearchableSelect>
           </label>
           <label className="form-field">
             نوع الحركة
-            <select
+            <SearchableSelect
               value={movementDirection}
               onChange={(event) => {
                 const direction =
@@ -916,7 +918,7 @@ export default function InventoryPanel({
             >
               <option value="in">وارد</option>
               <option value="out">منصرف</option>
-            </select>
+            </SearchableSelect>
           </label>
           <label className="form-field">
             الكمية
@@ -1160,10 +1162,10 @@ export default function InventoryPanel({
           </div>
           <div className="filter-list no-print" aria-label="تصفية تقرير المخزون">
             <label className="form-field">الصنف
-              <select value={reportItemId} onChange={(event) => setReportItemId(event.target.value)}>
+              <SearchableSelect value={reportItemId} onChange={(event) => setReportItemId(event.target.value)}>
                 <option value="all">كل الأصناف</option>
                 {items.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-              </select>
+              </SearchableSelect>
             </label>
             <label className="form-field">من تاريخ<input type="date" value={reportStart} onChange={(event) => setReportStart(event.target.value)} /></label>
             <label className="form-field">إلى تاريخ<input type="date" value={reportEnd} onChange={(event) => setReportEnd(event.target.value)} /></label>

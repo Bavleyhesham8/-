@@ -1,5 +1,7 @@
 "use client";
 
+import SearchableSelect from "@/components/searchable-select";
+
 import { useMemo, useState, type FormEvent } from "react";
 import {
   createCustodyIssueAction,
@@ -647,7 +649,7 @@ export default function CustodyPanel({
           <div className="custody-issue-fields">
             <label>
               <span>الموظف المستلم</span>
-              <select
+              <SearchableSelect
                 value={employeeNumber}
                 onChange={(event) => setEmployeeNumber(event.target.value)}
                 required
@@ -661,7 +663,7 @@ export default function CustodyPanel({
                     {employee.employeeName} — {employee.employeeNumber}
                   </option>
                 ))}
-              </select>
+              </SearchableSelect>
             </label>
             <label>
               <span>تاريخ العهدة</span>
@@ -829,7 +831,7 @@ export default function CustodyPanel({
             {actionTarget.kind === "transfer" && (
               <label>
                 <span>الموظف الجديد</span>
-                <select
+                <SearchableSelect
                   value={targetEmployeeNumber}
                   onChange={(event) =>
                     setTargetEmployeeNumber(event.target.value)
@@ -860,7 +862,7 @@ export default function CustodyPanel({
                         {employee.employeeName}
                       </option>
                     ))}
-                </select>
+                </SearchableSelect>
               </label>
             )}
             {actionTarget.kind === "void" && (

@@ -1,5 +1,7 @@
 "use client";
 
+import SearchableSelect from "@/components/searchable-select";
+
 import { useMemo, useState, type FormEvent } from "react";
 import {
   deleteKitchenWithdrawalItemAction,
@@ -678,7 +680,7 @@ export default function KitchenWithdrawalsPanel({
           </div>
           <label className="form-field">
             الصنف
-            <select
+            <SearchableSelect
               required
               value={movementItemId}
               onChange={(event) => setMovementItemId(event.target.value)}
@@ -702,11 +704,11 @@ export default function KitchenWithdrawalsPanel({
                   {!item.active ? " (موقوف)" : ""}
                 </option>
               ))}
-            </select>
+            </SearchableSelect>
           </label>
           <label className="form-field">
             نوع الحركة
-            <select
+            <SearchableSelect
               value={movementDirection}
               onChange={(event) =>
                 setMovementDirection(
@@ -716,7 +718,7 @@ export default function KitchenWithdrawalsPanel({
             >
               <option value="in">وارد</option>
               <option value="out">منصرف</option>
-            </select>
+            </SearchableSelect>
           </label>
           <label className="form-field">
             الكمية
@@ -910,7 +912,7 @@ export default function KitchenWithdrawalsPanel({
       <div className="filter-list no-print">
         <label className="form-field">
           الصنف
-          <select
+          <SearchableSelect
             value={filterItemId}
             onChange={(event) => setFilterItemId(event.target.value)}
           >
@@ -920,11 +922,11 @@ export default function KitchenWithdrawalsPanel({
                 {item.name}
               </option>
             ))}
-          </select>
+          </SearchableSelect>
         </label>
         <label className="form-field">
           نوع الحركة
-          <select
+          <SearchableSelect
             value={filterDirection}
             onChange={(event) =>
               setFilterDirection(event.target.value as MovementKindFilter)
@@ -933,7 +935,7 @@ export default function KitchenWithdrawalsPanel({
             <option value="all">الكل</option>
             <option value="in">وارد</option>
             <option value="out">منصرف</option>
-          </select>
+          </SearchableSelect>
         </label>
         <label className="form-field">
           من تاريخ

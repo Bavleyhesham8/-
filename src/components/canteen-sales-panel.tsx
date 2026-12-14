@@ -1,5 +1,7 @@
 "use client";
 
+import SearchableSelect from "@/components/searchable-select";
+
 import PrintBrand from "@/components/print-brand";
 import BarcodeScannerModal from "@/components/barcode-scanner-modal";
 import {
@@ -1006,7 +1008,7 @@ export default function CanteenSalesPanel({
         <form className="inventory-form sales-form" onSubmit={submitInvoice}>
           <label className="form-field">
             نمط البيع
-            <select
+            <SearchableSelect
               value={saleMode}
               onChange={(event) => {
                 const next = event.target.value === "grouped" ? "grouped" : "single";
@@ -1018,11 +1020,11 @@ export default function CanteenSalesPanel({
             >
               <option value="single">بيع مفرد — صنف واحد</option>
               <option value="grouped">بيع مجمّع — عدة أصناف</option>
-            </select>
+            </SearchableSelect>
           </label>
           <label className="form-field">
             طريقة البيع
-            <select
+            <SearchableSelect
               value={saleType}
               onChange={(event) => {
                 const next = event.target.value === "cash" ? "cash" : "resident";
@@ -1031,7 +1033,7 @@ export default function CanteenSalesPanel({
             >
               <option value="resident">على حساب نزيل</option>
               <option value="cash">بيع نقدي</option>
-            </select>
+            </SearchableSelect>
           </label>
           {saleType === "resident" && (
             <label className="form-field">
@@ -1066,7 +1068,7 @@ export default function CanteenSalesPanel({
 
           <label className="form-field">
             تصفية الأصناف بالفئة
-            <select
+            <SearchableSelect
               value={saleCategoryFilter}
               onChange={(event) => setSaleCategoryFilter(event.target.value)}
             >
@@ -1076,7 +1078,7 @@ export default function CanteenSalesPanel({
                   {category.name}
                 </option>
               ))}
-            </select>
+            </SearchableSelect>
           </label>
 
           <div className="form-field">
@@ -1110,7 +1112,7 @@ export default function CanteenSalesPanel({
               <div className="sales-line" key={index}>
                 <label className="form-field">
                   الصنف
-                  <select
+                  <SearchableSelect
                     required
                     value={line.draft.catalogId}
                     onChange={(event) => {
@@ -1138,7 +1140,7 @@ export default function CanteenSalesPanel({
                           {item.categoryName ? ` — ${item.categoryName}` : ""}
                         </option>
                       ))}
-                  </select>
+                  </SearchableSelect>
                 </label>
                 <label className="form-field">
                   الكمية
@@ -1155,7 +1157,7 @@ export default function CanteenSalesPanel({
                 </label>
                 <label className="form-field">
                   فئة الصنف
-                  <select
+                  <SearchableSelect
                     required
                     value={line.draft.categoryId}
                     onChange={(event) =>
@@ -1168,12 +1170,12 @@ export default function CanteenSalesPanel({
                         {category.name}
                       </option>
                     ))}
-                  </select>
+                  </SearchableSelect>
                 </label>
                 {saleMode === "grouped" && (
                   <label className="form-field">
                     فئة المصدر القديمة
-                    <select
+                    <SearchableSelect
                       value={line.draft.alternateCategory}
                       onChange={(event) =>
                         updateDraftLine(index, {
@@ -1189,7 +1191,7 @@ export default function CanteenSalesPanel({
                           </option>
                         ) : null,
                       )}
-                    </select>
+                    </SearchableSelect>
                   </label>
                 )}
                 <span className="sales-line-total">
@@ -1339,7 +1341,7 @@ export default function CanteenSalesPanel({
             </div>
             <label className="form-field">
               فئة الصنف *
-              <select
+              <SearchableSelect
                 required
                 value={itemCategoryId}
                 onChange={(event) => setItemCategoryId(event.target.value)}
@@ -1350,11 +1352,11 @@ export default function CanteenSalesPanel({
                     {category.name}
                   </option>
                 ))}
-              </select>
+              </SearchableSelect>
             </label>
             <label className="form-field">
               صنف المخزون المرتبط
-              <select
+              <SearchableSelect
                 value={itemStockNumber}
                 onChange={(event) => {
                   const val = event.target.value;
@@ -1377,7 +1379,7 @@ export default function CanteenSalesPanel({
                     {item.name} — سعر المخزن: {item.price} ج.م (رقم {item.itemNumber})
                   </option>
                 ))}
-              </select>
+              </SearchableSelect>
             </label>
             <label className="toggle-label">
               <input
@@ -1424,7 +1426,7 @@ export default function CanteenSalesPanel({
             </label>
             <label className="form-field">
               تصفية بالفئة
-              <select
+              <SearchableSelect
                 value={catalogCategoryFilter}
                 onChange={(event) => setCatalogCategoryFilter(event.target.value)}
               >
@@ -1434,7 +1436,7 @@ export default function CanteenSalesPanel({
                     {category.name}
                   </option>
                 ))}
-              </select>
+              </SearchableSelect>
             </label>
           </div>
           <div className="table-wrap">
@@ -1608,7 +1610,7 @@ export default function CanteenSalesPanel({
           <div className="canteen-report-filters sales-history-filters">
             <label>
               النزيل
-              <select
+              <SearchableSelect
                 value={historyResidentId}
                 onChange={(event) => setHistoryResidentId(event.target.value)}
               >
@@ -1623,11 +1625,11 @@ export default function CanteenSalesPanel({
                     {resident.name}
                   </option>
                 ))}
-              </select>
+              </SearchableSelect>
             </label>
             <label>
               الصنف
-              <select
+              <SearchableSelect
                 value={historyItemName}
                 onChange={(event) => setHistoryItemName(event.target.value)}
               >
@@ -1637,11 +1639,11 @@ export default function CanteenSalesPanel({
                     {name}
                   </option>
                 ))}
-              </select>
+              </SearchableSelect>
             </label>
             <label>
               الفئة
-              <select
+              <SearchableSelect
                 value={historyCategoryId}
                 onChange={(event) => setHistoryCategoryId(event.target.value)}
               >
@@ -1651,11 +1653,11 @@ export default function CanteenSalesPanel({
                     {category.name}
                   </option>
                 ))}
-              </select>
+              </SearchableSelect>
             </label>
             <label>
               نوع البيع
-              <select
+              <SearchableSelect
                 value={historySaleType}
                 onChange={(event) =>
                   setHistorySaleType(
@@ -1670,7 +1672,7 @@ export default function CanteenSalesPanel({
                 <option value="all">النقدي والحساب</option>
                 <option value="cash">بيع نقدي</option>
                 <option value="resident">على حساب نزيل</option>
-              </select>
+              </SearchableSelect>
             </label>
             <label>
               من تاريخ

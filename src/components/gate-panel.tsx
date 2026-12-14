@@ -1,5 +1,7 @@
 "use client";
 
+import SearchableSelect from "@/components/searchable-select";
+
 import { useMemo, useState, type FormEvent } from "react";
 import {
   createGateVisitAction,
@@ -776,7 +778,7 @@ export default function GatePanel({ bundle, persistent, canManage }: Props) {
             <div className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50/60 p-4 sm:grid-cols-2">
               <label className="flex flex-col gap-1.5 text-sm font-semibold text-slate-700">
                 الوظيفة / الصفة
-                <select
+                <SearchableSelect
                   className="rounded-lg border border-slate-300 bg-white px-3 py-2.5"
                   value={jobSelection}
                   onChange={(event) => {
@@ -795,7 +797,7 @@ export default function GatePanel({ bundle, persistent, canManage }: Props) {
                     </option>
                   ))}
                   <option value={OTHER_OPTION}>أخرى (اكتبها)</option>
-                </select>
+                </SearchableSelect>
                 {jobSelection === OTHER_OPTION && (
                   <input
                     className="rounded-lg border border-slate-300 bg-white px-3 py-2.5"
@@ -818,7 +820,7 @@ export default function GatePanel({ bundle, persistent, canManage }: Props) {
               </label>
               <label className="flex flex-col gap-1.5 text-sm font-semibold text-slate-700">
                 نوع السيارة
-                <select
+                <SearchableSelect
                   className="rounded-lg border border-slate-300 bg-white px-3 py-2.5"
                   value={carTypeSelection}
                   onChange={(event) => setCarTypeSelection(event.target.value)}
@@ -831,7 +833,7 @@ export default function GatePanel({ bundle, persistent, canManage }: Props) {
                     </option>
                   ))}
                   <option value={OTHER_OPTION}>أخرى (اكتبها)</option>
-                </select>
+                </SearchableSelect>
                 {carTypeSelection === OTHER_OPTION && (
                   <input
                     className="rounded-lg border border-slate-300 bg-white px-3 py-2.5"
@@ -996,7 +998,7 @@ export default function GatePanel({ bundle, persistent, canManage }: Props) {
               value={historySearch}
               onChange={(event) => setHistorySearch(event.target.value)}
             />
-            <select
+            <SearchableSelect
               className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
               value={historyKind}
               onChange={(event) =>
@@ -1007,8 +1009,8 @@ export default function GatePanel({ bundle, persistent, canManage }: Props) {
               <option value="resident">النزلاء</option>
               <option value="employee">الموظفون</option>
               <option value="visitor">الزوار</option>
-            </select>
-            <select
+            </SearchableSelect>
+            <SearchableSelect
               className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
               value={historyJob}
               onChange={(event) => setHistoryJob(event.target.value)}
@@ -1019,7 +1021,7 @@ export default function GatePanel({ bundle, persistent, canManage }: Props) {
                   {job}
                 </option>
               ))}
-            </select>
+            </SearchableSelect>
             <input
               className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
               type="date"
@@ -1183,7 +1185,7 @@ export default function GatePanel({ bundle, persistent, canManage }: Props) {
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <label className="flex flex-col gap-1.5 text-sm font-semibold text-slate-700">
                 الوظيفة / الصفة
-                <select
+                <SearchableSelect
                   className="rounded-lg border border-slate-300 bg-white px-3 py-2.5"
                   value={editJobSelection}
                   onChange={(event) => setEditJobSelection(event.target.value)}
@@ -1195,7 +1197,7 @@ export default function GatePanel({ bundle, persistent, canManage }: Props) {
                     </option>
                   ))}
                   <option value={OTHER_OPTION}>أخرى (اكتبها)</option>
-                </select>
+                </SearchableSelect>
                 {editJobSelection === OTHER_OPTION && (
                   <input
                     className="rounded-lg border border-slate-300 bg-white px-3 py-2.5"
@@ -1216,7 +1218,7 @@ export default function GatePanel({ bundle, persistent, canManage }: Props) {
               </label>
               <label className="flex flex-col gap-1.5 text-sm font-semibold text-slate-700">
                 نوع السيارة
-                <select
+                <SearchableSelect
                   className="rounded-lg border border-slate-300 bg-white px-3 py-2.5"
                   value={editCarTypeSelection}
                   onChange={(event) =>
@@ -1230,7 +1232,7 @@ export default function GatePanel({ bundle, persistent, canManage }: Props) {
                     </option>
                   ))}
                   <option value={OTHER_OPTION}>أخرى (اكتبها)</option>
-                </select>
+                </SearchableSelect>
                 {editCarTypeSelection === OTHER_OPTION && (
                   <input
                     className="rounded-lg border border-slate-300 bg-white px-3 py-2.5"

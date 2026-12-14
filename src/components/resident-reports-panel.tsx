@@ -1,5 +1,7 @@
 "use client";
 
+import SearchableSelect from "@/components/searchable-select";
+
 import { useMemo, useState, type FormEvent } from "react";
 import PrintBrand from "@/components/print-brand";
 import { printCurrentView } from "@/lib/print";
@@ -398,7 +400,7 @@ export default function ResidentReportsPanel({
         </label>
         <label>
           المحافظة
-          <select
+          <SearchableSelect
             value={filters.governorate}
             onChange={(event) =>
               setFilters((current) => ({
@@ -413,7 +415,7 @@ export default function ResidentReportsPanel({
                 {governorate}
               </option>
             ))}
-          </select>
+          </SearchableSelect>
         </label>
         <label>
           الفيلا
@@ -431,7 +433,7 @@ export default function ResidentReportsPanel({
         </label>
         <label>
           الحالة
-          <select
+          <SearchableSelect
             value={filters.status}
             onChange={(event) =>
               setFilters((current) => ({
@@ -443,7 +445,7 @@ export default function ResidentReportsPanel({
             <option value="all">الكل</option>
             <option value="current">مقيم حاليًا</option>
             <option value="departed">غادر</option>
-          </select>
+          </SearchableSelect>
         </label>
         <label>
           من تاريخ الدخول

@@ -1,5 +1,7 @@
 "use client";
 
+import SearchableSelect from "@/components/searchable-select";
+
 import { useEffect, useId, useMemo, useState, type FormEvent } from "react";
 import { getCanteenReportAction } from "@/app/actions/canteen-report";
 import {
@@ -347,7 +349,7 @@ export default function CanteenReportPanel({
         </label>
         <label>
           الصنف
-          <select
+          <SearchableSelect
             value={filters.itemNumber ?? ""}
             onChange={(event) =>
               setFilters((current) => ({
@@ -364,11 +366,11 @@ export default function CanteenReportPanel({
                 {product.name}
               </option>
             ))}
-          </select>
+          </SearchableSelect>
         </label>
         <label>
           نوع الحركة
-          <select
+          <SearchableSelect
             value={filters.direction}
             onChange={(event) =>
               setFilters((current) => ({
@@ -380,7 +382,7 @@ export default function CanteenReportPanel({
             <option value="all">الوارد والمنصرف</option>
             <option value="in">الوارد فقط</option>
             <option value="out">المنصرف فقط</option>
-          </select>
+          </SearchableSelect>
         </label>
         <label>
           النزيل / المستلم

@@ -1,5 +1,7 @@
 "use client";
 
+import SearchableSelect from "@/components/searchable-select";
+
 import { useMemo, useState } from "react";
 import type { AuditLogEntry } from "@/lib/audit-log-types";
 
@@ -182,7 +184,7 @@ export default function AuditLogPanel({ entries, onRefresh }: Props) {
         </label>
         <label className="form-field">
           العملية
-          <select
+          <SearchableSelect
             value={action}
             onChange={(event) => setAction(event.target.value)}
           >
@@ -192,7 +194,7 @@ export default function AuditLogPanel({ entries, onRefresh }: Props) {
                 {actionLabels[option] ?? option}
               </option>
             ))}
-          </select>
+          </SearchableSelect>
         </label>
         {(search || action !== "all") && (
           <button

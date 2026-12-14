@@ -1,5 +1,7 @@
 "use client";
 
+import SearchableSelect from "@/components/searchable-select";
+
 import { useMemo, useState, type FormEvent } from "react";
 import {
   deleteCanteenProductAction,
@@ -689,7 +691,7 @@ export default function CanteenPanel({
           </div>
           <label className="form-field">
             الصنف
-            <select
+            <SearchableSelect
               value={incomingItemNumber}
               required
               onChange={(event) => {
@@ -717,7 +719,7 @@ export default function CanteenPanel({
                 </option>
               ))}
               <option value="new">+ صنف جديد (كتابة اسم جديد)...</option>
-            </select>
+            </SearchableSelect>
           </label>
           {incomingItemNumber === "new" && (
             <label className="form-field">

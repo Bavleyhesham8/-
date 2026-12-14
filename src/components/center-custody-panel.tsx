@@ -1,5 +1,7 @@
 "use client";
 
+import SearchableSelect from "@/components/searchable-select";
+
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   deleteCenterCustodyTransactionAction,
@@ -629,7 +631,7 @@ export default function CenterCustodyPanel({
           <form className="inventory-form no-print" onSubmit={submitExpense}>
             <label className="form-field">
               نوع البيان
-              <select
+              <SearchableSelect
                 value={expenseKind}
                 onChange={(event) => {
                   const nextKind =
@@ -645,7 +647,7 @@ export default function CenterCustodyPanel({
                 <option value="resident" disabled={!residents.length}>
                   مصاريف النزلاء
                 </option>
-              </select>
+              </SearchableSelect>
             </label>
             {expenseKind === "free" ? (
               <label className="form-field">
@@ -864,7 +866,7 @@ export default function CenterCustodyPanel({
               {editingTransaction.kind === "expense" && (
                 <label className="form-field">
                   نوع البيان
-                  <select
+                  <SearchableSelect
                     value={editExpenseKind}
                     onChange={(event) => {
                       const nextKind =
@@ -882,7 +884,7 @@ export default function CenterCustodyPanel({
                     <option value="resident" disabled={!residents.length}>
                       مصاريف النزلاء
                     </option>
-                  </select>
+                  </SearchableSelect>
                 </label>
               )}
               {editingTransaction.kind === "expense" &&
@@ -1018,7 +1020,7 @@ export default function CenterCustodyPanel({
         </label>
         <label className="form-field">
           نوع الحركة
-          <select
+          <SearchableSelect
             value={movementKindFilter}
             onChange={(event) =>
               setMovementKindFilter(
@@ -1032,7 +1034,7 @@ export default function CenterCustodyPanel({
             <option value="all">كل الحركات</option>
             <option value="expense">المصروفات فقط</option>
             <option value="replenishment">حركات التجديد فقط</option>
-          </select>
+          </SearchableSelect>
         </label>
       </div>
       {loading ? (

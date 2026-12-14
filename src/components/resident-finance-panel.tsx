@@ -1,5 +1,7 @@
 "use client";
 
+import SearchableSelect from "@/components/searchable-select";
+
 import { useMemo, useState, type FormEvent } from "react";
 import {
   createResidentFinanceHeaderAction,
@@ -474,17 +476,17 @@ export default function ResidentFinancePanel({
           <form className="resident-deposit-form" onSubmit={submitReceipt}>
             <label className="form-field">
               نوع الإيداع
-              <select value={depositKind} onChange={(event) => {
+              <SearchableSelect value={depositKind} onChange={(event) => {
                 setDepositKind(event.target.value as "account" | "stay");
                 setSelectedStayId("");
               }}>
                 <option value="account">إيداع في حساب النزيل</option>
                 <option value="stay">إيداع إقامة</option>
-              </select>
+              </SearchableSelect>
             </label>
             <label className="form-field">
               النزيل
-              <select
+              <SearchableSelect
                 required
                 value={selectedDepositResidentId}
                 onChange={(event) => {
@@ -501,15 +503,15 @@ export default function ResidentFinancePanel({
                     {resident.name} — {resident.fileNumber || resident.residentNumber}
                   </option>
                 ))}
-              </select>
+              </SearchableSelect>
             </label>
             {depositKind === "stay" && <>
               <label className="form-field">
                 الإقامة المرتبطة
-                <select required value={selectedStayId} onChange={(event) => setSelectedStayId(event.target.value)}>
+                <SearchableSelect required value={selectedStayId} onChange={(event) => setSelectedStayId(event.target.value)}>
                   <option value="">اختر الإقامة</option>
                   {residentStays.map((stay) => <option key={stay.id} value={stay.id}>{stay.admissionDate}{stay.exitDate ? ` — ${stay.exitDate}` : " — إقامة حالية"} {[stay.villa, stay.room].filter(Boolean).join(" / ")}</option>)}
-                </select>
+                </SearchableSelect>
               </label>
               <label className="form-field">
                 رقم الإيصال

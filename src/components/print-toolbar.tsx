@@ -15,6 +15,17 @@ import {
   type ThermalPaperWidthMm,
   type ThermalPrintSettings,
 } from "@/lib/thermal-print-settings";
+import {
+  DEFAULT_PRINT_SCALE,
+  MAX_PRINT_SCALE,
+  MIN_PRINT_SCALE,
+  PRINT_SCALE_STEP,
+  applyPrintScaleToBody,
+  getPrintScaleServerSnapshot,
+  readPrintScale,
+  subscribePrintScale,
+  writePrintScale,
+} from "@/lib/print-scale";
 
 type Orientation = "portrait" | "landscape";
 type PrintSection = "both" | "summary" | "detail";
@@ -31,11 +42,20 @@ export default function PrintToolbar() {
     readThermalPrintSettings,
     getThermalPrintServerSnapshot,
   );
+  const printScale = useSyncExternalStore(
+    subscribePrintScale,
+    readPrintScale,
+    getPrintScaleServerSnapshot,
+  );
   const [sortPrefs, setSortPrefs] = useSortPreferences();
 
   function updateThermalSettings(patch: Partial<ThermalPrintSettings>) {
     writeThermalPrintSettings({ ...thermalSettings, ...patch });
   }
+
+  useEffect(() => {
+    applyPrintScaleToBody(printScale);
+  }, [printScale]);
 
   useEffect(() => {
     document.body.classList.toggle("print-hide-brand", !showBrand);
@@ -149,6 +169,64 @@ export default function PrintToolbar() {
               <option value="detail">التفاصيل فقط</option>
             </select>
           </label>
+
+          <div className="print-toolbar-section">
+            <p className="print-toolbar-title">
+              حجم خط الطباعة وعرض الأعمدة
+            </p>
+            <label className="print-toolbar-option print-toolbar-scale">
+              <span>حجم المحتوى</span>
+              <input
+                type="range"
+                min={Math.round(MIN_PRINT_SCALE * 100)}
+                max={Math.round(MAX_PRINT_SCALE * 100)}
+                step={Math.round(PRINT_SCALE_STEP * 100)}
+                value={Math.round(printScale * 100)}
+                onChange={(event) =>
+                  writePrintScale(Number(event.target.value) / 100)
+                }
+                aria-label="حجم خط ومحتوى الطباعة"
+              />
+              <output>{Math.round(printScale * 100)}%</output>
+            </label>
+            <div className="print-toolbar-scale-actions">
+              <button
+                className="secondary-button"
+                type="button"
+                disabled={printScale <= MIN_PRINT_SCALE}
+                onClick={() => writePrintScale(printScale - PRINT_SCALE_STEP)}
+              >
+                − تصغير الخط
+              </button>
+              <button
+                className="secondary-button"
+                type="button"
+                onClick={() => writePrintScale(DEFAULT_PRINT_SCALE)}
+              >
+                الحجم الطبيعي
+              </button>
+              <button
+                className="secondary-button"
+                type="button"
+                disabled={printScale >= MAX_PRINT_SCALE}
+                onClick={() => writePrintScale(printScale + PRINT_SCALE_STEP)}
+              >
+                + تكبير الخط
+              </button>
+            </div>
+            <div className="print-toolbar-scale-preview" aria-hidden="true">
+              <span style={{ zoom: printScale }}>
+                مثال: صنف — 250.00 ج.م
+              </span>
+            </div>
+            <p className="print-toolbar-hint">
+              لو تقرير طولي وبعض الأعمدة لا تظهر في الورقة، صغّر النسبة حتى
+              تدخل كل الأعمدة في العرض. النسبة 100% هي الحجم الطبيعي، ويمكن
+              التكبير لأكثر منها عند الطباعة على ورق أكبر. تُطبَّق النسبة على
+              «طباعة الشاشة» وعلى الطباعة المباشرة Ctrl+P، ولا تؤثر على
+              الإيصالات الحرارية لأن لها إعداد حجم مستقل.
+            </p>
+          </div>
 
           <div className="print-toolbar-section">
             <p className="print-toolbar-title">

@@ -1,5 +1,7 @@
 "use client";
 
+import SearchableSelect from "@/components/searchable-select";
+
 import { useMemo, useState, type FormEvent } from "react";
 import PrintBrand from "@/components/print-brand";
 import { printCurrentView } from "@/lib/print";
@@ -791,7 +793,7 @@ export default function GlobalTrackingPanel({
         </label>
         <label>
           الوحدة
-          <select
+          <SearchableSelect
             value={filters.module}
             onChange={(event) =>
               setFilters((current) => ({
@@ -806,11 +808,11 @@ export default function GlobalTrackingPanel({
                 {moduleLabels[module]}
               </option>
             ))}
-          </select>
+          </SearchableSelect>
         </label>
         <label>
           نوع الحركة
-          <select
+          <SearchableSelect
             value={filters.direction}
             onChange={(event) =>
               setFilters((current) => ({
@@ -823,7 +825,7 @@ export default function GlobalTrackingPanel({
             <option value="in">وارد</option>
             <option value="out">منصرف</option>
             <option value="neutral">تسوية</option>
-          </select>
+          </SearchableSelect>
         </label>
         <label>
           بحث بالصنف أو البيان
