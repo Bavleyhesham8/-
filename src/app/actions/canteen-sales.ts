@@ -67,7 +67,7 @@ const invoiceSchema = z.object({
   saleType: z.enum(["resident", "cash"]),
   residentId: z.string().uuid().nullable(),
   invoiceDate: dateSchema,
-  initialPayment: z.number().int().min(0).max(1_000_000_000),
+  initialPayment: z.number().finite().min(0).max(1_000_000_000),
   items: z
     .array(
       z.object({
@@ -589,8 +589,7 @@ export async function createResidentInvoiceAction(
 
     const items = parsed.data.items.map((inputItem) => {
       const catalog = catalogById.get(inputItem.catalogId)!;
-      const rawTotal = catalog.price * inputItem.quantity;
-      const total = Math.round(rawTotal);
+      const total = catalog.price * inputItem.quantity;
       return {
         ...inputItem,
         name: catalog.name,
@@ -598,25 +597,21 @@ export async function createResidentInvoiceAction(
         total,
         canteenItemNumber: catalog.canteenItemNumber,
         categoryText: inputItem.alternateCategory,
-        validTotal:
-          Number.isFinite(rawTotal) &&
-          total > 0 &&
-          Math.abs(rawTotal - total) <= 1e-8,
+        validTotal: Number.isFinite(total) && total > 0,
       };
     });
     if (items.some((item) => !item.validTotal)) {
       return {
-        error:
-          "إجمالي كل بند يجب أن يكون عددًا صحيحًا كما في حقل الاجمالى الأصلي.",
+        error: "تحقق من صحة السعر والكمية في كل بند.",
       } as const;
     }
     const total = items.reduce((sum, item) => sum + item.total, 0);
-    if (parsed.data.initialPayment > total) {
+    if (parsed.data.initialPayment > total + 1e-9) {
       return { error: "الدفعة الأولى أكبر من إجمالي الحركة." } as const;
     }
     if (
       parsed.data.saleType === "cash" &&
-      parsed.data.initialPayment !== total
+      Math.abs(parsed.data.initialPayment - total) > 1e-9
     ) {
       return { error: "يجب تسجيل قيمة الحركة النقدية كاملة عند البيع." } as const;
     }
@@ -750,7 +745,8 @@ export async function createResidentInvoiceAction(
     if (!header) throw new CanteenSalesActionError("تعذر إنشاء الحركة.");
 
     const dateLabels = dayAndMonth(parsed.data.invoiceDate);
-    const outstanding = total - parsed.data.initialPayment;
+    const rawOutstanding = total - parsed.data.initialPayment;
+    const outstanding = Math.abs(rawOutstanding) <= 1e-9 ? 0 : rawOutstanding;
     const lines: ResidentInvoice["lines"] = [];
     const stockMovements: CanteenMovement[] = [];
     for (const item of items) {
@@ -927,10 +923,15 @@ export async function recordInvoicePaymentAction(
 > {
   const session = await requireStaffPermission("canIssueInvoices");
   const invoiceNumber = z.number().int().positive().safeParse(invoiceNumberInput);
-  const amount = z.number().int().positive().safeParse(amountInput);
+  const amount = z
+    .number()
+    .finite()
+    .positive()
+    .max(1_000_000_000)
+    .safeParse(amountInput);
   const paymentDate = dateSchema.safeParse(paymentDateInput);
   if (!invoiceNumber.success || !amount.success || !paymentDate.success) {
-    return { ok: false, error: "أدخل رقم حركة ومبلغًا وتاريخًا صحيحًا." };
+    return { ok: false, error: "أدخل رقم حركة ومبلغًا وتاريخًا صالحًا." };
   }
 
   const database = getDatabase();
@@ -972,7 +973,7 @@ export async function recordInvoicePaymentAction(
       0,
     );
     const balance = invoiceTotal - paid;
-    if (amount.data > balance) {
+    if (amount.data > balance + 1e-9) {
       return { error: "المبلغ أكبر من الرصيد المستحق." } as const;
     }
     const [payment] = await transaction
@@ -993,7 +994,9 @@ export async function recordInvoicePaymentAction(
       throw new CanteenSalesActionError("تعذر تسجيل الدفعة.");
     }
 
-    const nextBalance = balance - amount.data;
+    const rawNextBalance = balance - amount.data;
+    const nextBalance =
+      Math.abs(rawNextBalance) <= 1e-9 ? 0 : rawNextBalance;
     await transaction
       .update(residentInvoiceLines)
       .set({ balance: nextBalance })

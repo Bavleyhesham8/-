@@ -774,7 +774,7 @@ export default function InventoryPanel({
             <input
               type="number"
               min="0"
-              step="0.01"
+              step="any"
               required
               value={itemPrice}
               onChange={(event) => setItemPrice(event.target.value)}
@@ -936,7 +936,7 @@ export default function InventoryPanel({
             <input
               type="number"
               min="0"
-              step="0.01"
+              step="any"
               value={movementUnitPrice}
               onChange={(event) => setMovementUnitPrice(event.target.value)}
               placeholder="يُؤخذ من سعر الصنف عند التسجيل"

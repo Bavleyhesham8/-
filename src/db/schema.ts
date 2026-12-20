@@ -1180,7 +1180,7 @@ export const residentInvoiceLines = pgTable(
   "اطراف الفاتورة",
   {
     id: serial("ID").primaryKey(),
-    balance: integer("الرصيد").notNull().default(0),
+    balance: doublePrecision("الرصيد").notNull().default(0),
     alternateCategory: text("الفئه").notNull().default(""),
     categoryId: integer("الفئة").references(() => invoiceCategories.id, {
       onDelete: "restrict",
@@ -1188,7 +1188,7 @@ export const residentInvoiceLines = pgTable(
     itemName: text("الصنف").notNull(),
     unitPrice: text("السعر").notNull(),
     quantity: text("الكمية").notNull(),
-    total: integer("الاجمالى").notNull(),
+    total: doublePrecision("الاجمالى").notNull(),
     invoiceDate: date("التاريخ", { mode: "string" }).notNull(),
     dayName: text("اليوم").notNull(),
     monthName: text("الشهر").notNull(),
@@ -1218,7 +1218,7 @@ export const residentInvoicePayments = pgTable(
         onDelete: "restrict",
       }),
     kind: invoicePaymentKind("kind").notNull().default("payment"),
-    amount: integer("amount").notNull(),
+    amount: doublePrecision("amount").notNull(),
     paymentDate: date("payment_date", { mode: "string" }).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()

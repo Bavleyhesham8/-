@@ -245,11 +245,8 @@ export default function CanteenSalesPanel({
       draft: line,
       catalogItem,
       quantity,
-      total: Math.round(rawTotal),
-      validTotal:
-        Number.isFinite(rawTotal) &&
-        rawTotal > 0 &&
-        Math.abs(rawTotal - Math.round(rawTotal)) <= 1e-8,
+      total: rawTotal,
+      validTotal: Number.isFinite(rawTotal) && rawTotal > 0,
     };
   });
   const draftTotal = preparedLines.reduce(
@@ -364,9 +361,9 @@ export default function CanteenSalesPanel({
       !canCreateInvoice ||
       !invoiceDate ||
       (saleType === "resident" && !residentId) ||
-      !Number.isInteger(initialPaid) ||
+      !Number.isFinite(initialPaid) ||
       initialPaid < 0 ||
-      initialPaid > draftTotal
+      initialPaid > draftTotal + 1e-9
     ) {
       setError("أكمل بيانات الحركة وتأكد من صحة المبالغ والكميات.");
       return;
@@ -733,14 +730,14 @@ export default function CanteenSalesPanel({
     if (paymentTargetId === null) return;
     setError("");
     const amount = Number(paymentAmount);
-    if (!Number.isInteger(amount) || amount <= 0 || !paymentDate) {
-      setError("أدخل مبلغًا صحيحًا وتاريخًا للدفعة.");
+    if (!Number.isFinite(amount) || amount <= 0 || !paymentDate) {
+      setError("أدخل مبلغًا صالحًا وتاريخًا للدفعة.");
       return;
     }
     const invoice = sales.invoices.find(
       (entry) => entry.invoiceNumber === paymentTargetId,
     );
-    if (!invoice || amount > invoice.balance) {
+    if (!invoice || amount > invoice.balance + 1e-9) {
       setError("المبلغ أكبر من الرصيد المستحق.");
       return;
     }
@@ -1866,8 +1863,8 @@ export default function CanteenSalesPanel({
                     مبلغ الدفعة
                     <input
                       type="number"
-                      min="1"
-                      step="1"
+                      min="0.01"
+                      step="any"
                       required
                       max={invoice.balance}
                       value={paymentAmount}

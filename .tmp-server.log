@@ -1,0 +1,793 @@
+
+> qithara-center-web@0.1.0 start
+> next start
+
+▲ Next.js 16.4.5
+- Local:         http://localhost:3000
+- Network:       http://192.168.1.250:3000
+✓ Ready in 813ms
+✓ Running next.config.ts took 61ms
+[2m2026-12-16T10:36:28.060Z[0m [31mERROR[0m [1m[Better Auth]:[0m INTERNAL_SERVER_ERROR Error: Failed query: select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1
+params: jBKnZvwzpfi6RFtNtnP7WgOntCekfZKs
+    at c3.queryWithCache (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:35244)
+    at async c3.execute (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:38074)
+    at async Object.findOne (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:504:13904)
+    at async Object.findSession (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:117539)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:119:9284)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:136786)
+    at async g (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:81890)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:465:24258) {
+  query: 'select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1',
+  params: [ 'jBKnZvwzpfi6RFtNtnP7WgOntCekfZKs' ],
+  [cause]: ErrorEvent {
+    type: 'error',
+    defaultPrevented: false,
+    cancelable: false,
+    timeStamp: 813207.4678
+  }
+}
+Failed to get session, falling back to null: [Error [APIError]: Failed to get session] {
+  status: 'INTERNAL_SERVER_ERROR',
+  body: { message: 'Failed to get session', code: 'FAILED_TO_GET_SESSION' },
+  headers: {},
+  statusCode: 500,
+  [cause]: Error: Failed query: select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1
+  params: jBKnZvwzpfi6RFtNtnP7WgOntCekfZKs
+      at c3.queryWithCache (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:35244)
+      at async c3.execute (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:38074)
+      at async Object.findOne (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:504:13904)
+      at async Object.findSession (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:117539)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:119:9284)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:136786)
+      at async g (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:81890)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:465:24258) {
+    query: 'select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1',
+    params: [ 'jBKnZvwzpfi6RFtNtnP7WgOntCekfZKs' ],
+    [cause]: ErrorEvent {
+      type: 'error',
+      defaultPrevented: false,
+      cancelable: false,
+      timeStamp: 813207.4678
+    }
+  }
+}
+⨯ Error: Failed query: select "طرف الكانين"."الوارد", "طرف الكانين"."المنصرف" from "طرف الكانين" inner join "كانتين" on "كانتين"."رقم الصنف" = "طرف الكانين"."رقم" left join "canteen_stock_movement_links" on "canteen_stock_movement_links"."movement_id" = "طرف الكانين"."ID1" left join "راس الكانتين" on "راس الكانتين"."ID" = "canteen_stock_movement_links"."voucher_id" left join "canteen_stock_voids" on "canteen_stock_voids"."movement_id" = "طرف الكانين"."ID1" where (case when "طرف الكانين"."المنصرف" > 0 then "طرف الكانين"."تاريخ المنصرف" else coalesce("طرف الكانين"."تاريخ الوارد", "طرف الكانين"."تاريخ المنصرف") end >= $1 and case when "طرف الكانين"."المنصرف" > 0 then "طرف الكانين"."تاريخ المنصرف" else coalesce("طرف الكانين"."تاريخ الوارد", "طرف الكانين"."تاريخ المنصرف") end <= $2 and "canteen_stock_voids"."movement_id" is null)
+params: 2026-12-01,2026-12-16
+    at c3.queryWithCache (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:35244)
+    at async c3.execute (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:38074)
+    at async r (D:\قيثاره\web-app\.next\server\chunks\ssr\[root-of-the-server]__0obpy3qv5sd_o._.js:37:117374) {
+  query: 'select "طرف الكانين"."الوارد", "طرف الكانين"."المنصرف" from "طرف الكانين" inner join "كانتين" on "كانتين"."رقم الصنف" = "طرف الكانين"."رقم" left join "canteen_stock_movement_links" on "canteen_stock_movement_links"."movement_id" = "طرف الكانين"."ID1" left join "راس الكانتين" on "راس الكانتين"."ID" = "canteen_stock_movement_links"."voucher_id" left join "canteen_stock_voids" on "canteen_stock_voids"."movement_id" = "طرف الكانين"."ID1" where (case when "طرف الكانين"."المنصرف" > 0 then "طرف الكانين"."تاريخ المنصرف" else coalesce("طرف الكانين"."تاريخ الوارد", "طرف الكانين"."تاريخ المنصرف") end >= $1 and case when "طرف الكانين"."المنصرف" > 0 then "طرف الكانين"."تاريخ المنصرف" else coalesce("طرف الكانين"."تاريخ الوارد", "طرف الكانين"."تاريخ المنصرف") end <= $2 and "canteen_stock_voids"."movement_id" is null)',
+  params: [ '2026-12-01', '2026-12-16' ],
+  digest: '1845709866',
+  [cause]: ErrorEvent {
+    type: 'error',
+    defaultPrevented: false,
+    cancelable: false,
+    timeStamp: 866141.727
+  }
+}
+[2m2026-12-16T10:38:06.262Z[0m [31mERROR[0m [1m[Better Auth]:[0m INTERNAL_SERVER_ERROR Error: Failed query: select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1
+params: jBKnZvwzpfi6RFtNtnP7WgOntCekfZKs
+    at c3.queryWithCache (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:35244)
+    at async c3.execute (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:38074)
+    at async Object.findOne (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:504:13904)
+    at async Object.findSession (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:117539)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:119:9284)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:136786)
+    at async g (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:81890)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:465:24258) {
+  query: 'select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1',
+  params: [ 'jBKnZvwzpfi6RFtNtnP7WgOntCekfZKs' ],
+  [cause]: ErrorEvent {
+    type: 'error',
+    defaultPrevented: false,
+    cancelable: false,
+    timeStamp: 911413.1633
+  }
+}
+Failed to get session, falling back to null: [Error [APIError]: Failed to get session] {
+  status: 'INTERNAL_SERVER_ERROR',
+  body: { message: 'Failed to get session', code: 'FAILED_TO_GET_SESSION' },
+  headers: {},
+  statusCode: 500,
+  [cause]: Error: Failed query: select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1
+  params: jBKnZvwzpfi6RFtNtnP7WgOntCekfZKs
+      at c3.queryWithCache (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:35244)
+      at async c3.execute (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:38074)
+      at async Object.findOne (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:504:13904)
+      at async Object.findSession (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:117539)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:119:9284)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:136786)
+      at async g (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:81890)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:465:24258) {
+    query: 'select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1',
+    params: [ 'jBKnZvwzpfi6RFtNtnP7WgOntCekfZKs' ],
+    [cause]: ErrorEvent {
+      type: 'error',
+      defaultPrevented: false,
+      cancelable: false,
+      timeStamp: 911413.1633
+    }
+  }
+}
+⨯ Error: Authentication required.
+    at kD (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:504:41249)
+    at async kE (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:504:41319)
+    at async u (D:\قيثاره\web-app\.next\server\chunks\ssr\[root-of-the-server]__0obpy3qv5sd_o._.js:37:175559) {
+  digest: '3471370685'
+}
+⨯ Error: Failed query: select distinct "الصنف" from "اطراف الفاتورة" where trim("اطراف الفاتورة"."الصنف") <> ''
+params: 
+    at c3.queryWithCache (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:35244)
+    at async c3.execute (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:38074)
+    at async o (D:\قيثاره\web-app\.next\server\chunks\ssr\[root-of-the-server]__0obpy3qv5sd_o._.js:37:223934) {
+  query: `select distinct "الصنف" from "اطراف الفاتورة" where trim("اطراف الفاتورة"."الصنف") <> ''`,
+  params: [],
+  digest: '2643458380',
+  [cause]: ErrorEvent {
+    type: 'error',
+    defaultPrevented: false,
+    cancelable: false,
+    timeStamp: 1009664.0053
+  }
+}
+[2m2026-12-16T10:44:16.658Z[0m [31mERROR[0m [1m[Better Auth]:[0m INTERNAL_SERVER_ERROR Error: Failed query: select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1
+params: bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3
+    at c3.queryWithCache (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:35244)
+    at async c3.execute (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:38074)
+    at async Object.findOne (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:504:13904)
+    at async Object.findSession (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:117539)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:119:9284)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:136786)
+    at async g (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:81890)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:465:24258) {
+  query: 'select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1',
+  params: [ 'bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3' ],
+  [cause]: ErrorEvent {
+    type: 'error',
+    defaultPrevented: false,
+    cancelable: false,
+    timeStamp: 1281809.3915
+  }
+}
+Failed to get session, falling back to null: [Error [APIError]: Failed to get session] {
+  status: 'INTERNAL_SERVER_ERROR',
+  body: { message: 'Failed to get session', code: 'FAILED_TO_GET_SESSION' },
+  headers: {},
+  statusCode: 500,
+  [cause]: Error: Failed query: select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1
+  params: bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3
+      at c3.queryWithCache (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:35244)
+      at async c3.execute (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:38074)
+      at async Object.findOne (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:504:13904)
+      at async Object.findSession (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:117539)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:119:9284)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:136786)
+      at async g (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:81890)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:465:24258) {
+    query: 'select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1',
+    params: [ 'bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3' ],
+    [cause]: ErrorEvent {
+      type: 'error',
+      defaultPrevented: false,
+      cancelable: false,
+      timeStamp: 1281809.3915
+    }
+  }
+}
+[2m2026-12-16T10:44:19.857Z[0m [31mERROR[0m [1m[Better Auth]:[0m INTERNAL_SERVER_ERROR Error: Failed query: select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1
+params: bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3
+    at c3.queryWithCache (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:35244)
+    at async c3.execute (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:38074)
+    at async Object.findOne (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:504:13904)
+    at async Object.findSession (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:117539)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:119:9284)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:136786)
+    at async g (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:81890)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:465:24258) {
+  query: 'select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1',
+  params: [ 'bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3' ],
+  [cause]: ErrorEvent {
+    type: 'error',
+    defaultPrevented: false,
+    cancelable: false,
+    timeStamp: 1285006.958
+  }
+}
+Failed to get session, falling back to null: [Error [APIError]: Failed to get session] {
+  status: 'INTERNAL_SERVER_ERROR',
+  body: { message: 'Failed to get session', code: 'FAILED_TO_GET_SESSION' },
+  headers: {},
+  statusCode: 500,
+  [cause]: Error: Failed query: select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1
+  params: bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3
+      at c3.queryWithCache (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:35244)
+      at async c3.execute (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:38074)
+      at async Object.findOne (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:504:13904)
+      at async Object.findSession (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:117539)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:119:9284)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:136786)
+      at async g (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:81890)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:465:24258) {
+    query: 'select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1',
+    params: [ 'bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3' ],
+    [cause]: ErrorEvent {
+      type: 'error',
+      defaultPrevented: false,
+      cancelable: false,
+      timeStamp: 1285006.958
+    }
+  }
+}
+[2m2026-12-16T10:44:19.869Z[0m [31mERROR[0m [1m[Better Auth]:[0m INTERNAL_SERVER_ERROR Error: Failed query: select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1
+params: bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3
+    at c3.queryWithCache (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:35244)
+    at async c3.execute (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:38074)
+    at async Object.findOne (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:504:13904)
+    at async Object.findSession (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:117539)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:119:9284)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:136786)
+    at async g (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:81890)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:465:24258) {
+  query: 'select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1',
+  params: [ 'bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3' ],
+  [cause]: ErrorEvent {
+    type: 'error',
+    defaultPrevented: false,
+    cancelable: false,
+    timeStamp: 1285017.5613
+  }
+}
+Failed to get session, falling back to null: [Error [APIError]: Failed to get session] {
+  status: 'INTERNAL_SERVER_ERROR',
+  body: { message: 'Failed to get session', code: 'FAILED_TO_GET_SESSION' },
+  headers: {},
+  statusCode: 500,
+  [cause]: Error: Failed query: select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1
+  params: bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3
+      at c3.queryWithCache (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:35244)
+      at async c3.execute (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:38074)
+      at async Object.findOne (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:504:13904)
+      at async Object.findSession (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:117539)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:119:9284)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:136786)
+      at async g (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:81890)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:465:24258) {
+    query: 'select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1',
+    params: [ 'bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3' ],
+    [cause]: ErrorEvent {
+      type: 'error',
+      defaultPrevented: false,
+      cancelable: false,
+      timeStamp: 1285017.5613
+    }
+  }
+}
+[2m2026-12-16T10:44:19.879Z[0m [31mERROR[0m [1m[Better Auth]:[0m INTERNAL_SERVER_ERROR Error: Failed query: select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1
+params: bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3
+    at c3.queryWithCache (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:35244)
+    at async c3.execute (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:38074)
+    at async Object.findOne (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:504:13904)
+    at async Object.findSession (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:117539)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:119:9284)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:136786)
+    at async g (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:81890)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:465:24258) {
+  query: 'select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1',
+  params: [ 'bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3' ],
+  [cause]: ErrorEvent {
+    type: 'error',
+    defaultPrevented: false,
+    cancelable: false,
+    timeStamp: 1285029.2133
+  }
+}
+Failed to get session, falling back to null: [Error [APIError]: Failed to get session] {
+  status: 'INTERNAL_SERVER_ERROR',
+  body: { message: 'Failed to get session', code: 'FAILED_TO_GET_SESSION' },
+  headers: {},
+  statusCode: 500,
+  [cause]: Error: Failed query: select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1
+  params: bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3
+      at c3.queryWithCache (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:35244)
+      at async c3.execute (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:38074)
+      at async Object.findOne (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:504:13904)
+      at async Object.findSession (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:117539)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:119:9284)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:136786)
+      at async g (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:81890)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:465:24258) {
+    query: 'select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1',
+    params: [ 'bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3' ],
+    [cause]: ErrorEvent {
+      type: 'error',
+      defaultPrevented: false,
+      cancelable: false,
+      timeStamp: 1285029.2133
+    }
+  }
+}
+[2m2026-12-16T10:44:19.889Z[0m [31mERROR[0m [1m[Better Auth]:[0m INTERNAL_SERVER_ERROR Error: Failed query: select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1
+params: bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3
+    at c3.queryWithCache (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:35244)
+    at async c3.execute (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:38074)
+    at async Object.findOne (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:504:13904)
+    at async Object.findSession (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:117539)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:119:9284)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:136786)
+    at async g (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:81890)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:465:24258) {
+  query: 'select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1',
+  params: [ 'bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3' ],
+  [cause]: ErrorEvent {
+    type: 'error',
+    defaultPrevented: false,
+    cancelable: false,
+    timeStamp: 1285038.6339
+  }
+}
+Failed to get session, falling back to null: [Error [APIError]: Failed to get session] {
+  status: 'INTERNAL_SERVER_ERROR',
+  body: { message: 'Failed to get session', code: 'FAILED_TO_GET_SESSION' },
+  headers: {},
+  statusCode: 500,
+  [cause]: Error: Failed query: select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1
+  params: bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3
+      at c3.queryWithCache (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:35244)
+      at async c3.execute (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:38074)
+      at async Object.findOne (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:504:13904)
+      at async Object.findSession (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:117539)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:119:9284)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:136786)
+      at async g (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:81890)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:465:24258) {
+    query: 'select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1',
+    params: [ 'bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3' ],
+    [cause]: ErrorEvent {
+      type: 'error',
+      defaultPrevented: false,
+      cancelable: false,
+      timeStamp: 1285038.6339
+    }
+  }
+}
+[2m2026-12-16T10:44:19.902Z[0m [31mERROR[0m [1m[Better Auth]:[0m INTERNAL_SERVER_ERROR Error: Failed query: select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1
+params: bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3
+    at c3.queryWithCache (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:35244)
+    at async c3.execute (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:38074)
+    at async Object.findOne (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:504:13904)
+    at async Object.findSession (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:117539)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:119:9284)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:136786)
+    at async g (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:81890)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:465:24258) {
+  query: 'select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1',
+  params: [ 'bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3' ],
+  [cause]: ErrorEvent {
+    type: 'error',
+    defaultPrevented: false,
+    cancelable: false,
+    timeStamp: 1285051.8857
+  }
+}
+Failed to get session, falling back to null: [Error [APIError]: Failed to get session] {
+  status: 'INTERNAL_SERVER_ERROR',
+  body: { message: 'Failed to get session', code: 'FAILED_TO_GET_SESSION' },
+  headers: {},
+  statusCode: 500,
+  [cause]: Error: Failed query: select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1
+  params: bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3
+      at c3.queryWithCache (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:35244)
+      at async c3.execute (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:38074)
+      at async Object.findOne (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:504:13904)
+      at async Object.findSession (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:117539)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:119:9284)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:136786)
+      at async g (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:81890)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:465:24258) {
+    query: 'select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1',
+    params: [ 'bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3' ],
+    [cause]: ErrorEvent {
+      type: 'error',
+      defaultPrevented: false,
+      cancelable: false,
+      timeStamp: 1285051.8857
+    }
+  }
+}
+[2m2026-12-16T10:44:19.909Z[0m [31mERROR[0m [1m[Better Auth]:[0m INTERNAL_SERVER_ERROR Error: Failed query: select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1
+params: bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3
+    at c3.queryWithCache (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:35244)
+    at async c3.execute (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:38074)
+    at async Object.findOne (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:504:13904)
+    at async Object.findSession (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:117539)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:119:9284)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:136786)
+    at async g (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:81890)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:465:24258) {
+  query: 'select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1',
+  params: [ 'bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3' ],
+  [cause]: ErrorEvent {
+    type: 'error',
+    defaultPrevented: false,
+    cancelable: false,
+    timeStamp: 1285062.1916
+  }
+}
+Failed to get session, falling back to null: [Error [APIError]: Failed to get session] {
+  status: 'INTERNAL_SERVER_ERROR',
+  body: { message: 'Failed to get session', code: 'FAILED_TO_GET_SESSION' },
+  headers: {},
+  statusCode: 500,
+  [cause]: Error: Failed query: select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1
+  params: bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3
+      at c3.queryWithCache (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:35244)
+      at async c3.execute (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:38074)
+      at async Object.findOne (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:504:13904)
+      at async Object.findSession (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:117539)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:119:9284)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:136786)
+      at async g (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:81890)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:465:24258) {
+    query: 'select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1',
+    params: [ 'bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3' ],
+    [cause]: ErrorEvent {
+      type: 'error',
+      defaultPrevented: false,
+      cancelable: false,
+      timeStamp: 1285062.1916
+    }
+  }
+}
+[2m2026-12-16T10:44:19.915Z[0m [31mERROR[0m [1m[Better Auth]:[0m INTERNAL_SERVER_ERROR Error: Failed query: select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1
+params: bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3
+    at c3.queryWithCache (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:35244)
+    at async c3.execute (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:38074)
+    at async Object.findOne (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:504:13904)
+    at async Object.findSession (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:117539)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:119:9284)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:136786)
+    at async g (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:81890)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:465:24258) {
+  query: 'select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1',
+  params: [ 'bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3' ],
+  [cause]: ErrorEvent {
+    type: 'error',
+    defaultPrevented: false,
+    cancelable: false,
+    timeStamp: 1285068.1851
+  }
+}
+Failed to get session, falling back to null: [Error [APIError]: Failed to get session] {
+  status: 'INTERNAL_SERVER_ERROR',
+  body: { message: 'Failed to get session', code: 'FAILED_TO_GET_SESSION' },
+  headers: {},
+  statusCode: 500,
+  [cause]: Error: Failed query: select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1
+  params: bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3
+      at c3.queryWithCache (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:35244)
+      at async c3.execute (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:38074)
+      at async Object.findOne (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:504:13904)
+      at async Object.findSession (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:117539)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:119:9284)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:136786)
+      at async g (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:81890)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:465:24258) {
+    query: 'select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1',
+    params: [ 'bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3' ],
+    [cause]: ErrorEvent {
+      type: 'error',
+      defaultPrevented: false,
+      cancelable: false,
+      timeStamp: 1285068.1851
+    }
+  }
+}
+[2m2026-12-16T10:44:19.922Z[0m [31mERROR[0m [1m[Better Auth]:[0m INTERNAL_SERVER_ERROR Error: Failed query: select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1
+params: bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3
+    at c3.queryWithCache (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:35244)
+    at async c3.execute (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:38074)
+    at async Object.findOne (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:504:13904)
+    at async Object.findSession (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:117539)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:119:9284)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:136786)
+    at async g (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:81890)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:465:24258) {
+  query: 'select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1',
+  params: [ 'bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3' ],
+  [cause]: ErrorEvent {
+    type: 'error',
+    defaultPrevented: false,
+    cancelable: false,
+    timeStamp: 1285075.3094
+  }
+}
+Failed to get session, falling back to null: [Error [APIError]: Failed to get session] {
+  status: 'INTERNAL_SERVER_ERROR',
+  body: { message: 'Failed to get session', code: 'FAILED_TO_GET_SESSION' },
+  headers: {},
+  statusCode: 500,
+  [cause]: Error: Failed query: select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1
+  params: bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3
+      at c3.queryWithCache (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:35244)
+      at async c3.execute (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:38074)
+      at async Object.findOne (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:504:13904)
+      at async Object.findSession (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:117539)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:119:9284)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:136786)
+      at async g (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:81890)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:465:24258) {
+    query: 'select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1',
+    params: [ 'bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3' ],
+    [cause]: ErrorEvent {
+      type: 'error',
+      defaultPrevented: false,
+      cancelable: false,
+      timeStamp: 1285075.3094
+    }
+  }
+}
+⨯ Error: Authentication required.
+    at kD (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:504:41249)
+    at async kG (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:504:41761)
+    at async k (D:\قيثاره\web-app\.next\server\chunks\ssr\src_lib_06l8224qoj0nx._.js:1:8924)
+    at async K (D:\قيثاره\web-app\.next\server\chunks\ssr\src_0s_r-_ziy1632._.js:1:22578) {
+  digest: '745534340'
+}
+[2m2026-12-16T10:44:27.645Z[0m [31mERROR[0m [1m[Better Auth]:[0m INTERNAL_SERVER_ERROR Error: Failed query: select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1
+params: bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3
+    at c3.queryWithCache (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:35244)
+    at async c3.execute (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:38074)
+    at async Object.findOne (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:504:13904)
+    at async Object.findSession (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:117539)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:119:9284)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:136786)
+    at async g (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:81890)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:465:24258) {
+  query: 'select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1',
+  params: [ 'bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3' ],
+  [cause]: ErrorEvent {
+    type: 'error',
+    defaultPrevented: false,
+    cancelable: false,
+    timeStamp: 1292794.864
+  }
+}
+Failed to get session, falling back to null: [Error [APIError]: Failed to get session] {
+  status: 'INTERNAL_SERVER_ERROR',
+  body: { message: 'Failed to get session', code: 'FAILED_TO_GET_SESSION' },
+  headers: {},
+  statusCode: 500,
+  [cause]: Error: Failed query: select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1
+  params: bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3
+      at c3.queryWithCache (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:35244)
+      at async c3.execute (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:38074)
+      at async Object.findOne (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:504:13904)
+      at async Object.findSession (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:117539)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:119:9284)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:136786)
+      at async g (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:81890)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:465:24258) {
+    query: 'select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1',
+    params: [ 'bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3' ],
+    [cause]: ErrorEvent {
+      type: 'error',
+      defaultPrevented: false,
+      cancelable: false,
+      timeStamp: 1292794.864
+    }
+  }
+}
+[2m2026-12-16T10:44:27.654Z[0m [31mERROR[0m [1m[Better Auth]:[0m INTERNAL_SERVER_ERROR Error: Failed query: select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1
+params: bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3
+    at c3.queryWithCache (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:35244)
+    at async c3.execute (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:38074)
+    at async Object.findOne (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:504:13904)
+    at async Object.findSession (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:117539)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:119:9284)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:136786)
+    at async g (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:81890)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:465:24258) {
+  query: 'select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1',
+  params: [ 'bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3' ],
+  [cause]: ErrorEvent {
+    type: 'error',
+    defaultPrevented: false,
+    cancelable: false,
+    timeStamp: 1292804.6512
+  }
+}
+Failed to get session, falling back to null: [Error [APIError]: Failed to get session] {
+  status: 'INTERNAL_SERVER_ERROR',
+  body: { message: 'Failed to get session', code: 'FAILED_TO_GET_SESSION' },
+  headers: {},
+  statusCode: 500,
+  [cause]: Error: Failed query: select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1
+  params: bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3
+      at c3.queryWithCache (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:35244)
+      at async c3.execute (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:38074)
+      at async Object.findOne (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:504:13904)
+      at async Object.findSession (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:117539)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:119:9284)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:136786)
+      at async g (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:81890)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:465:24258) {
+    query: 'select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1',
+    params: [ 'bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3' ],
+    [cause]: ErrorEvent {
+      type: 'error',
+      defaultPrevented: false,
+      cancelable: false,
+      timeStamp: 1292804.6512
+    }
+  }
+}
+⨯ Error: Authentication required.
+    at kD (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:504:41249)
+    at async j (D:\قيثاره\web-app\.next\server\chunks\ssr\src_lib_06l8224qoj0nx._.js:1:8121)
+    at async K (D:\قيثاره\web-app\.next\server\chunks\ssr\src_0s_r-_ziy1632._.js:1:22578) {
+  digest: '3587527670'
+}
+[2m2026-12-16T10:44:28.459Z[0m [31mERROR[0m [1m[Better Auth]:[0m INTERNAL_SERVER_ERROR Error: Failed query: select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1
+params: bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3
+    at c3.queryWithCache (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:35244)
+    at async c3.execute (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:38074)
+    at async Object.findOne (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:504:13904)
+    at async Object.findSession (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:117539)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:119:9284)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:136786)
+    at async g (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:81890)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:465:24258) {
+  query: 'select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1',
+  params: [ 'bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3' ],
+  [cause]: ErrorEvent {
+    type: 'error',
+    defaultPrevented: false,
+    cancelable: false,
+    timeStamp: 1293607.9273
+  }
+}
+Failed to get session, falling back to null: [Error [APIError]: Failed to get session] {
+  status: 'INTERNAL_SERVER_ERROR',
+  body: { message: 'Failed to get session', code: 'FAILED_TO_GET_SESSION' },
+  headers: {},
+  statusCode: 500,
+  [cause]: Error: Failed query: select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1
+  params: bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3
+      at c3.queryWithCache (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:35244)
+      at async c3.execute (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:38074)
+      at async Object.findOne (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:504:13904)
+      at async Object.findSession (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:117539)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:119:9284)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:136786)
+      at async g (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:81890)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:465:24258) {
+    query: 'select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1',
+    params: [ 'bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3' ],
+    [cause]: ErrorEvent {
+      type: 'error',
+      defaultPrevented: false,
+      cancelable: false,
+      timeStamp: 1293607.9273
+    }
+  }
+}
+[2m2026-12-16T10:44:28.469Z[0m [31mERROR[0m [1m[Better Auth]:[0m INTERNAL_SERVER_ERROR Error: Failed query: select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1
+params: bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3
+    at c3.queryWithCache (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:35244)
+    at async c3.execute (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:38074)
+    at async Object.findOne (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:504:13904)
+    at async Object.findSession (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:117539)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:119:9284)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:136786)
+    at async g (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:81890)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:465:24258) {
+  query: 'select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1',
+  params: [ 'bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3' ],
+  [cause]: ErrorEvent {
+    type: 'error',
+    defaultPrevented: false,
+    cancelable: false,
+    timeStamp: 1293619.6685
+  }
+}
+Failed to get session, falling back to null: [Error [APIError]: Failed to get session] {
+  status: 'INTERNAL_SERVER_ERROR',
+  body: { message: 'Failed to get session', code: 'FAILED_TO_GET_SESSION' },
+  headers: {},
+  statusCode: 500,
+  [cause]: Error: Failed query: select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1
+  params: bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3
+      at c3.queryWithCache (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:35244)
+      at async c3.execute (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:38074)
+      at async Object.findOne (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:504:13904)
+      at async Object.findSession (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:117539)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:119:9284)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:136786)
+      at async g (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:81890)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:465:24258) {
+    query: 'select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1',
+    params: [ 'bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3' ],
+    [cause]: ErrorEvent {
+      type: 'error',
+      defaultPrevented: false,
+      cancelable: false,
+      timeStamp: 1293619.6685
+    }
+  }
+}
+[2m2026-12-16T10:44:28.482Z[0m [31mERROR[0m [1m[Better Auth]:[0m INTERNAL_SERVER_ERROR Error: Failed query: select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1
+params: bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3
+    at c3.queryWithCache (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:35244)
+    at async c3.execute (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:38074)
+    at async Object.findOne (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:504:13904)
+    at async Object.findSession (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:117539)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:119:9284)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:136786)
+    at async g (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:81890)
+    at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:465:24258) {
+  query: 'select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1',
+  params: [ 'bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3' ],
+  [cause]: ErrorEvent {
+    type: 'error',
+    defaultPrevented: false,
+    cancelable: false,
+    timeStamp: 1293630.9846
+  }
+}
+Failed to get session, falling back to null: [Error [APIError]: Failed to get session] {
+  status: 'INTERNAL_SERVER_ERROR',
+  body: { message: 'Failed to get session', code: 'FAILED_TO_GET_SESSION' },
+  headers: {},
+  statusCode: 500,
+  [cause]: Error: Failed query: select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1
+  params: bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3
+      at c3.queryWithCache (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:35244)
+      at async c3.execute (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:38074)
+      at async Object.findOne (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:504:13904)
+      at async Object.findSession (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:117539)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:119:9284)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:136786)
+      at async g (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:116:81890)
+      at async (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:465:24258) {
+    query: 'select "id", "expires_at", "token", "created_at", "updated_at", "ip_address", "user_agent", "user_id", "impersonated_by" from "session" where "session"."token" = $1',
+    params: [ 'bFcMMSsFI6gq7UIYGqvSca4ejJyIp8S3' ],
+    [cause]: ErrorEvent {
+      type: 'error',
+      defaultPrevented: false,
+      cancelable: false,
+      timeStamp: 1293630.9846
+    }
+  }
+}
+⨯ Error: Failed query: select distinct "الفئه" from "اطراف الفاتورة" where trim("اطراف الفاتورة"."الفئه") <> ''
+params: 
+    at eS.queryWithCache (D:\قيثاره\web-app\.next\server\chunks\_0i0abpnz14sn0._.js:475:35110)
+    at async eS.execute (D:\قيثاره\web-app\.next\server\chunks\_0i0abpnz14sn0._.js:475:37951)
+    at async v (D:\قيثاره\web-app\.next\server\chunks\_1nndw3xr4l-yj._.js:1:7242)
+    at async b (D:\قيثاره\web-app\.next\server\chunks\_1nndw3xr4l-yj._.js:1:14746)
+    at async X (D:\قيثاره\web-app\.next\server\chunks\_1nndw3xr4l-yj._.js:1:3105) {
+  query: `select distinct "الفئه" from "اطراف الفاتورة" where trim("اطراف الفاتورة"."الفئه") <> ''`,
+  params: [],
+  [cause]: ErrorEvent {
+    type: 'error',
+    defaultPrevented: false,
+    cancelable: false,
+    timeStamp: 2102503.84
+  }
+}
+⨯ Error: Failed query: select distinct "الفئه" from "اطراف الفاتورة" where trim("اطراف الفاتورة"."الفئه") <> ''
+params: 
+    at c3.queryWithCache (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:35244)
+    at async c3.execute (D:\قيثاره\web-app\.next\server\chunks\ssr\_1_7apqcnvi0h_._.js:26:38074)
+    at async o (D:\قيثاره\web-app\.next\server\chunks\ssr\[root-of-the-server]__0obpy3qv5sd_o._.js:37:223934) {
+  query: `select distinct "الفئه" from "اطراف الفاتورة" where trim("اطراف الفاتورة"."الفئه") <> ''`,
+  params: [],
+  digest: '4051339614',
+  [cause]: ErrorEvent {
+    type: 'error',
+    defaultPrevented: false,
+    cancelable: false,
+    timeStamp: 2327361.0649
+  }
+}

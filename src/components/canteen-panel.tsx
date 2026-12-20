@@ -734,7 +734,7 @@ export default function CanteenPanel({
             </label>
           )}
           <label className="form-field">الكمية الواردة<input type="number" min="0.001" step="any" required value={incomingQuantity} onChange={(event) => setIncomingQuantity(event.target.value)} /></label>
-          <label className="form-field">سعر الصنف (ج.م)<input type="number" min="0" step="0.01" required value={incomingPrice} onChange={(event) => setIncomingPrice(event.target.value)} /></label>
+          <label className="form-field">سعر الصنف (ج.م)<input type="number" min="0" step="any" required value={incomingPrice} onChange={(event) => setIncomingPrice(event.target.value)} /></label>
           <label className="form-field">التاريخ<input type="date" required value={incomingDate} onChange={(event) => setIncomingDate(event.target.value)} /></label>
           <button className="primary-button" disabled={saving}>{saving ? "جارٍ التسجيل..." : "حفظ الوارد"}</button>
         </form>
@@ -757,7 +757,7 @@ export default function CanteenPanel({
             <input
               type="number"
               min="0"
-              step="0.01"
+              step="any"
               required
               value={productPrice}
               onChange={(event) => setProductPrice(event.target.value)}

@@ -737,7 +737,7 @@ export default function KitchenWithdrawalsPanel({
               <input
                 type="number"
                 min="0"
-                step="0.01"
+                step="any"
                 required
                 value={movementUnitPrice}
                 onChange={(event) => setMovementUnitPrice(event.target.value)}
