@@ -3,7 +3,6 @@
 import SearchableSelect from "@/components/searchable-select";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import {
   clockInStaffAction,
   clockOutStaffAction,
@@ -18,6 +17,7 @@ type Props = {
   bundle: StaffAttendanceBundle;
   role: UserRole;
   persistent: boolean;
+  onBundleChange: (bundle: StaffAttendanceBundle) => void;
 };
 
 function formatTimestamp(value: string | null) {
@@ -51,8 +51,8 @@ export default function StaffAttendancePanel({
   bundle,
   role,
   persistent,
+  onBundleChange,
 }: Props) {
-  const router = useRouter();
   const [selectedEmployee, setSelectedEmployee] = useState(
     bundle.employees[0]?.employeeNumber.toString() ?? "",
   );
@@ -121,8 +121,8 @@ export default function StaffAttendancePanel({
         setMessageIsError(true);
         return;
       }
+      onBundleChange(result.bundle);
       setMessage(isClockOut ? "تم تسجيل الانصراف." : "تم تسجيل الحضور.");
-      router.refresh();
     } catch {
       setMessage("تعذر تسجيل الحركة. أعد المحاولة بعد التحقق من الاتصال.");
       setMessageIsError(true);
@@ -148,8 +148,8 @@ export default function StaffAttendancePanel({
         setMessage(result.error);
         return;
       }
+      onBundleChange(result.bundle);
       setEditingId(null);
-      router.refresh();
     } catch {
       setMessage("تعذر حفظ تعديل الحضور.");
     } finally {
@@ -169,8 +169,8 @@ export default function StaffAttendancePanel({
         setMessageIsError(true);
         return;
       }
+      onBundleChange(result.bundle);
       setMessage("تم حذف سجل الحضور والانصراف.");
-      router.refresh();
     } catch {
       setMessage("تعذر حذف سجل الحضور والانصراف.");
       setMessageIsError(true);

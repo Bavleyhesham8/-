@@ -79,7 +79,6 @@ import { demoTreatmentBundle } from "@/lib/treatment-demo-data";
 import type { TreatmentBundle } from "@/lib/treatment-types";
 import ExecutiveOverview from "@/components/executive-overview";
 import AccessManagerPanel from "@/components/access-manager-panel";
-import type { AuditLogEntry } from "@/lib/audit-log-types";
 import ResidentStatementModal from "@/components/resident-statement-modal";
 import ResidentProfilePrintModal from "@/components/resident-profile-print-modal";
 import GlobalTrackingPanel from "@/components/global-tracking-panel";
@@ -905,7 +904,6 @@ type CenterDashboardProps = {
   initialStaffData?: StaffBundle;
   initialStaffAttendance?: StaffAttendanceBundle;
   initialGateData?: GateBundle;
-  initialAuditLogs?: AuditLogEntry[];
   initialLookups?: LookupData;
   initialTreatment?: TreatmentBundle;
   initialResidentCustodyCharges?: ResidentCustodyCharge[];
@@ -931,7 +929,6 @@ export default function CenterDashboard({
   initialStaffData,
   initialStaffAttendance,
   initialGateData,
-  initialAuditLogs,
   initialLookups,
   initialTreatment,
   initialResidentCustodyCharges,
@@ -977,7 +974,9 @@ export default function CenterDashboard({
   const [staffData, setStaffData] = useState(
     initialStaffData ?? (persistent ? emptyStaff : demoStaffBundle),
   );
-  const staffAttendance = initialStaffAttendance ?? emptyStaffAttendance;
+  const [staffAttendance, setStaffAttendance] = useState(
+    initialStaffAttendance ?? emptyStaffAttendance,
+  );
   const gate = initialGateData ?? (persistent ? emptyGate : demoGate);
   const [lookups, setLookups] = useState(
     initialLookups ?? (persistent ? emptyLookups : demoLookupData),
@@ -2036,6 +2035,7 @@ export default function CenterDashboard({
               bundle={staffAttendance}
               role={activeUser.role}
               persistent={persistent}
+              onBundleChange={setStaffAttendance}
             />
           )}
 
@@ -2095,7 +2095,6 @@ export default function CenterDashboard({
               <AccessManagerPanel
                 users={users}
                 inventory={inventory}
-                auditLogs={initialAuditLogs ?? []}
                 persistent={persistent}
                 onUsersChange={setUsers}
                 onAddingStaffToggle={() => setAddingStaff((v) => !v)}

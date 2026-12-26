@@ -41,7 +41,8 @@ export async function GET(
       const bytes = Buffer.from(match[2], "base64");
       return new Response(bytes, {
         headers: {
-          "Cache-Control": "private, max-age=300",
+          // رابط الصورة يحمل ?v=updatedAt، فأي تغيير للصورة يغيّر الرابط.
+          "Cache-Control": "private, max-age=31536000, immutable",
           "Content-Type": match[1],
           "Content-Length": String(bytes.length),
           "X-Content-Type-Options": "nosniff",
@@ -50,7 +51,13 @@ export async function GET(
     }
 
     if (/^https?:\/\//i.test(imagePath) || imagePath.startsWith("/")) {
-      return Response.redirect(new URL(imagePath, request.url), 302);
+      return new Response(null, {
+        status: 302,
+        headers: {
+          Location: new URL(imagePath, request.url).toString(),
+          "Cache-Control": "private, max-age=31536000, immutable",
+        },
+      });
     }
 
     return new Response("No resident photo.", { status: 404 });

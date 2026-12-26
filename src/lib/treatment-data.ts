@@ -41,7 +41,7 @@ function mapEntry(
     invoiceTotal: invoice?.total ?? lineTotal,
     invoiceVoided: invoice?.voided ?? row.voided,
     prescriptionUrl: invoice?.prescriptionPathname
-      ? `/api/treatment-prescriptions/${invoice.id}`
+      ? `/api/treatment-prescriptions/${invoice.id}?v=${encodeURIComponent(invoice.prescriptionPathname)}`
       : null,
     notes: invoice?.notes ?? "",
     medicationName: row.medicationName,

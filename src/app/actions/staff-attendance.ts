@@ -6,6 +6,8 @@ import { getDatabase } from "@/db";
 import { staffAccountLinks, staffAttendance } from "@/db/schema";
 import { recordAuditEvent } from "@/lib/audit-log";
 import { requireAdministrator, requireScreenAccess } from "@/lib/auth-session";
+import { listStaffAttendanceForCurrentUser } from "@/lib/staff-attendance-data";
+
 
 const employeeNumberSchema = z
   .number()
@@ -81,7 +83,10 @@ export async function editStaffAttendanceAction(input: unknown) {
     entityId: updated.id,
     metadata: { fields: "clockInAt,clockOutAt" },
   });
-  return { ok: true as const };
+  return {
+    ok: true as const,
+    bundle: await listStaffAttendanceForCurrentUser(),
+  };
 }
 
 export async function deleteStaffAttendanceAction(input: unknown) {
@@ -104,7 +109,10 @@ export async function deleteStaffAttendanceAction(input: unknown) {
     entityId: deleted.id,
     metadata: { fields: "attendanceRecord" },
   });
-  return { ok: true as const };
+  return {
+    ok: true as const,
+    bundle: await listStaffAttendanceForCurrentUser(),
+  };
 }
 
 async function getTargetEmployeeNumber(input: unknown) {
@@ -196,7 +204,10 @@ export async function clockInStaffAction(input?: unknown) {
     entityId: entry.id,
   });
 
-  return { ok: true as const };
+  return {
+    ok: true as const,
+    bundle: await listStaffAttendanceForCurrentUser(),
+  };
 }
 
 export async function clockOutStaffAction(input?: unknown) {
@@ -240,5 +251,8 @@ export async function clockOutStaffAction(input?: unknown) {
     entity: "staff_attendance",
     entityId: result.id,
   });
-  return { ok: true as const };
+  return {
+    ok: true as const,
+    bundle: await listStaffAttendanceForCurrentUser(),
+  };
 }

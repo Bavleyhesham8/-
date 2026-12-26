@@ -49,11 +49,6 @@ type Transaction = Parameters<
   Parameters<ReturnType<typeof getDatabase>["transaction"]>[0]
 >[0];
 
-/** تحميل الدفتر كاملًا بعد أي تعديل، حتى تصل الأرصدة محسوبة من الخادم. */
-export async function getKitchenWithdrawalsBundleAction(): Promise<KitchenWithdrawalBundle> {
-  return listKitchenWithdrawalsForCurrentUser();
-}
-
 async function loadItemForUpdate(transaction: Transaction, itemId: string) {
   const [item] = await transaction
     .select({
@@ -106,7 +101,11 @@ export async function saveKitchenWithdrawalItemAction(
   idInput: string | null,
   input: unknown,
 ): Promise<
-  | { ok: true; item: { id: string; name: string; unit: string; active: boolean } }
+  | {
+      ok: true;
+      item: { id: string; name: string; unit: string; active: boolean };
+      bundle: KitchenWithdrawalBundle;
+    }
   | { ok: false; error: string }
 > {
   const session = await requireStaffPermission("canManageKitchenWithdrawals");
@@ -164,21 +163,28 @@ export async function saveKitchenWithdrawalItemAction(
         });
 
   if (!item) return { ok: false, error: "لم يتم العثور على الصنف." };
-  await recordAuditEvent({
-    actorUserId: session.user.id,
-    action: id?.success ? "update" : "create",
-    entity: "kitchenWithdrawalItems",
-    entityId: item.id,
-    metadata: { fields: "name,unit" },
-  });
-  return { ok: true, item };
+  const [bundle] = await Promise.all([
+    listKitchenWithdrawalsForCurrentUser(),
+    recordAuditEvent({
+      actorUserId: session.user.id,
+      action: id?.success ? "update" : "create",
+      entity: "kitchenWithdrawalItems",
+      entityId: item.id,
+      metadata: { fields: "name,unit" },
+    }),
+  ]);
+  return { ok: true, item, bundle };
 }
 
 export async function setKitchenWithdrawalItemActiveAction(
   idInput: string,
   activeInput: boolean,
 ): Promise<
-  | { ok: true; item: { id: string; name: string; unit: string; active: boolean } }
+  | {
+      ok: true;
+      item: { id: string; name: string; unit: string; active: boolean };
+      bundle: KitchenWithdrawalBundle;
+    }
   | { ok: false; error: string }
 > {
   const session = await requireStaffPermission("canManageKitchenWithdrawals");
@@ -199,19 +205,24 @@ export async function setKitchenWithdrawalItemActiveAction(
       active: kitchenWithdrawalItems.active,
     });
   if (!item) return { ok: false, error: "لم يتم العثور على الصنف." };
-  await recordAuditEvent({
-    actorUserId: session.user.id,
-    action: "update",
-    entity: "kitchenWithdrawalItems",
-    entityId: item.id,
-    metadata: { fields: "active" },
-  });
-  return { ok: true, item };
+  const [bundle] = await Promise.all([
+    listKitchenWithdrawalsForCurrentUser(),
+    recordAuditEvent({
+      actorUserId: session.user.id,
+      action: "update",
+      entity: "kitchenWithdrawalItems",
+      entityId: item.id,
+      metadata: { fields: "active" },
+    }),
+  ]);
+  return { ok: true, item, bundle };
 }
 
 export async function deleteKitchenWithdrawalItemAction(
   idInput: string,
-): Promise<{ ok: true } | { ok: false; error: string }> {
+): Promise<
+  { ok: true; bundle: KitchenWithdrawalBundle } | { ok: false; error: string }
+> {
   const session = await requireStaffPermission("canManageKitchenWithdrawals");
   const id = idSchema.safeParse(idInput);
   if (!id.success) {
@@ -248,18 +259,23 @@ export async function deleteKitchenWithdrawalItemAction(
   if ("error" in result && result.error) {
     return { ok: false, error: result.error };
   }
-  await recordAuditEvent({
-    actorUserId: session.user.id,
-    action: "delete",
-    entity: "kitchenWithdrawalItems",
-    entityId: id.data,
-  });
-  return { ok: true };
+  const [bundle] = await Promise.all([
+    listKitchenWithdrawalsForCurrentUser(),
+    recordAuditEvent({
+      actorUserId: session.user.id,
+      action: "delete",
+      entity: "kitchenWithdrawalItems",
+      entityId: id.data,
+    }),
+  ]);
+  return { ok: true, bundle };
 }
 
 export async function recordKitchenWithdrawalMovementAction(
   input: unknown,
-): Promise<{ ok: true } | { ok: false; error: string }> {
+): Promise<
+  { ok: true; bundle: KitchenWithdrawalBundle } | { ok: false; error: string }
+> {
   const session = await requireStaffPermission("canManageKitchenWithdrawals");
   const parsed = movementSchema.safeParse(input);
   if (!parsed.success) {
@@ -315,20 +331,25 @@ export async function recordKitchenWithdrawalMovementAction(
   if ("error" in result && result.error) {
     return { ok: false, error: result.error };
   }
-  await recordAuditEvent({
-    actorUserId: session.user.id,
-    action: "create",
-    entity: "kitchenWithdrawalMovements",
-    metadata: {
-      fields: "itemId,direction,quantity,movementDate,unitPrice",
-    },
-  });
-  return { ok: true };
+  const [bundle] = await Promise.all([
+    listKitchenWithdrawalsForCurrentUser(),
+    recordAuditEvent({
+      actorUserId: session.user.id,
+      action: "create",
+      entity: "kitchenWithdrawalMovements",
+      metadata: {
+        fields: "itemId,direction,quantity,movementDate,unitPrice",
+      },
+    }),
+  ]);
+  return { ok: true, bundle };
 }
 
 export async function updateKitchenWithdrawalMovementAction(
   input: unknown,
-): Promise<{ ok: true } | { ok: false; error: string }> {
+): Promise<
+  { ok: true; bundle: KitchenWithdrawalBundle } | { ok: false; error: string }
+> {
   const session = await requireStaffPermission("canManageKitchenWithdrawals");
   const parsed = movementUpdateSchema.safeParse(input);
   if (!parsed.success) {
@@ -423,22 +444,27 @@ export async function updateKitchenWithdrawalMovementAction(
   if ("error" in result && result.error) {
     return { ok: false, error: result.error };
   }
-  await recordAuditEvent({
-    actorUserId: session.user.id,
-    action: "update",
-    entity: "kitchenWithdrawalMovements",
-    entityId: parsed.data.id,
-    metadata: {
-      fields:
-        "itemId,direction,quantity,movementDate,unitPrice,recipient,note",
-    },
-  });
-  return { ok: true };
+  const [bundle] = await Promise.all([
+    listKitchenWithdrawalsForCurrentUser(),
+    recordAuditEvent({
+      actorUserId: session.user.id,
+      action: "update",
+      entity: "kitchenWithdrawalMovements",
+      entityId: parsed.data.id,
+      metadata: {
+        fields:
+          "itemId,direction,quantity,movementDate,unitPrice,recipient,note",
+      },
+    }),
+  ]);
+  return { ok: true, bundle };
 }
 
 export async function deleteKitchenWithdrawalMovementAction(
   idInput: string,
-): Promise<{ ok: true } | { ok: false; error: string }> {
+): Promise<
+  { ok: true; bundle: KitchenWithdrawalBundle } | { ok: false; error: string }
+> {
   const session = await requireStaffPermission("canManageKitchenWithdrawals");
   const id = idSchema.safeParse(idInput);
   if (!id.success) {
@@ -484,11 +510,14 @@ export async function deleteKitchenWithdrawalMovementAction(
   if ("error" in result && result.error) {
     return { ok: false, error: result.error };
   }
-  await recordAuditEvent({
-    actorUserId: session.user.id,
-    action: "delete",
-    entity: "kitchenWithdrawalMovements",
-    entityId: id.data,
-  });
-  return { ok: true };
+  const [bundle] = await Promise.all([
+    listKitchenWithdrawalsForCurrentUser(),
+    recordAuditEvent({
+      actorUserId: session.user.id,
+      action: "delete",
+      entity: "kitchenWithdrawalMovements",
+      entityId: id.data,
+    }),
+  ]);
+  return { ok: true, bundle };
 }

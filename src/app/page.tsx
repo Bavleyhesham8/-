@@ -21,7 +21,6 @@ import { listCustodyDataForCurrentUser } from "@/lib/custody-data";
 import { listStaffDataForCurrentUser } from "@/lib/staff-data";
 import { listStaffAttendanceForCurrentUser } from "@/lib/staff-attendance-data";
 import { listGateDataForCurrentUser } from "@/lib/gate-data";
-import { listAuditLogsForAdministrator } from "@/lib/audit-log-data";
 import { listLookupDataForCurrentUser } from "@/lib/lookup-data";
 import { listResidentFinanceForAdministrator } from "@/lib/resident-finance-data";
 import { listResidentCustodyChargesForCurrentUser } from "@/lib/center-custody-data";
@@ -143,6 +142,7 @@ async function DashboardPage() {
     treatment,
     residentCustodyCharges,
     gate,
+    staffAttendance,
   ] =
     await Promise.all([
       needsResidents ? listResidentsForCurrentUser() : Promise.resolve([]),
@@ -183,12 +183,10 @@ async function DashboardPage() {
       canAccessScreen("gate")
         ? listGateDataForCurrentUser()
         : Promise.resolve(undefined),
+      canAccessScreen("staff-attendance")
+        ? listStaffAttendanceForCurrentUser()
+        : Promise.resolve(undefined),
     ]);
-  const staffAttendance = canAccessScreen("staff-attendance")
-    ? await listStaffAttendanceForCurrentUser()
-    : undefined;
-  const auditLogs =
-    role === "admin" ? await listAuditLogsForAdministrator() : undefined;
 
   return (
     <CenterDashboard
@@ -226,7 +224,6 @@ async function DashboardPage() {
       initialStaffData={staffData}
       initialStaffAttendance={staffAttendance}
       initialGateData={gate}
-      initialAuditLogs={auditLogs}
       initialLookups={lookups}
       initialResidentFinance={residentFinance}
       initialTreatment={treatment}

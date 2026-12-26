@@ -7,6 +7,7 @@ import type { AuditLogEntry } from "@/lib/audit-log-types";
 
 type Props = {
   entries: AuditLogEntry[];
+  loading?: boolean;
   onRefresh: () => void;
 };
 
@@ -127,7 +128,7 @@ function searchableText(entry: AuditLogEntry) {
   );
 }
 
-export default function AuditLogPanel({ entries, onRefresh }: Props) {
+export default function AuditLogPanel({ entries, loading = false, onRefresh }: Props) {
   const [search, setSearch] = useState("");
   const [action, setAction] = useState("all");
 
@@ -162,8 +163,9 @@ export default function AuditLogPanel({ entries, onRefresh }: Props) {
           type="button"
           className="secondary-button"
           onClick={onRefresh}
+          disabled={loading}
         >
-          تحديث السجل
+          {loading ? "جارٍ تحديث السجل..." : "تحديث السجل"}
         </button>
         <span className="audit-log-count" aria-live="polite">
           {new Intl.NumberFormat("ar-EG").format(filteredEntries.length)} من{" "}
@@ -246,9 +248,11 @@ export default function AuditLogPanel({ entries, onRefresh }: Props) {
             {filteredEntries.length === 0 && (
               <tr>
                 <td className="audit-log-empty" colSpan={5}>
-                  {entries.length === 0
-                    ? "لا توجد عمليات مسجلة حتى الآن."
-                    : "لا توجد نتائج مطابقة للبحث أو للعملية المحددة."}
+                  {loading
+                    ? "جارٍ تحميل سجل التدقيق..."
+                    : entries.length === 0
+                      ? "لا توجد عمليات مسجلة حتى الآن."
+                      : "لا توجد نتائج مطابقة للبحث أو للعملية المحددة."}
                 </td>
               </tr>
             )}

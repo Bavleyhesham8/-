@@ -2,14 +2,14 @@
 
 import SearchableSelect from "@/components/searchable-select";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import type { DemoUser } from "@/lib/demo-data";
 import type { InventoryBundle } from "@/lib/inventory-types";
 import {
   removeStaffAccountAction,
   updateUserRoleAndPermissionsAction,
 } from "@/app/actions/residents";
+import { getAuditLogsAction } from "@/app/actions/audit-logs";
 import {
   DASHBOARD_SCREENS,
   withRequiredScreens,
@@ -24,7 +24,6 @@ type Props = {
   onUsersChange: (users: DemoUser[]) => void;
   onAddingStaffToggle: () => void;
   addingStaff: boolean;
-  auditLogs: AuditLogEntry[];
 };
 
 const AVAILABLE_SCREENS = [
@@ -58,11 +57,40 @@ export default function AccessManagerPanel({
   onUsersChange,
   onAddingStaffToggle,
   addingStaff,
-  auditLogs,
 }: Props) {
-  const router = useRouter();
   const [savingId, setSavingId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; msg: string } | null>(null);
+  const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
+  const [auditLogsLoading, setAuditLogsLoading] = useState(persistent);
+
+  async function refreshAuditLogs() {
+    if (!persistent) return;
+    setAuditLogsLoading(true);
+    try {
+      setAuditLogs(await getAuditLogsAction());
+    } catch {
+      // نبقي آخر نسخة محمّلة عند تعذر تحديث السجل.
+    } finally {
+      setAuditLogsLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    if (!persistent) return;
+    let active = true;
+    getAuditLogsAction()
+      .then((entries) => {
+        if (!active) return;
+        setAuditLogs(entries);
+        setAuditLogsLoading(false);
+      })
+      .catch(() => {
+        if (active) setAuditLogsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [persistent]);
 
   async function handleUpdateUser(userToUpdate: DemoUser, updates: Partial<DemoUser>) {
     const merged: DemoUser = { ...userToUpdate, ...updates };
@@ -125,7 +153,7 @@ export default function AccessManagerPanel({
         );
 
         setFeedback({ type: "success", msg: `تم تحديث صلاحيات ${updated.name} بنجاح.` });
-        router.refresh();
+        void refreshAuditLogs();
       } catch {
         onUsersChange(previousUsers);
         setFeedback({ type: "error", msg: "تعذر حفظ الصلاحيات. حاول مرة أخرى." });
@@ -159,7 +187,7 @@ export default function AccessManagerPanel({
         onUsersChange(users.filter((user) => user.id !== userToRemove.id));
         setFeedback({ type: "success", msg: `تم حذف حساب ${userToRemove.name}.` });
       }
-      router.refresh();
+      void refreshAuditLogs();
     } catch {
       setFeedback({ type: "error", msg: "تعذر حذف حساب الموظف. حاول مرة أخرى." });
     } finally {
@@ -480,7 +508,8 @@ export default function AccessManagerPanel({
         {persistent && (
           <AuditLogPanel
             entries={auditLogs}
-            onRefresh={() => router.refresh()}
+            loading={auditLogsLoading}
+            onRefresh={() => void refreshAuditLogs()}
           />
         )}
       </div>

@@ -44,7 +44,8 @@ export async function GET(
 
     return new Response(blob.stream, {
       headers: {
-        "Cache-Control": "private, max-age=300",
+        // رابط الروشتة يحمل ?v= من مسار الملف، وتغيّر الملف يغيّر الرابط.
+        "Cache-Control": "private, max-age=31536000, immutable",
         "Content-Disposition": 'inline; filename="prescription.jpg"',
         "Content-Type":
           blob.blob.contentType || invoice.contentType || "image/jpeg",

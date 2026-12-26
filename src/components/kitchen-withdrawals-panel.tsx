@@ -6,7 +6,6 @@ import { useMemo, useState, type FormEvent } from "react";
 import {
   deleteKitchenWithdrawalItemAction,
   deleteKitchenWithdrawalMovementAction,
-  getKitchenWithdrawalsBundleAction,
   recordKitchenWithdrawalMovementAction,
   saveKitchenWithdrawalItemAction,
   setKitchenWithdrawalItemActiveAction,
@@ -165,11 +164,6 @@ export default function KitchenWithdrawalsPanel({
     0,
   );
 
-  async function refreshBundle() {
-    const next = await getKitchenWithdrawalsBundleAction();
-    onBundleChange(() => next);
-  }
-
   function resetItemForm() {
     setShowItemForm(false);
     setEditingItemId(null);
@@ -227,7 +221,7 @@ export default function KitchenWithdrawalsPanel({
           setError(result.error);
           return;
         }
-        await refreshBundle();
+        onBundleChange(() => result.bundle);
       } else {
         const currentItem = editingItemId
           ? bundle.items.find((item) => item.id === editingItemId)
@@ -270,7 +264,7 @@ export default function KitchenWithdrawalsPanel({
           setError(result.error);
           return;
         }
-        await refreshBundle();
+        onBundleChange(() => result.bundle);
       } else {
         const nextItems = bundle.items.map((row) =>
           row.id === item.id ? { ...row, active: !row.active } : row,
@@ -305,7 +299,7 @@ export default function KitchenWithdrawalsPanel({
           setError(result.error);
           return;
         }
-        await refreshBundle();
+        onBundleChange(() => result.bundle);
       } else {
         if (bundle.movements.some((movement) => movement.itemId === item.id)) {
           setError("لا يمكن حذف صنف له حركات مسجلة. أوقفه بدلًا من الحذف.");
@@ -417,7 +411,7 @@ export default function KitchenWithdrawalsPanel({
           setError(result.error);
           return;
         }
-        await refreshBundle();
+        onBundleChange(() => result.bundle);
       } else {
         const item = bundle.items.find((row) => row.id === movementItemId);
         if (!item) {
@@ -487,7 +481,7 @@ export default function KitchenWithdrawalsPanel({
           setError(result.error);
           return;
         }
-        await refreshBundle();
+        onBundleChange(() => result.bundle);
       } else {
         const nextMovements = bundle.movements.filter(
           (row) => row.id !== movement.id,
@@ -517,10 +511,6 @@ export default function KitchenWithdrawalsPanel({
       <PrintBrand
         title="دفتر سحب المطبخ"
         subtitle="الوارد والمنصرف — سجل مستقل عن مخزن الأغذية"
-        meta={[
-          { label: "عدد الأصناف", value: String(bundle.items.length) },
-          { label: "قيمة الرصيد", value: `${money.format(stockValue)} ج.م` },
-        ]}
       />
       <div className="panel-heading">
         <div>
@@ -556,7 +546,8 @@ export default function KitchenWithdrawalsPanel({
           <button
             type="button"
             className="secondary-button"
-            onClick={printCurrentView}
+            onClick={() => printCurrentView({ section: "detail" })}
+            title="طباعة جدول حركات سحب المطبخ فقط بدون الملخص والأرصدة"
           >
             طباعة التقرير
           </button>
@@ -597,7 +588,7 @@ export default function KitchenWithdrawalsPanel({
 
       {canManage && (
         <>
-          <section className="inventory-section-heading">
+          <section className="inventory-section-heading no-print">
             <div>
               <h4>أصناف سحب المطبخ</h4>
               <p>
@@ -810,14 +801,15 @@ export default function KitchenWithdrawalsPanel({
         </form>
       )}
 
-      <section className="inventory-section-heading">
-        <div>
-          <h4>أرصدة أصناف سحب المطبخ</h4>
-          <p>الرصيد = إجمالي الوارد − إجمالي المنصرف لكل صنف.</p>
-        </div>
-      </section>
-      <div className="table-wrap report-detail">
-        <table className="resident-table inventory-table">
+      <div className="report-summary">
+        <section className="inventory-section-heading">
+          <div>
+            <h4>أرصدة أصناف سحب المطبخ</h4>
+            <p>الرصيد = إجمالي الوارد − إجمالي المنصرف لكل صنف.</p>
+          </div>
+        </section>
+        <div className="table-wrap">
+          <table className="resident-table inventory-table">
           <thead>
             <tr>
               <th>الصنف</th>
@@ -897,19 +889,21 @@ export default function KitchenWithdrawalsPanel({
             )}
           </tbody>
         </table>
+        </div>
       </div>
 
-      <section className="inventory-section-heading">
-        <div>
-          <h4>حركات سحب المطبخ</h4>
-          <p>
-            {visibleMovements.length} حركة — وارد{" "}
-            {quantityFormat.format(totals.incomingQuantity)}، منصرف{" "}
-            {quantityFormat.format(totals.outgoingQuantity)}.
-          </p>
-        </div>
-      </section>
-      <div className="filter-list no-print">
+      <div className="report-detail">
+        <section className="inventory-section-heading">
+          <div>
+            <h4>حركات سحب المطبخ</h4>
+            <p>
+              {visibleMovements.length} حركة — وارد{" "}
+              {quantityFormat.format(totals.incomingQuantity)}، منصرف{" "}
+              {quantityFormat.format(totals.outgoingQuantity)}.
+            </p>
+          </div>
+        </section>
+        <div className="filter-list no-print">
         <label className="form-field">
           الصنف
           <SearchableSelect
@@ -945,18 +939,18 @@ export default function KitchenWithdrawalsPanel({
             onChange={(event) => setFilterStart(event.target.value)}
           />
         </label>
-        <label className="form-field">
-          إلى تاريخ
-          <input
-            type="date"
-            value={filterEnd}
-            onChange={(event) => setFilterEnd(event.target.value)}
-          />
-        </label>
-      </div>
+            <label className="form-field">
+              إلى تاريخ
+              <input
+                type="date"
+                value={filterEnd}
+                onChange={(event) => setFilterEnd(event.target.value)}
+              />
+            </label>
+          </div>
 
-      <div className="table-wrap report-detail">
-        <table className="resident-table inventory-table">
+          <div className="table-wrap">
+            <table className="resident-table inventory-table">
           <thead>
             <tr>
               <th>م</th>
@@ -1024,6 +1018,7 @@ export default function KitchenWithdrawalsPanel({
             )}
           </tbody>
         </table>
+        </div>
       </div>
     </section>
   );
