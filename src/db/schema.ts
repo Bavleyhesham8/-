@@ -1690,6 +1690,62 @@ export const gateVisits = pgTable(
   ],
 );
 
+export const gatePhotoSettings = pgTable(
+  "gate_photo_settings",
+  {
+    id: integer("id").primaryKey().default(1),
+    defaultRetentionDays: integer("default_retention_days")
+      .notNull()
+      .default(10),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedBy: text("updated_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+  },
+  (table) => [
+    check("gate_photo_settings_singleton_check", sql`${table.id} = 1`),
+    check(
+      "gate_photo_settings_retention_days_check",
+      sql`${table.defaultRetentionDays} BETWEEN 1 AND 3650`,
+    ),
+  ],
+);
+
+export const gatePhotos = pgTable(
+  "gate_photos",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    pathname: text("pathname").notNull(),
+    contentType: text("content_type").notNull().default("image/jpeg"),
+    capturedAt: timestamp("captured_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    visitId: uuid("visit_id").references(() => gateVisits.id, {
+      onDelete: "set null",
+    }),
+    linkedAt: timestamp("linked_at", { withTimezone: true }),
+    uploadedBy: text("uploaded_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("gate_photos_visit_id_idx").on(table.visitId),
+    index("gate_photos_pending_idx").on(table.linkedAt, table.visitId),
+    index("gate_photos_expires_at_idx").on(table.expiresAt),
+    index("gate_photos_captured_at_idx").on(table.capturedAt),
+    index("gate_photos_uploaded_by_idx").on(table.uploadedBy),
+  ],
+);
+
 export const auditLogs = pgTable(
   "audit_logs",
   {

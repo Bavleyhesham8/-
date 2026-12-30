@@ -9,6 +9,12 @@ import {
   staffEmployees,
 } from "@/db/schema";
 import { requireScreenAccess } from "@/lib/auth-session";
+import {
+  getGatePhotoRetentionDays,
+  listGatePhotosForVisits,
+  listPendingGatePhotos,
+  purgeExpiredGatePhotosSafely,
+} from "@/lib/gate-photos";
 import type {
   GateBundle,
   GatePersonKind,
@@ -28,9 +34,16 @@ function personKind(value: string): GatePersonKind {
 export async function listGateDataForCurrentUser(): Promise<GateBundle> {
   await requireScreenAccess("gate");
   const database = getDatabase();
+  await purgeExpiredGatePhotosSafely();
 
-  const [residentRows, employeeRows, visitorRows, visitRows] =
-    await Promise.all([
+  const [
+    residentRows,
+    employeeRows,
+    visitorRows,
+    visitRows,
+    pendingPhotos,
+    defaultPhotoRetentionDays,
+  ] = await Promise.all([
       database
         .select({
           id: residents.id,
@@ -86,7 +99,13 @@ export async function listGateDataForCurrentUser(): Promise<GateBundle> {
         .from(gateVisits)
         .orderBy(desc(gateVisits.entryAt))
         .limit(500),
+      listPendingGatePhotos(),
+      getGatePhotoRetentionDays(),
     ]);
+
+  const photosByVisit = await listGatePhotosForVisits(
+    visitRows.map((visit) => visit.id),
+  );
 
   const residentOptions: GatePersonOption[] = residentRows.map((resident) => ({
     kind: "resident",
@@ -135,6 +154,7 @@ export async function listGateDataForCurrentUser(): Promise<GateBundle> {
     exitAt: iso(visit.exitAt),
     notes: visit.notes,
     createdAt: visit.createdAt.toISOString(),
+    photos: photosByVisit.get(visit.id) ?? [],
   }));
 
   return {
@@ -142,5 +162,7 @@ export async function listGateDataForCurrentUser(): Promise<GateBundle> {
     visitors,
     residents: residentOptions,
     employees: employeeOptions,
+    pendingPhotos,
+    defaultPhotoRetentionDays,
   };
 }

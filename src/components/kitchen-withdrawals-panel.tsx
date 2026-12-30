@@ -509,7 +509,7 @@ export default function KitchenWithdrawalsPanel({
   return (
     <section className="content-panel kitchen-withdrawals-panel">
       <PrintBrand
-        title="دفتر سحب المطبخ"
+        title="وارد المطبخ"
         subtitle="الوارد والمنصرف — سجل مستقل عن مخزن الأغذية"
       />
       <div className="panel-heading">
@@ -895,7 +895,10 @@ export default function KitchenWithdrawalsPanel({
       <div className="report-detail">
         <section className="inventory-section-heading">
           <div>
-            <h4>حركات سحب المطبخ</h4>
+            <h4>
+              <span className="print:hidden">حركات سحب المطبخ</span>
+              <span className="hidden print:inline">حركات وارد المطبخ</span>
+            </h4>
             <p>
               {visibleMovements.length} حركة — وارد{" "}
               {quantityFormat.format(totals.incomingQuantity)}، منصرف{" "}

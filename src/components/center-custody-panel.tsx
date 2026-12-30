@@ -105,7 +105,7 @@ export default function CenterCustodyPanel({
         }
       })
       .catch(() => {
-        if (active) setError("تعذر تحميل عهدة المركز.");
+        if (active) setError("تعذر تحميل مصروفات - سلفة مستديمة.");
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -187,7 +187,7 @@ export default function CenterCustodyPanel({
       return;
     }
     if (!canCoverExpense(bundle.balance, draftTotal)) {
-      setError("المصروف أكبر من الرصيد المتاح في عهدة المركز.");
+      setError("المصروف أكبر من الرصيد المتاح في مصروفات - سلفة مستديمة.");
       return;
     }
     const expenseDescription =
@@ -259,8 +259,8 @@ export default function CenterCustodyPanel({
       setResidentPickerValue("");
       setSuccess(
         expenseKind === "resident"
-          ? "تم تسجيل مصاريف النزيل وخصمها من عهدة المركز وحسابه."
-          : "تم تسجيل المصروف وخصمه من عهدة المركز.",
+          ? "تم تسجيل مصاريف النزيل وخصمها من مصروفات - سلفة مستديمة وحسابه."
+          : "تم تسجيل المصروف وخصمه من مصروفات - سلفة مستديمة.",
       );
     } catch {
       setError("تعذر حفظ المصروف.");
@@ -317,7 +317,7 @@ export default function CenterCustodyPanel({
               id: crypto.randomUUID(),
               kind: "replenishment" as const,
               transactionDate: renewalDate,
-              description: "تجديد عهدة المركز",
+              description: "تجديد مصروفات - سلفة مستديمة",
               unit: "",
               quantity: 0,
               unitPrice: 0,
@@ -341,7 +341,7 @@ export default function CenterCustodyPanel({
         });
       }
       setShowRenewal(false);
-      setMessage("تم تسجيل تجديد عهدة المركز.");
+      setMessage("تم تسجيل تجديد مصروفات - سلفة مستديمة.");
     } catch {
       setError("تعذر تسجيل تجديد العهدة.");
     } finally {
@@ -389,7 +389,7 @@ export default function CenterCustodyPanel({
       if (editingTransaction?.id === row.id) {
         setEditingTransaction(null);
       }
-      setMessage("تم حذف حركة عهدة المركز وإعادة حساب الأرصدة.");
+      setMessage("تم حذف حركة مصروفات - سلفة مستديمة وإعادة حساب الأرصدة.");
     } catch {
       setError("تعذر حذف حركة العهدة.");
     } finally {
@@ -438,7 +438,7 @@ export default function CenterCustodyPanel({
       ? editUsesResident
         ? `مصاريف النزلاء - ${editSelectedResident?.name ?? ""}`
         : editDescription
-      : editDescription || "تجديد عهدة المركز";
+      : editDescription || "تجديد مصروفات - سلفة مستديمة";
 
     if (!editDate) {
       setError("أدخل تاريخ الحركة.");
@@ -544,7 +544,7 @@ export default function CenterCustodyPanel({
   return (
     <section className="content-panel center-custody-panel" dir="rtl">
       <PrintBrand
-        title="تقرير عهدة المركز"
+        title="تقرير مصروفات - سلفة مستديمة"
         subtitle="المصروفات والتجديدات والرصيد المتبقي"
         meta={[
           {
@@ -575,7 +575,7 @@ export default function CenterCustodyPanel({
       />
       <div className="panel-heading">
         <div>
-          <h3>عهدة المركز</h3>
+          <h3>مصروفات - سلفة مستديمة</h3>
           <p>
             سجل المصروفات وتجديد الرصيد المستهدف يدويًا. المصروف يُخصم فورًا،
             والتجديد يقترح الفرق حتى الهدف مع إمكانية تعديله. اختر «مصاريف
@@ -912,7 +912,7 @@ export default function CenterCustodyPanel({
                     onChange={(event) => setEditDescription(event.target.value)}
                     placeholder={
                       editingTransaction.kind === "replenishment"
-                        ? "تجديد عهدة المركز"
+                        ? "تجديد مصروفات - سلفة مستديمة"
                         : "بيان المصروف"
                     }
                     required={editingTransaction.kind === "expense"}

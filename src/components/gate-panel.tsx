@@ -2,17 +2,31 @@
 
 import SearchableSelect from "@/components/searchable-select";
 
-import { useMemo, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
+import QRCode from "qrcode";
 import {
   createGateVisitAction,
   deleteGateVisitAction,
   recordGateExitAction,
   updateGateVisitAction,
 } from "@/app/actions/gate";
+import {
+  deletePendingGatePhotoAction,
+  extendGatePhotoRetentionAction,
+  updateGatePhotoSettingsAction,
+} from "@/app/actions/gate-photos";
 import type {
   GateBundle,
   GatePersonKind,
   GatePersonOption,
+  GatePhoto,
   GateVisit,
 } from "@/lib/gate-types";
 import { normalizeArabicName } from "@/lib/resident-matching";
@@ -23,6 +37,12 @@ type Props = {
   bundle: GateBundle;
   persistent: boolean;
   canManage: boolean;
+  isAdmin: boolean;
+};
+
+type ViewingGatePhoto = {
+  photo: GatePhoto;
+  visitName?: string;
 };
 
 const kindLabels: Record<GatePersonKind, string> = {
@@ -93,11 +113,38 @@ const dateTimeFormatter = new Intl.DateTimeFormat("ar-EG", {
   timeZone: "Africa/Cairo",
 });
 
+const dateFormatter = new Intl.DateTimeFormat("ar-EG", {
+  dateStyle: "medium",
+  timeZone: "Africa/Cairo",
+});
+
 function formatDateTime(value: string | null) {
   if (!value) return "—";
   const date = new Date(value);
   if (!Number.isFinite(date.getTime())) return "—";
   return dateTimeFormatter.format(date);
+}
+
+function formatDateOnly(value: string | null) {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return "—";
+  return dateFormatter.format(date);
+}
+
+function toDateInput(value: string | null) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return "";
+  const pad = (part: number) => String(part).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+function localDateInputToExpiry(value: string) {
+  const [year, month, day] = value.split("-").map(Number);
+  if (!year || !month || !day) return null;
+  const date = new Date(year, month - 1, day, 23, 59, 59, 999);
+  return Number.isFinite(date.getTime()) ? date : null;
 }
 
 function durationLabel(entryAt: string, exitAt: string | null) {
@@ -135,7 +182,12 @@ function personKey(person: GatePersonOption) {
   return `${person.kind}:${person.id}`;
 }
 
-export default function GatePanel({ bundle, persistent, canManage }: Props) {
+export default function GatePanel({
+  bundle,
+  persistent,
+  canManage,
+  isAdmin,
+}: Props) {
   const [visits, setVisits] = useState(bundle.visits);
   const [visitors, setVisitors] = useState(bundle.visitors);
   const [personQuery, setPersonQuery] = useState("");
@@ -170,6 +222,147 @@ export default function GatePanel({ bundle, persistent, canManage }: Props) {
   const [editCarNumber, setEditCarNumber] = useState("");
   const [editCarTypeSelection, setEditCarTypeSelection] = useState("");
   const [editCarTypeCustom, setEditCarTypeCustom] = useState("");
+  const [editPhotoIds, setEditPhotoIds] = useState<string[]>([]);
+
+  const [pendingPhotos, setPendingPhotos] = useState<GatePhoto[]>(
+    bundle.pendingPhotos ?? [],
+  );
+  const [selectedPhotoIds, setSelectedPhotoIds] = useState<string[]>([]);
+  const [defaultRetentionDays, setDefaultRetentionDays] = useState(
+    bundle.defaultPhotoRetentionDays ?? 10,
+  );
+  const [loadingPending, setLoadingPending] = useState(false);
+  const [pendingError, setPendingError] = useState("");
+  const [photoDeletingId, setPhotoDeletingId] = useState("");
+  const [viewingPhoto, setViewingPhoto] = useState<ViewingGatePhoto | null>(
+    null,
+  );
+  const [viewingPhotoExpiry, setViewingPhotoExpiry] = useState("");
+  const [photoActionSaving, setPhotoActionSaving] = useState(false);
+  const [photoActionMessage, setPhotoActionMessage] = useState("");
+  const [photoActionError, setPhotoActionError] = useState("");
+  const [qrOpen, setQrOpen] = useState(false);
+  const [qrDataUrl, setQrDataUrl] = useState("");
+  const [qrError, setQrError] = useState("");
+  const [cameraUrl, setCameraUrl] = useState("/gate-camera");
+  const [retentionDraft, setRetentionDraft] = useState(
+    String(bundle.defaultPhotoRetentionDays ?? 10),
+  );
+  const [settingsSaving, setSettingsSaving] = useState(false);
+  const [settingsMessage, setSettingsMessage] = useState("");
+  const [settingsError, setSettingsError] = useState("");
+  const hiddenPendingIdsRef = useRef<Set<string>>(new Set());
+
+  const refreshPendingPhotos = useCallback(
+    async (showErrors = false) => {
+      if (!persistent) return;
+      if (showErrors) setLoadingPending(true);
+      try {
+        const response = await fetch("/api/gate-photos/pending", {
+          cache: "no-store",
+        });
+        if (response.status === 401) {
+          if (showErrors) {
+            setPendingError("انتهت جلسة الدخول. سجّل الدخول مرة أخرى.");
+          }
+          return;
+        }
+        const payload = (await response.json().catch(() => null)) as {
+          ok?: boolean;
+          pending?: GatePhoto[];
+          defaultPhotoRetentionDays?: number;
+          error?: string;
+        } | null;
+        if (!response.ok || !payload?.ok) {
+          if (showErrors) {
+            setPendingError(
+              payload?.error ?? "تعذر تحميل صور البوابة المعلقة.",
+            );
+          }
+          return;
+        }
+        const next = (Array.isArray(payload.pending) ? payload.pending : [])
+          .filter((photo) => !hiddenPendingIdsRef.current.has(photo.id));
+        setPendingPhotos((current) =>
+          JSON.stringify(current) === JSON.stringify(next) ? current : next,
+        );
+        setSelectedPhotoIds((current) => {
+          const valid = current.filter((id) =>
+            next.some((photo) => photo.id === id),
+          );
+          return valid.length === current.length ? current : valid;
+        });
+        setEditPhotoIds((current) => {
+          const valid = current.filter((id) =>
+            next.some((photo) => photo.id === id),
+          );
+          return valid.length === current.length ? current : valid;
+        });
+        if (typeof payload.defaultPhotoRetentionDays === "number") {
+          setDefaultRetentionDays((current) =>
+            current === payload.defaultPhotoRetentionDays
+              ? current
+              : payload.defaultPhotoRetentionDays!,
+          );
+        }
+        if (showErrors) setPendingError("");
+      } catch {
+        if (showErrors) {
+          setPendingError("تعذر الاتصال بالخادم لتحديث الصور.");
+        }
+      } finally {
+        if (showErrors) setLoadingPending(false);
+      }
+    },
+    [persistent],
+  );
+
+  useEffect(() => {
+    if (!persistent) return;
+    const kickoff = window.setTimeout(() => {
+      void refreshPendingPhotos(false);
+    }, 0);
+    const timer = window.setInterval(() => {
+      void refreshPendingPhotos(false);
+    }, 2000);
+    return () => {
+      window.clearTimeout(kickoff);
+      window.clearInterval(timer);
+    };
+  }, [persistent, refreshPendingPhotos]);
+
+  function openQrModal() {
+    setCameraUrl(`${window.location.origin}/gate-camera`);
+    setQrDataUrl("");
+    setQrError("");
+    setQrOpen(true);
+  }
+
+  useEffect(() => {
+    if (!qrOpen) return;
+    let cancelled = false;
+    const url = `${window.location.origin}/gate-camera`;
+    QRCode.toDataURL(url, {
+      width: 320,
+      margin: 2,
+      errorCorrectionLevel: "M",
+      color: { dark: "#071510", light: "#ffffff" },
+    })
+      .then((dataUrl) => {
+        if (cancelled) return;
+        setQrDataUrl(dataUrl);
+        setQrError("");
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setQrError(
+          "تعذر إنشاء رمز QR. افتح الرابط المكتوب أدناه على الموبايل.",
+        );
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [qrOpen]);
 
   const visitorOptions = useMemo<GatePersonOption[]>(
     () =>
@@ -292,6 +485,7 @@ export default function GatePanel({ bundle, persistent, canManage }: Props) {
     setEntryAt(nowLocalInput());
     setExitAt("");
     setNotes("");
+    setSelectedPhotoIds([]);
   }
 
   function selectPerson(person: GatePersonOption) {
@@ -313,6 +507,155 @@ export default function GatePanel({ bundle, persistent, canManage }: Props) {
   function showMessage(text: string, isError = false) {
     setMessage(text);
     setMessageIsError(isError);
+  }
+
+  function togglePhotoSelection(id: string) {
+    if (!canManage) return;
+    setSelectedPhotoIds((current) =>
+      current.includes(id)
+        ? current.filter((item) => item !== id)
+        : [...current, id],
+    );
+  }
+
+  function toggleEditPhotoSelection(id: string) {
+    if (!canManage) return;
+    setEditPhotoIds((current) =>
+      current.includes(id)
+        ? current.filter((item) => item !== id)
+        : [...current, id],
+    );
+  }
+
+  function markPhotosAccepted(ids: string[]) {
+    if (ids.length === 0) return;
+    ids.forEach((id) => hiddenPendingIdsRef.current.add(id));
+    setPendingPhotos((current) =>
+      current.filter((photo) => !ids.includes(photo.id)),
+    );
+  }
+
+  function openPhotoViewer(photo: GatePhoto, visitName?: string) {
+    setViewingPhoto({ photo, visitName });
+    setViewingPhotoExpiry(toDateInput(photo.expiresAt));
+    setPhotoActionMessage("");
+    setPhotoActionError("");
+  }
+
+  function replacePhotoInState(photo: GatePhoto) {
+    setVisits((current) =>
+      current.map((visit) =>
+        visit.photos.some((item) => item.id === photo.id)
+          ? {
+              ...visit,
+              photos: visit.photos.map((item) =>
+                item.id === photo.id ? photo : item,
+              ),
+            }
+          : visit,
+      ),
+    );
+    setPendingPhotos((current) =>
+      current.map((item) => (item.id === photo.id ? photo : item)),
+    );
+    setViewingPhoto((current) =>
+      current && current.photo.id === photo.id
+        ? { ...current, photo }
+        : current,
+    );
+  }
+
+  async function removePendingPhoto(photo: GatePhoto) {
+    if (!canManage || photoDeletingId) return;
+    if (!window.confirm("حذف هذه الصورة المعلقة نهائيًا؟")) return;
+    setPhotoDeletingId(photo.id);
+    setPendingError("");
+    try {
+      const result = await deletePendingGatePhotoAction({ id: photo.id });
+      if (!result.ok) {
+        setPendingError(result.error);
+        return;
+      }
+      hiddenPendingIdsRef.current.add(photo.id);
+      setPendingPhotos((current) =>
+        current.filter((item) => item.id !== photo.id),
+      );
+      setSelectedPhotoIds((current) =>
+        current.filter((id) => id !== photo.id),
+      );
+      setEditPhotoIds((current) => current.filter((id) => id !== photo.id));
+      setViewingPhoto((current) =>
+        current && current.photo.id === photo.id ? null : current,
+      );
+    } catch {
+      setPendingError("تعذر حذف الصورة المعلقة. حاول مرة أخرى.");
+    } finally {
+      setPhotoDeletingId("");
+    }
+  }
+
+  async function extendViewingPhoto(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!isAdmin || !viewingPhoto || photoActionSaving) return;
+    const expiresAt = localDateInputToExpiry(viewingPhotoExpiry);
+    if (!expiresAt) {
+      setPhotoActionError("اختر تاريخ انتهاء صحيحًا.");
+      return;
+    }
+    setPhotoActionSaving(true);
+    setPhotoActionMessage("");
+    setPhotoActionError("");
+    try {
+      const result = await extendGatePhotoRetentionAction({
+        id: viewingPhoto.photo.id,
+        expiresAt: expiresAt.toISOString(),
+      });
+      if (!result.ok) {
+        setPhotoActionError(result.error);
+        return;
+      }
+      replacePhotoInState(result.photo);
+      setViewingPhotoExpiry(toDateInput(result.photo.expiresAt));
+      setPhotoActionMessage("تم تمديد مدة الاحتفاظ بالصورة بنجاح.");
+    } catch {
+      setPhotoActionError("تعذر تمديد مدة الاحتفاظ بالصورة. حاول مرة أخرى.");
+    } finally {
+      setPhotoActionSaving(false);
+    }
+  }
+
+  async function saveRetentionSettings(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!isAdmin || settingsSaving) return;
+    const days = Number(retentionDraft);
+    if (!Number.isInteger(days) || days < 1 || days > 3650) {
+      setSettingsError(
+        "مدة الاحتفاظ يجب أن تكون عدد أيام صحيحًا بين 1 و3650 يومًا.",
+      );
+      setSettingsMessage("");
+      return;
+    }
+    setSettingsSaving(true);
+    setSettingsMessage("");
+    setSettingsError("");
+    try {
+      const result = await updateGatePhotoSettingsAction({
+        defaultRetentionDays: days,
+      });
+      if (!result.ok) {
+        setSettingsError(result.error);
+        return;
+      }
+      setDefaultRetentionDays(result.defaultRetentionDays);
+      setRetentionDraft(String(result.defaultRetentionDays));
+      setSettingsMessage(
+        "تم حفظ مدة الاحتفاظ الافتراضية للصور الجديدة. الصور الحالية تحتفظ بتاريخ انتهائها.",
+      );
+    } catch {
+      setSettingsError("تعذر حفظ إعدادات الاحتفاظ. حاول مرة أخرى.");
+    } finally {
+      setSettingsSaving(false);
+    }
   }
 
   function updateVisitorAfterVisit(visit: GateVisit) {
@@ -403,6 +746,7 @@ export default function GatePanel({ bundle, persistent, canManage }: Props) {
           exitAt: exitIso || null,
           notes: notes.trim(),
           createdAt: new Date().toISOString(),
+          photos: [],
         };
         setVisits((current) => [visit, ...current]);
         updateVisitorAfterVisit(visit);
@@ -424,6 +768,7 @@ export default function GatePanel({ bundle, persistent, canManage }: Props) {
               entryAt: entryIso,
               exitAt: exitIso,
               notes: notes.trim(),
+              photoIds: selectedPhotoIds,
             }
           : {
               personKind: selectedPerson!.kind,
@@ -434,15 +779,21 @@ export default function GatePanel({ bundle, persistent, canManage }: Props) {
               entryAt: entryIso,
               exitAt: exitIso,
               notes: notes.trim(),
+              photoIds: selectedPhotoIds,
             },
       );
       if (!result.ok) {
         showMessage(result.error, true);
         return;
       }
+      markPhotosAccepted(selectedPhotoIds);
       setVisits((current) => [result.visit, ...current]);
       updateVisitorAfterVisit(result.visit);
-      showMessage("تم تسجيل الدخول بنجاح.");
+      showMessage(
+        selectedPhotoIds.length > 0
+          ? "تم تسجيل الدخول بنجاح وربط الصور المختارة بالزيارة."
+          : "تم تسجيل الدخول بنجاح.",
+      );
       resetCheckInForm();
     } catch {
       showMessage("تعذر تسجيل الزيارة. حاول مرة أخرى.", true);
@@ -496,6 +847,7 @@ export default function GatePanel({ bundle, persistent, canManage }: Props) {
     const carType = splitOption(visit.carType, carTypeOptions);
     setEditCarTypeSelection(carType.selection);
     setEditCarTypeCustom(carType.custom);
+    setEditPhotoIds([]);
   }
 
   async function saveEdit(event: FormEvent<HTMLFormElement>) {
@@ -549,11 +901,14 @@ export default function GatePanel({ bundle, persistent, canManage }: Props) {
         jobTitle: resolvedJobTitle,
         carNumber: editCarNumber.trim(),
         carType: resolvedCarType,
+        photoIds: editPhotoIds,
       });
       if (!result.ok) {
         showMessage(result.error, true);
         return;
       }
+      markPhotosAccepted(editPhotoIds);
+      setEditPhotoIds([]);
       setVisits((current) =>
         current.map((item) =>
           item.id === result.visit.id ? result.visit : item,
@@ -611,6 +966,110 @@ export default function GatePanel({ bundle, persistent, canManage }: Props) {
         <StatCard label="خروج اليوم" value={todayExits} tone="amber" />
         <StatCard label="ملفات الزوار" value={visitors.length} tone="slate" />
       </div>
+
+      {persistent && (
+        <div className="no-print rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <h3 className="text-lg font-bold text-slate-900">
+                كاميرا الموبايل — صور البوابة
+              </h3>
+              <p className="mt-1 text-sm leading-6 text-slate-500">
+                امسح رمز QR من الموبايل والتقط صورة أو أكثر لكل شخص. تظهر الصور
+                هنا تلقائيًا خلال ثوانٍ، ويمكنك اختيار صورة أو أكثر لربطها
+                بالزيارة عند التسجيل.
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={openQrModal}
+                className="rounded-xl bg-teal-700 px-3 py-2 text-sm font-bold text-white transition hover:bg-teal-800"
+              >
+                إظهار رمز QR
+              </button>
+              <button
+                type="button"
+                onClick={() => void refreshPendingPhotos(true)}
+                disabled={loadingPending}
+                className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
+              >
+                {loadingPending ? "جارٍ التحديث..." : "تحديث الصور"}
+              </button>
+            </div>
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-600">
+            <span className="rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-teal-800">
+              صور معلقة جاهزة: {pendingPhotos.length.toLocaleString("ar-EG")}
+            </span>
+            <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1">
+              مدة الاحتفاظ الافتراضية:{" "}
+              {defaultRetentionDays.toLocaleString("ar-EG")} يومًا من تاريخ
+              الالتقاط
+            </span>
+            {selectedPhotoIds.length > 0 && (
+              <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-amber-900">
+                محددة للربط: {selectedPhotoIds.length.toLocaleString("ar-EG")}
+              </span>
+            )}
+          </div>
+          {pendingError && (
+            <p
+              role="alert"
+              className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-800"
+            >
+              {pendingError}
+            </p>
+          )}
+          {isAdmin && (
+            <form
+              onSubmit={saveRetentionSettings}
+              className="mt-4 flex flex-wrap items-end gap-2 border-t border-slate-100 pt-4"
+            >
+              <label className="flex flex-col gap-1.5 text-xs font-bold text-slate-600">
+                مدة الاحتفاظ الافتراضية للصور (أيام)
+                <input
+                  type="number"
+                  min={1}
+                  max={3650}
+                  step={1}
+                  value={retentionDraft}
+                  onChange={(event) => setRetentionDraft(event.target.value)}
+                  className="w-32 rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-800"
+                />
+              </label>
+              <button
+                type="submit"
+                disabled={settingsSaving}
+                className="rounded-xl border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-bold text-teal-900 transition hover:bg-teal-100 disabled:opacity-60"
+              >
+                {settingsSaving ? "جارٍ الحفظ..." : "حفظ المدة"}
+              </button>
+              <p className="w-full text-xs leading-5 text-slate-500">
+                تُحسب المدة من تاريخ التقاط الصورة، وتنطبق على الصور الجديدة.
+                لتمديد احتفاظ صورة محددة افتح الصورة من السجل أو القائمة
+                المعلقة واختر تاريخ الانتهاء.
+              </p>
+              {settingsMessage && (
+                <p
+                  role="status"
+                  className="w-full rounded-lg bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800"
+                >
+                  {settingsMessage}
+                </p>
+              )}
+              {settingsError && (
+                <p
+                  role="alert"
+                  className="w-full rounded-lg bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-800"
+                >
+                  {settingsError}
+                </p>
+              )}
+            </form>
+          )}
+        </div>
+      )}
 
       <div className="grid gap-5 xl:grid-cols-[1.15fr_0.85fr]">
         <form
@@ -884,6 +1343,115 @@ export default function GatePanel({ bundle, persistent, canManage }: Props) {
               />
             </label>
 
+            {persistent && (
+              <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <p className="text-sm font-bold text-slate-800">
+                      صور جاهزة من كاميرا الموبايل (
+                      {pendingPhotos.length.toLocaleString("ar-EG")})
+                    </p>
+                    <p className="mt-0.5 text-xs leading-5 text-slate-500">
+                      اختر صورة أو أكثر لربطها بهذه الزيارة. الصور غير المختارة
+                      تبقى معلقة للشخص التالي.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={openQrModal}
+                    className="rounded-lg border border-teal-200 bg-white px-2.5 py-1.5 text-xs font-bold text-teal-800 transition hover:bg-teal-50"
+                  >
+                    فتح QR الكاميرا
+                  </button>
+                </div>
+                {pendingPhotos.length === 0 ? (
+                  <p className="mt-3 rounded-lg border border-dashed border-slate-300 bg-white p-3 text-center text-xs text-slate-500">
+                    لا توجد صور معلقة الآن. افتح رمز QR على الموبايل والتقط صورة
+                    لتظهر هنا تلقائيًا.
+                  </p>
+                ) : (
+                  <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                    {pendingPhotos.map((photo) => {
+                      const selected = selectedPhotoIds.includes(photo.id);
+                      return (
+                        <div
+                          key={photo.id}
+                          className={`overflow-hidden rounded-xl border-2 bg-white ${
+                            selected
+                              ? "border-teal-600 ring-2 ring-teal-100"
+                              : "border-slate-200"
+                          }`}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => togglePhotoSelection(photo.id)}
+                            disabled={!canManage}
+                            aria-pressed={selected}
+                            className="block w-full text-right disabled:cursor-not-allowed"
+                            title={
+                              canManage
+                                ? selected
+                                  ? "إلغاء تحديد الصورة"
+                                  : "تحديد الصورة للربط بالزيارة"
+                                : "عرض فقط"
+                            }
+                          >
+                            <GatePhotoImage
+                              photo={photo}
+                              alt={`صورة معلقة ${formatDateTime(photo.capturedAt)}`}
+                              className="aspect-[4/3] w-full object-cover"
+                            />
+                            <span className="flex items-center gap-1.5 px-2 py-1.5 text-[11px] font-bold text-slate-700">
+                              <span
+                                className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border text-[10px] ${
+                                  selected
+                                    ? "border-teal-700 bg-teal-700 text-white"
+                                    : "border-slate-300 bg-white text-transparent"
+                                }`}
+                              >
+                                ✓
+                              </span>
+                              <span className="min-w-0 truncate">
+                                {formatDateTime(photo.capturedAt)}
+                              </span>
+                            </span>
+                          </button>
+                          <div className="flex items-center justify-between gap-1 border-t border-slate-100 px-2 py-1 text-[10px] text-slate-500">
+                            <span>تنتهي {formatDateOnly(photo.expiresAt)}</span>
+                            <span className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => openPhotoViewer(photo)}
+                                className="font-bold text-teal-700"
+                              >
+                                عرض
+                              </button>
+                              {canManage && (
+                                <button
+                                  type="button"
+                                  onClick={() => void removePendingPhoto(photo)}
+                                  disabled={photoDeletingId === photo.id}
+                                  className="font-bold text-rose-700 disabled:opacity-50"
+                                >
+                                  {photoDeletingId === photo.id
+                                    ? "جارٍ الحذف..."
+                                    : "حذف"}
+                                </button>
+                              )}
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+                <p className="mt-2 text-[11px] text-slate-500">
+                  مدة الاحتفاظ: {defaultRetentionDays.toLocaleString("ar-EG")}{" "}
+                  يومًا من تاريخ الالتقاط.
+                </p>
+              </div>
+            )}
+
             <button
               className="min-h-12 w-full rounded-xl bg-teal-700 px-5 py-3 text-base font-bold text-white shadow-sm transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
               type="submit"
@@ -1052,6 +1620,7 @@ export default function GatePanel({ bundle, persistent, canManage }: Props) {
                 <th className="px-4 py-3">الدخول</th>
                 <th className="px-4 py-3">الخروج</th>
                 <th className="px-4 py-3">المدة</th>
+                <th className="px-4 py-3">الصور</th>
                 <th className="px-4 py-3">ملاحظات</th>
                 {canManage && <th className="gate-report-actions-col px-4 py-3">الإجراءات</th>}
               </tr>
@@ -1085,6 +1654,39 @@ export default function GatePanel({ bundle, persistent, canManage }: Props) {
                   <td data-label="الخروج" className="px-4 py-3">{formatDateTime(visit.exitAt)}</td>
                   <td data-label="المدة" className="px-4 py-3">
                     {durationLabel(visit.entryAt, visit.exitAt)}
+                  </td>
+                  <td data-label="الصور" className="px-4 py-3">
+                    {visit.photos.length > 0 ? (
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {visit.photos.map((photo) => (
+                          <span
+                            key={photo.id}
+                            role="button"
+                            tabIndex={0}
+                            onClick={() =>
+                              openPhotoViewer(photo, visit.personName)
+                            }
+                            onKeyDown={(event) => {
+                              if (event.key === "Enter" || event.key === " ") {
+                                event.preventDefault();
+                                openPhotoViewer(photo, visit.personName);
+                              }
+                            }}
+                            className="gate-photo-thumb inline-block cursor-pointer overflow-hidden rounded-lg border border-slate-200 bg-slate-100"
+                            title="عرض الصورة"
+                          >
+                            <GatePhotoImage
+                              photo={photo}
+                              alt={`صورة ${visit.personName}`}
+                              className="h-10 w-10 object-cover"
+                              loading="eager"
+                            />
+                          </span>
+                        ))}
+                      </div>
+                    ) : (
+                      <span className="text-slate-400">—</span>
+                    )}
                   </td>
                   <td data-label="ملاحظات" className="max-w-56 truncate px-4 py-3 text-slate-600">
                     {visit.notes || "—"}
@@ -1127,7 +1729,7 @@ export default function GatePanel({ bundle, persistent, canManage }: Props) {
                 <tr>
                   <td
                     className="px-4 py-8 text-center text-slate-500"
-                    colSpan={canManage ? 11 : 10}
+                    colSpan={canManage ? 12 : 11}
                   >
                     لا توجد زيارات مطابقة.
                   </td>
@@ -1147,7 +1749,7 @@ export default function GatePanel({ bundle, persistent, canManage }: Props) {
           }}
         >
           <form
-            className="w-full max-w-lg rounded-2xl bg-white p-5 shadow-2xl"
+            className="max-h-[92vh] w-full max-w-lg overflow-auto rounded-2xl bg-white p-5 shadow-2xl"
             onSubmit={saveEdit}
           >
             <div className="mb-4 flex items-center justify-between gap-3">
@@ -1251,6 +1853,44 @@ export default function GatePanel({ bundle, persistent, canManage }: Props) {
                 onChange={(event) => setEditNotes(event.target.value)}
               />
             </label>
+            {persistent && pendingPhotos.length > 0 && (
+              <div className="mt-3">
+                <p className="text-sm font-semibold text-slate-700">
+                  إضافة صور معلقة إلى هذه الزيارة (اختياري)
+                </p>
+                <div className="mt-2 grid max-h-40 grid-cols-4 gap-2 overflow-auto rounded-xl border border-slate-200 bg-slate-50 p-2 sm:grid-cols-5">
+                  {pendingPhotos.map((photo) => {
+                    const selected = editPhotoIds.includes(photo.id);
+                    return (
+                      <button
+                        key={photo.id}
+                        type="button"
+                        onClick={() => toggleEditPhotoSelection(photo.id)}
+                        aria-pressed={selected}
+                        title="تحديد الصورة للربط بالزيارة"
+                        className={`relative overflow-hidden rounded-lg border-2 ${
+                          selected ? "border-teal-600" : "border-transparent"
+                        }`}
+                      >
+                        <GatePhotoImage
+                          photo={photo}
+                          alt={`صورة معلقة ${formatDateTime(photo.capturedAt)}`}
+                          className="aspect-square w-full object-cover"
+                        />
+                        {selected && (
+                          <span className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded bg-teal-700 text-[10px] font-black text-white">
+                            ✓
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="mt-1 text-[11px] text-slate-500">
+                  الصور المحددة ستُربط بهذه الزيارة عند الحفظ.
+                </p>
+              </div>
+            )}
             <div className="mt-4 flex gap-2">
               <button
                 className="flex-1 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-teal-800 disabled:bg-slate-300"
@@ -1270,7 +1910,248 @@ export default function GatePanel({ bundle, persistent, canManage }: Props) {
           </form>
         </div>
       )}
+
+      {qrOpen && (
+        <div
+          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setQrOpen(false);
+          }}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl bg-white p-5 text-center shadow-2xl"
+            dir="rtl"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="text-right">
+                <h3 className="text-lg font-bold text-slate-900">
+                  كاميرا الموبايل لبوابة الدخول
+                </h3>
+                <p className="mt-1 text-xs leading-5 text-slate-500">
+                  امسح الرمز بكاميرا الموبايل لفتح صفحة التصوير.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setQrOpen(false)}
+                className="rounded-lg px-2 py-1 text-sm font-bold text-slate-500 hover:bg-slate-100"
+              >
+                إغلاق
+              </button>
+            </div>
+            {qrError ? (
+              <p
+                role="alert"
+                className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm font-semibold text-rose-800"
+              >
+                {qrError}
+              </p>
+            ) : qrDataUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={qrDataUrl}
+                alt="رمز QR لفتح كاميرا البوابة على الموبايل"
+                className="mx-auto mt-4 h-64 w-64 rounded-xl border border-slate-200 bg-white p-2"
+              />
+            ) : (
+              <p className="mt-6 text-sm font-semibold text-slate-500">
+                جارٍ إنشاء رمز QR...
+              </p>
+            )}
+            <p className="mt-3 break-all rounded-lg bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700">
+              {cameraUrl || "/gate-camera"}
+            </p>
+            <p className="mt-2 text-xs leading-5 text-slate-500">
+              سجّل الدخول على الموبايل بحساب موظف مسموح له بشاشة البوابة. يجب فتح
+              الصفحة عبر HTTPS لتشغيل الكاميرا. يمكنك تصوير عدة أشخاص وعدة صور
+              في نفس الجلسة، وستظهر الصور هنا تلقائيًا.
+            </p>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              {cameraUrl && (
+                <a
+                  href={cameraUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="rounded-xl border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-bold text-teal-900"
+                >
+                  فتح صفحة الكاميرا
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={() => setQrOpen(false)}
+                className="rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-slate-700"
+              >
+                إغلاق
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {viewingPhoto && (
+        <div
+          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setViewingPhoto(null);
+          }}
+        >
+          <div
+            className="max-h-[92vh] w-full max-w-2xl overflow-auto rounded-2xl bg-white p-5 shadow-2xl"
+            dir="rtl"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="text-lg font-bold text-slate-900">
+                  صورة البوابة
+                  {viewingPhoto.visitName
+                    ? ` — ${viewingPhoto.visitName}`
+                    : ""}
+                </h3>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  {!viewingPhoto.photo.visitId &&
+                  !viewingPhoto.photo.linkedAt
+                    ? "صورة معلقة غير مرتبطة بزيارة"
+                    : viewingPhoto.visitName
+                      ? `مرتبطة بزيارة ${viewingPhoto.visitName}`
+                      : "مرتبطة بزيارة محذوفة"}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setViewingPhoto(null)}
+                className="rounded-lg px-2 py-1 text-sm font-bold text-slate-500 hover:bg-slate-100"
+              >
+                إغلاق
+              </button>
+            </div>
+
+            <div className="mt-3 overflow-hidden rounded-xl border border-slate-200 bg-slate-950">
+              <GatePhotoImage
+                photo={viewingPhoto.photo}
+                alt="صورة البوابة"
+                className="max-h-[58vh] w-full object-contain"
+                loading="eager"
+              />
+            </div>
+
+            <dl className="mt-3 grid gap-2 text-xs sm:grid-cols-2">
+              <div className="rounded-lg bg-slate-50 px-3 py-2">
+                <dt className="font-bold text-slate-500">تاريخ الالتقاط</dt>
+                <dd className="mt-0.5 font-semibold text-slate-800">
+                  {formatDateTime(viewingPhoto.photo.capturedAt)}
+                </dd>
+              </div>
+              <div className="rounded-lg bg-slate-50 px-3 py-2">
+                <dt className="font-bold text-slate-500">
+                  انتهاء مدة الاحتفاظ
+                </dt>
+                <dd className="mt-0.5 font-semibold text-slate-800">
+                  {formatDateTime(viewingPhoto.photo.expiresAt)}
+                </dd>
+              </div>
+            </dl>
+
+            {isAdmin && (
+              <form
+                onSubmit={extendViewingPhoto}
+                className="mt-4 rounded-xl border border-teal-100 bg-teal-50/50 p-3"
+              >
+                <p className="text-sm font-bold text-teal-900">
+                  تمديد مدة الاحتفاظ (للمسؤول)
+                </p>
+                <p className="mt-0.5 text-xs leading-5 text-slate-600">
+                  تُحسب المدة من تاريخ التقاط الصورة. اختر تاريخًا لاحقًا لتاريخ
+                  الانتهاء الحالي.
+                </p>
+                <div className="mt-2 flex flex-wrap items-end gap-2">
+                  <label className="flex flex-col gap-1 text-xs font-bold text-slate-700">
+                    تاريخ انتهاء الاحتفاظ
+                    <input
+                      type="date"
+                      value={viewingPhotoExpiry}
+                      min={toDateInput(new Date().toISOString())}
+                      onChange={(event) =>
+                        setViewingPhotoExpiry(event.target.value)
+                      }
+                      className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800"
+                    />
+                  </label>
+                  <button
+                    type="submit"
+                    disabled={photoActionSaving}
+                    className="rounded-xl bg-teal-700 px-3 py-2 text-sm font-bold text-white transition hover:bg-teal-800 disabled:opacity-60"
+                  >
+                    {photoActionSaving
+                      ? "جارٍ التمديد..."
+                      : "تمديد الاحتفاظ"}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {photoActionMessage && (
+              <p
+                role="status"
+                className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-800"
+              >
+                {photoActionMessage}
+              </p>
+            )}
+            {photoActionError && (
+              <p
+                role="alert"
+                className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-800"
+              >
+                {photoActionError}
+              </p>
+            )}
+
+            {canManage &&
+              !viewingPhoto.photo.visitId &&
+              !viewingPhoto.photo.linkedAt && (
+                <div className="mt-4 flex justify-end border-t border-slate-100 pt-3">
+                  <button
+                    type="button"
+                    onClick={() => void removePendingPhoto(viewingPhoto.photo)}
+                    disabled={photoDeletingId === viewingPhoto.photo.id}
+                    className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-bold text-rose-800 transition hover:bg-rose-100 disabled:opacity-60"
+                  >
+                    {photoDeletingId === viewingPhoto.photo.id
+                      ? "جارٍ الحذف..."
+                      : "حذف الصورة المعلقة"}
+                  </button>
+                </div>
+              )}
+          </div>
+        </div>
+      )}
     </section>
+  );
+}
+
+function GatePhotoImage({
+  photo,
+  alt,
+  className,
+  loading = "lazy",
+}: {
+  photo: GatePhoto;
+  alt: string;
+  className?: string;
+  loading?: "lazy" | "eager";
+}) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={photo.url}
+      alt={alt}
+      className={className}
+      loading={loading}
+      decoding="async"
+    />
   );
 }
 

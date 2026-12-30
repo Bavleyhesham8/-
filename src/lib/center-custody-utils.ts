@@ -92,7 +92,7 @@ export function recalculateCustodyRows<T extends CustodyLedgerRow>(
       return {
         ok: false,
         error:
-          "هذا التعديل يجعل رصيد عهدة المركز سالبًا في حركة لاحقة. راجع المبالغ.",
+          "هذا التعديل يجعل رصيد مصروفات - سلفة مستديمة سالبًا في حركة لاحقة. راجع المبالغ.",
       };
     }
     nextRows.push({

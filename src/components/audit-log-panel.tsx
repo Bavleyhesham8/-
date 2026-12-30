@@ -56,6 +56,8 @@ const entityLabels: Record<string, string> = {
   staff_attendance: "الحضور والانصراف",
   gate_visits: "زيارات البوابة",
   gate_visitors: "ملفات زوار البوابة",
+  gate_photos: "صور البوابة",
+  gate_photo_settings: "إعدادات صور البوابة",
   churchLookup: "الكنائس",
   confessorLookup: "آباء الاعتراف",
   governorateLookup: "المحافظات",

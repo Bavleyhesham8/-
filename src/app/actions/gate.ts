@@ -1,9 +1,10 @@
 "use server";
 
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, gt, inArray, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { getDatabase } from "@/db";
 import {
+  gatePhotos,
   gateVisitors,
   gateVisits,
   residents,
@@ -11,10 +12,45 @@ import {
 } from "@/db/schema";
 import { requireStaffPermission } from "@/lib/auth-session";
 import { recordAuditEvent } from "@/lib/audit-log";
-import type { GateVisit } from "@/lib/gate-types";
+import { listGatePhotosForVisit } from "@/lib/gate-photos";
+import type { GatePhoto, GateVisit } from "@/lib/gate-types";
 
 const isoDateTime = z.string().datetime({ offset: true });
 const visitIdSchema = z.string().uuid();
+const photoIdsSchema = z.array(z.string().uuid()).max(20).optional();
+
+class GatePhotoLinkError extends Error {
+  constructor() {
+    super("GATE_PHOTO_LINK_FAILED");
+  }
+}
+
+async function linkPendingGatePhotos(
+  transaction: Parameters<
+    Parameters<ReturnType<typeof getDatabase>["transaction"]>[0]
+  >[0],
+  visitId: string,
+  photoIdsInput: string[] | undefined,
+) {
+  const photoIds = [...new Set(photoIdsInput ?? [])];
+  if (photoIds.length === 0) return;
+  const now = new Date();
+  const linked = await transaction
+    .update(gatePhotos)
+    .set({ visitId, linkedAt: now, updatedAt: now })
+    .where(
+      and(
+        inArray(gatePhotos.id, photoIds),
+        isNull(gatePhotos.visitId),
+        isNull(gatePhotos.linkedAt),
+        gt(gatePhotos.expiresAt, now),
+      ),
+    )
+    .returning({ id: gatePhotos.id });
+  if (linked.length !== photoIds.length) {
+    throw new GatePhotoLinkError();
+  }
+}
 
 const createVisitSchema = z
   .object({
@@ -29,6 +65,7 @@ const createVisitSchema = z
     entryAt: isoDateTime,
     exitAt: z.union([z.literal(""), isoDateTime]).optional(),
     notes: z.string().trim().max(1000).optional(),
+    photoIds: photoIdsSchema,
   })
   .strict();
 
@@ -48,10 +85,12 @@ const updateVisitSchema = z
     jobTitle: z.string().trim().max(200).optional(),
     carNumber: z.string().trim().max(64).optional(),
     carType: z.string().trim().max(120).optional(),
+    photoIds: photoIdsSchema,
   })
   .strict();
 
-function toVisit(row: {
+function toVisit(
+  row: {
   id: string;
   personKind: string;
   residentId: string | null;
@@ -63,10 +102,12 @@ function toVisit(row: {
   carNumber: string;
   carType: string;
   entryAt: Date;
-  exitAt: Date | null;
-  notes: string;
-  createdAt: Date;
-}): GateVisit {
+    exitAt: Date | null;
+    notes: string;
+    createdAt: Date;
+  },
+  photos: GatePhoto[] = [],
+): GateVisit {
   return {
     id: row.id,
     personKind:
@@ -86,6 +127,7 @@ function toVisit(row: {
     exitAt: row.exitAt ? row.exitAt.toISOString() : null,
     notes: row.notes,
     createdAt: row.createdAt.toISOString(),
+    photos,
   };
 }
 
@@ -323,7 +365,9 @@ export async function createGateVisitAction(
           createdBy: session.user.id,
         })
         .returning();
-      return created ?? null;
+      if (!created) return null;
+      await linkPendingGatePhotos(transaction, created.id, data.photoIds);
+      return created;
     });
 
     if (visit === "open") {
@@ -343,8 +387,18 @@ export async function createGateVisitAction(
       entityId: visit.id,
       metadata: { personKind: visit.personKind },
     });
-    return { ok: true, visit: toVisit(visit) };
+    return {
+      ok: true,
+      visit: toVisit(visit, await listGatePhotosForVisit(visit.id)),
+    };
   } catch (error) {
+    if (error instanceof GatePhotoLinkError) {
+      return {
+        ok: false,
+        error:
+          "بعض الصور المحددة لم تعد متاحة أو تم ربطها بزيارة أخرى. حدّث قائمة الصور واختر من جديد.",
+      };
+    }
     if (
       typeof error === "object" &&
       error !== null &&
@@ -411,7 +465,10 @@ export async function recordGateExitAction(
     entity: "gate_visits",
     entityId: result.id,
   });
-  return { ok: true, visit: toVisit(result) };
+  return {
+    ok: true,
+    visit: toVisit(result, await listGatePhotosForVisit(result.id)),
+  };
 }
 
 export async function updateGateVisitAction(
@@ -431,19 +488,36 @@ export async function updateGateVisitAction(
     };
   }
 
-  const [updated] = await getDatabase()
-    .update(gateVisits)
-    .set({
-      entryAt,
-      exitAt,
-      notes: parsed.data.notes ?? "",
-      jobTitle: parsed.data.jobTitle?.trim() ?? "",
-      carNumber: parsed.data.carNumber?.trim() ?? "",
-      carType: parsed.data.carType?.trim() ?? "",
-      updatedAt: new Date(),
-    })
-    .where(eq(gateVisits.id, parsed.data.id))
-    .returning();
+  let updated: typeof gateVisits.$inferSelect | null = null;
+  try {
+    updated = await getDatabase().transaction(async (transaction) => {
+      const [row] = await transaction
+        .update(gateVisits)
+        .set({
+          entryAt,
+          exitAt,
+          notes: parsed.data.notes ?? "",
+          jobTitle: parsed.data.jobTitle?.trim() ?? "",
+          carNumber: parsed.data.carNumber?.trim() ?? "",
+          carType: parsed.data.carType?.trim() ?? "",
+          updatedAt: new Date(),
+        })
+        .where(eq(gateVisits.id, parsed.data.id))
+        .returning();
+      if (!row) return null;
+      await linkPendingGatePhotos(transaction, row.id, parsed.data.photoIds);
+      return row;
+    });
+  } catch (error) {
+    if (error instanceof GatePhotoLinkError) {
+      return {
+        ok: false,
+        error:
+          "بعض الصور المحددة لم تعد متاحة أو تم ربطها بزيارة أخرى. حدّث قائمة الصور واختر من جديد.",
+      };
+    }
+    throw error;
+  }
   if (!updated) {
     return { ok: false, error: "لم يتم العثور على الزيارة." };
   }
@@ -453,9 +527,16 @@ export async function updateGateVisitAction(
     action: "update",
     entity: "gate_visits",
     entityId: updated.id,
-    metadata: { fields: "entryAt,exitAt,notes,jobTitle,carNumber,carType" },
+    metadata: {
+      fields: parsed.data.photoIds?.length
+        ? "entryAt,exitAt,notes,jobTitle,carNumber,carType,photos"
+        : "entryAt,exitAt,notes,jobTitle,carNumber,carType",
+    },
   });
-  return { ok: true, visit: toVisit(updated) };
+  return {
+    ok: true,
+    visit: toVisit(updated, await listGatePhotosForVisit(updated.id)),
+  };
 }
 
 export async function deleteGateVisitAction(
@@ -467,10 +548,19 @@ export async function deleteGateVisitAction(
     return { ok: false, error: "معرّف الزيارة غير صالح." };
   }
 
-  const [deleted] = await getDatabase()
-    .delete(gateVisits)
-    .where(eq(gateVisits.id, parsed.data))
-    .returning({ id: gateVisits.id });
+  const deleted = await getDatabase().transaction(async (transaction) => {
+    // الصور لا تُحذف مع الزيارة؛ يبقى linkedAt حتى تنتهي مدة الاحتفاظ ولا
+    // تعود الصور كالتقاطات معلقة بعد حذف الزيارة.
+    await transaction
+      .update(gatePhotos)
+      .set({ visitId: null, updatedAt: new Date() })
+      .where(eq(gatePhotos.visitId, parsed.data));
+    const [row] = await transaction
+      .delete(gateVisits)
+      .where(eq(gateVisits.id, parsed.data))
+      .returning({ id: gateVisits.id });
+    return row ?? null;
+  });
   if (!deleted) {
     return { ok: false, error: "لم يتم العثور على الزيارة." };
   }

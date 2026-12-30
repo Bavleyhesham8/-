@@ -84,7 +84,7 @@ const classicColumns: MenuColumn[] = [
       { label: "مخزن الأغذية", targetView: "inventory", itemColor: "green" },
       { label: "سحب المطبخ", targetView: "kitchen-withdrawals", itemColor: "green" },
       { label: "عهد الموظفين", targetView: "custody", targetTab: "custody", itemColor: "green" },
-      { label: "عهدة المركز", targetView: "custody", targetTab: "center", itemColor: "green" },
+      { label: "مصروفات - سلفة مستديمة", targetView: "custody", targetTab: "center", itemColor: "green" },
     ],
   },
   {

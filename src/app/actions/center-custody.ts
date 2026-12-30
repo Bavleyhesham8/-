@@ -120,7 +120,7 @@ export async function recordCenterCustodyExpenseAction(input: unknown) {
 
   const result = await withFundLock(async (transaction) => {
     const current = await readBalance(transaction);
-    if (amount > current.balance + 1e-9) return { error: "المصروف أكبر من الرصيد المتاح في عهدة المركز." } as const;
+    if (amount > current.balance + 1e-9) return { error: "المصروف أكبر من الرصيد المتاح في مصروفات - سلفة مستديمة." } as const;
     const residentName = parsed.data.residentId
       ? await residentNameFor(transaction, parsed.data.residentId)
       : null;
@@ -163,7 +163,7 @@ export async function renewCenterCustodyAction(input: unknown) {
     const [row] = await transaction.insert(centerCustodyTransactions).values({
       kind: "replenishment",
       transactionDate: parsed.data.transactionDate,
-      description: "تجديد عهدة المركز",
+      description: "تجديد مصروفات - سلفة مستديمة",
       amount: parsed.data.amount,
       targetBalance: parsed.data.targetBalance,
       balanceAfter,
@@ -189,7 +189,7 @@ const updateEntrySchema = z.object({
 });
 
 /**
- * تعديل أي حركة في عهدة المركز مع إعادة حساب الأرصدة اللاحقة.
+ * تعديل أي حركة في مصروفات - سلفة مستديمة مع إعادة حساب الأرصدة اللاحقة.
  * تعديل الرصيد المستهدف يُطبَّق على السجل كله لأنه إعداد عام للعهدة.
  */
 export async function updateCenterCustodyTransactionAction(input: unknown) {
@@ -199,7 +199,7 @@ export async function updateCenterCustodyTransactionAction(input: unknown) {
   );
   const parsed = updateEntrySchema.safeParse(input);
   if (!parsed.success) {
-    return { ok: false as const, error: "راجع بيانات حركة عهدة المركز." };
+    return { ok: false as const, error: "راجع بيانات حركة مصروفات - سلفة مستديمة." };
   }
 
   const result = await withFundLock(async (transaction) => {
@@ -234,7 +234,7 @@ export async function updateCenterCustodyTransactionAction(input: unknown) {
 
     const target = rows.find((row) => row.id === parsed.data.id);
     if (!target) {
-      return { error: "حركة عهدة المركز غير موجودة." } as const;
+      return { error: "حركة مصروفات - سلفة مستديمة غير موجودة." } as const;
     }
 
     const nextExpenseAmount = expenseAmount(
@@ -289,7 +289,7 @@ export async function updateCenterCustodyTransactionAction(input: unknown) {
         ...row,
         transactionDate: parsed.data.transactionDate,
         description:
-          parsed.data.description.normalize("NFC") || "تجديد عهدة المركز",
+          parsed.data.description.normalize("NFC") || "تجديد مصروفات - سلفة مستديمة",
         amount: nextReplenishmentAmount,
         targetBalance: nextTargetBalance,
       };
@@ -343,7 +343,7 @@ export async function updateCenterCustodyTransactionAction(input: unknown) {
 }
 
 /**
- * حذف حركة من عهدة المركز مع إعادة حساب الأرصدة اللاحقة.
+ * حذف حركة من مصروفات - سلفة مستديمة مع إعادة حساب الأرصدة اللاحقة.
  */
 export async function deleteCenterCustodyTransactionAction(idInput: unknown) {
   const session = await requireAnyStaffPermission(
@@ -380,7 +380,7 @@ export async function deleteCenterCustodyTransactionAction(idInput: unknown) {
 
     const target = rawRows.find((row) => row.id === parsed.data);
     if (!target) {
-      return { error: "حركة عهدة المركز غير موجودة." } as const;
+      return { error: "حركة مصروفات - سلفة مستديمة غير موجودة." } as const;
     }
 
     const remainingRows = rawRows

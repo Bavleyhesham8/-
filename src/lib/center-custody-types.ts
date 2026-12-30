@@ -19,7 +19,7 @@ export type CenterCustodyBundle = {
   transactions: CenterCustodyTransaction[];
 };
 
-/** حركة مصروف في عهدة المركز مرتبطة بحساب نزيل. */
+/** حركة مصروف في مصروفات - سلفة مستديمة مرتبطة بحساب نزيل. */
 export type ResidentCustodyCharge = {
   id: string;
   transactionDate: string;

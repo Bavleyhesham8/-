@@ -7,8 +7,8 @@ import { requireAnyScreenAccess } from "@/lib/auth-session";
 import type { ResidentCustodyCharge } from "@/lib/center-custody-types";
 
 /**
- * حركات عهدة المركز المرتبطة بحساب نزيل فقط.
- * تُستخدم في كشف حساب النزيل دون كشف باقي حركة عهدة المركز.
+ * حركات مصروفات - سلفة مستديمة المرتبطة بحساب نزيل فقط.
+ * تُستخدم في كشف حساب النزيل دون كشف باقي حركة مصروفات - سلفة مستديمة.
  */
 export async function listResidentCustodyChargesForCurrentUser(): Promise<
   ResidentCustodyCharge[]

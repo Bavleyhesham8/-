@@ -18,7 +18,13 @@ function setDemoCookie(userId: string) {
   document.cookie = `qithara-demo-session=${encodeURIComponent(userId)}; path=/; max-age=1800; SameSite=Lax`;
 }
 
-export default function SignInForm({ mode = "persistent" }: { mode?: Mode }) {
+export default function SignInForm({
+  mode = "persistent",
+  nextPath = "/",
+}: {
+  mode?: Mode;
+  nextPath?: string;
+}) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -34,13 +40,14 @@ export default function SignInForm({ mode = "persistent" }: { mode?: Mode }) {
       const result = await authClient.signIn.email({
         email: email.trim(),
         password,
-        callbackURL: "/",
+        callbackURL: nextPath,
       });
       if (result.error) {
         setError("تعذر تسجيل الدخول. تأكد من صحة البريد الإلكتروني وكلمة المرور.");
         return;
       }
-      router.replace("/");
+      router.replace(nextPath);
+      router.refresh();
     } catch {
       setError("تعذر الاتصال بخدمة تسجيل الدخول. يرجى المحاولة مرة أخرى.");
     } finally {
@@ -64,7 +71,7 @@ export default function SignInForm({ mode = "persistent" }: { mode?: Mode }) {
       return;
     }
     setDemoCookie(demoUser.id);
-    router.replace("/");
+    router.replace(nextPath);
   }
 
   const submit = mode === "demo" ? handleDemoLogin : handlePersistentLogin;

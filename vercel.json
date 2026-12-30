@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/gate-photos",
+      "schedule": "0 3 * * *"
+    }
+  ]
+}

@@ -267,6 +267,13 @@
       "when": 1797780307644,
       "tag": "0037_fractional_invoice_amounts",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1798620000000,
+      "tag": "0038_gate_photos",
+      "breakpoints": true
     }
   ]
 }

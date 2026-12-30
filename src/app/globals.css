@@ -2573,6 +2573,16 @@ button:disabled {
     text-overflow: clip !important;
   }
 
+  .gate-report-table .gate-photo-thumb,
+  .gate-report-table .gate-photo-thumb img {
+    display: block !important;
+    width: 34px !important;
+    height: 34px !important;
+    object-fit: cover !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 4px !important;
+  }
+
   body.print-single-custody .custody-record:not([data-custody-print-target="true"]) {
     display: none !important;
   }

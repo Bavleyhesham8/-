@@ -1,5 +1,16 @@
 export type GatePersonKind = "resident" | "employee" | "visitor";
 
+export type GatePhoto = {
+  id: string;
+  url: string;
+  capturedAt: string;
+  expiresAt: string;
+  visitId: string | null;
+  linkedAt: string | null;
+  uploadedBy: string | null;
+  createdAt: string;
+};
+
 export type GateVisit = {
   id: string;
   personKind: GatePersonKind;
@@ -13,6 +24,7 @@ export type GateVisit = {
   exitAt: string | null;
   notes: string;
   createdAt: string;
+  photos: GatePhoto[];
 };
 
 export type GateVisitorProfile = {
@@ -44,4 +56,6 @@ export type GateBundle = {
   visitors: GateVisitorProfile[];
   residents: GatePersonOption[];
   employees: GatePersonOption[];
+  pendingPhotos: GatePhoto[];
+  defaultPhotoRetentionDays: number;
 };

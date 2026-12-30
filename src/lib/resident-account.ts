@@ -141,10 +141,10 @@ export function buildResidentAccount(
       date: charge.transactionDate,
       kind: "center-custody",
       typeLabel: "مصاريف النزلاء",
-      description: charge.description || "مصاريف نزيل من عهدة المركز",
+      description: charge.description || "مصاريف نزيل من مصروفات - سلفة مستديمة",
       debit: charge.amount,
       credit: 0,
-      status: "عهدة المركز",
+      status: "مصروفات - سلفة مستديمة",
     });
   }
 

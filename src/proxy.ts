@@ -2,13 +2,19 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getSessionCookie } from "better-auth/cookies";
 
 // المسارات العامة التي يُسمح بالوصول إليها بدون تسجيل دخول
-const PUBLIC_PATHS = ["/sign-in", "/api/auth"];
+const PUBLIC_PATHS = ["/sign-in", "/api/auth", "/api/cron"];
 
 export default function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // السماح بمسارات تسجيل الدخول ومصادقة API
   if (PUBLIC_PATHS.some((p) => pathname.startsWith(p))) {
+    return NextResponse.next();
+  }
+
+  // مسارات API تتحقق من الجلسة صلاحياتها بنفسها وتعيد 401/403 بصيغة JSON
+  // بدل تحويل طلبات fetch إلى صفحة HTML لتسجيل الدخول.
+  if (pathname.startsWith("/api/")) {
     return NextResponse.next();
   }
 
@@ -31,6 +37,7 @@ export default function proxy(request: NextRequest) {
   // إذا لم يكن مسجلاً، يتم تحويله فوراً لصفحة تسجيل الدخول
   if (!sessionCookie) {
     const signInUrl = new URL("/sign-in", request.url);
+    signInUrl.searchParams.set("next", `${pathname}${request.nextUrl.search}`);
     return NextResponse.redirect(signInUrl);
   }
 

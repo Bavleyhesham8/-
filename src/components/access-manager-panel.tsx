@@ -398,7 +398,7 @@ export default function AccessManagerPanel({
                         onChange={(e) => handleUpdateUser(user, { canManageWarehouse: e.target.checked })}
                         className="h-4 w-4 rounded-sm text-teal-600 focus:ring-teal-500"
                       />
-                      <span>إدارة مخزن الأغذية وعهدة المركز</span>
+                      <span>إدارة مخزن الأغذية ومصروفات - سلفة مستديمة</span>
                     </label>
 
                     <label className="flex items-center gap-2 rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 text-xs font-semibold text-slate-800 hover:bg-slate-100/70 cursor-pointer">

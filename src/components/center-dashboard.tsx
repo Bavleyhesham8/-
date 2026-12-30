@@ -191,7 +191,7 @@ const navItems: NavItem[] = [
   { id: "refrigerator", key: "meat-sales", label: "مبيعات الثلاجة", icon: "box", group: "الثلاجة", tab: "sale" },
 
   { id: "custody", key: "custody", label: "عهد الموظفين", icon: "box", group: "العهد والأصول", tab: "custody" },
-  { id: "center-custody", key: "custody", label: "عهدة المركز", icon: "box", group: "العهد والأصول", tab: "center" },
+  { id: "center-custody", key: "custody", label: "مصروفات - سلفة مستديمة", icon: "box", group: "العهد والأصول", tab: "center" },
 
   { id: "resident-finance", key: "resident-finance", label: "حسابات النزلاء", icon: "box", group: "الحسابات والتقارير والحركات" },
   { id: "global-tracking", key: "tracking", label: "التتبع العام", icon: "search", group: "الحسابات والتقارير والحركات" },
@@ -838,6 +838,8 @@ const emptyGate: GateBundle = {
   visitors: [],
   residents: [],
   employees: [],
+  pendingPhotos: [],
+  defaultPhotoRetentionDays: 10,
 };
 const demoGate: GateBundle = {
   visits: [
@@ -854,6 +856,7 @@ const demoGate: GateBundle = {
       exitAt: "2026-11-20T11:30:00.000Z",
       notes: "زيارة تجريبية",
       createdAt: "2026-11-20T10:00:00.000Z",
+      photos: [],
     },
   ],
   visitors: [
@@ -888,6 +891,8 @@ const demoGate: GateBundle = {
     jobTitle: "موظف",
     meta: `موظف · رقم ${employee.employeeNumber}`,
   })),
+  pendingPhotos: [],
+  defaultPhotoRetentionDays: 10,
 };
 
 type CenterDashboardProps = {
@@ -2044,6 +2049,7 @@ export default function CenterDashboard({
               bundle={gate}
               persistent={persistent}
               canManage={canManageGate}
+              isAdmin={activeUser.role === "admin"}
             />
           )}
 
